@@ -99,6 +99,46 @@ class LayersTest extends AbstractLayersTest
     }
 
     /**
+     * @dataProvider provideAnimatedWebpOperations
+     *
+     * @param string $operation
+     */
+    public function testAnimatedWebpIsRefusedByOldImageMagick($operation)
+    {
+        if (self::canCreateAnimatedWebp()) {
+            $this->markTestSkipped('This ImageMagick version can create animated WebP images');
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $filename = $this->getTemporaryFilename('.webp');
+        // ImageMagick would create one file for every frame
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        switch ($operation) {
+            case 'animate':
+                $image->layers()->animate('webp', 200, 0);
+                break;
+            case 'get':
+                $image->get('webp', array('animated' => true));
+                break;
+            case 'save with format':
+                $image->save($filename . '.tmp', array('animated' => true, 'format' => 'webp'));
+                break;
+            case 'save with extension':
+                $image->save($filename, array('animated' => true));
+                break;
+        }
+    }
+
+    public function provideAnimatedWebpOperations()
+    {
+        return array(
+            array('animate'),
+            array('get'),
+            array('save with format'),
+            array('save with extension'),
+        );
+    }
+
+    /**
      * Old ImageMagick versions can save only one image in a WebP file.
      *
      * @return bool
@@ -120,6 +160,9 @@ class LayersTest extends AbstractLayersTest
 
     public function testWebpFormatIsAllowedAsAnimatedFormat()
     {
+        if (!self::canCreateAnimatedWebp()) {
+            $this->markTestSkipped('This ImageMagick version can\'t create animated WebP images');
+        }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif');
         $originalDelayInTicks = $image->layers()->get(0)->getImagick()->getImageDelay();
         $image->layers()->animate('webp', (int) (1000 + $originalDelayInTicks * 1000 / 20), 0);

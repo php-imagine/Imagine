@@ -126,8 +126,9 @@ example :
     ));
 
 Animations can be saved in the ``gif`` format and, only when using the Imagick
-driver, in the ``webp`` format: an exception is thrown if you ask for another
-format, with the ``format`` option or with the file extension.
+driver with ImageMagick 6.9.10-85 or later (7.0.8-68 or later for ImageMagick 7),
+in the ``webp`` format: an exception is thrown if you ask for another format,
+with the ``format`` option or with the file extension.
 
 Animated gif frame manipulation
 -------------------------------
