@@ -1,5 +1,9 @@
 # CHANGELOG
 
+### NEXT (YYYY-MM-DD)
+- Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, @mlocati)
+- Fix the GD driver leaving an output buffer open when `get()` fails (@mlocati)
+
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
 - Fix the Imagick driver deactivating the alpha channel in `effects()->grayscale()` (transparent pixels were encoded as opaque gray); it now uses the alpha-preserving grayscale image type, like `usePalette()` (#880, @nlemoine)

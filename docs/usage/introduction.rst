@@ -167,7 +167,7 @@ The following example opens a Jpg image and saves it as Png format :
    $imagine->open('/path/to/image.jpg')
       ->save('/path/to/image.png');
 
-Three options groups are currently supported : quality, resolution and flatten.
+Four options groups are currently supported : quality, resolution, flatten and alpha channel.
 
 .. TIP::
    Default values are 75 for Jpeg quality, 7 for Png compression level, 75 for webp quality and 72 dpi for x/y-resolution.
@@ -231,6 +231,32 @@ you can avoid this by explicitly set this option to ``false`` when saving :
 
 .. TIP::
    You **SHOULD NOT** flatten image only for animated gif and png images.
+
+The ``alpha_channel`` option controls whether the alpha channel (that is, the transparency) is saved.
+It accepts these values:
+
+- ``ImageInterface::ALPHACHANNEL_ALWAYS`` (default): always save the alpha channel, when the format supports it.
+- ``ImageInterface::ALPHACHANNEL_NEVER``: never save the alpha channel. Pixels that aren't opaque are merged over a white background.
+- ``ImageInterface::ALPHACHANNEL_AUTO``: save the alpha channel only if the image contains pixels that aren't opaque.
+
+For example, a PNG file is smaller when an opaque image is saved without the alpha channel:
+
+.. code-block:: php
+
+   <?php
+
+   use Imagine\Image\ImageInterface;
+
+   $imagine = new Imagine\Imagick\Imagine();
+
+   $imagine->open('/path/to/image.jpg')
+      ->save('/path/to/image.png', array('alpha_channel' => ImageInterface::ALPHACHANNEL_AUTO));
+
+.. NOTE::
+   - ``ALPHACHANNEL_NEVER`` and ``ALPHACHANNEL_AUTO`` have to inspect the pixels of the image: with the GD driver this can be slow for big images.
+   - The Gmagick driver ignores the ``alpha_channel`` option.
+   - The Imagick driver ignores the ``alpha_channel`` option when saving animations.
+   - The GD driver saves the alpha channel of opaque images only in PNG files, even with ``ALPHACHANNEL_ALWAYS``.
 
 Of course, you can combine options :
 
