@@ -1287,6 +1287,54 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('#000000', (string) $pasted->getColorAt(new Point(0, 9)));
     }
 
+    public function testPasteImageWithColorProfile()
+    {
+        $rgb = new RGB();
+        $imagine = $this->getImagine();
+        $color = $imagine->create(new Box(1, 1), $rgb->color('#c81e1e'))->getColorAt(new Point(0, 0));
+        $pasteMe = $this->createAdobeRGBImage(new Box(2, 2), '#c81e1e');
+        $storedColor = (string) $pasteMe->getColorAt(new Point(0, 0));
+        $this->assertNotSame((string) $color, $storedColor);
+        $image = $imagine->create(new Box(4, 4), $rgb->color('#fff'));
+        $white = $image->getColorAt(new Point(0, 0));
+        $image->paste($pasteMe, new Point(1, 1));
+        // The pasted colors have been converted to sRGB
+        $this->assertColorSimilar($color, $image->getColorAt(new Point(1, 1)), '', 3);
+        $this->assertColorSimilar($white, $image->getColorAt(new Point(0, 0)), '', 1);
+        $this->assertSame($storedColor, (string) $pasteMe->getColorAt(new Point(0, 0)));
+    }
+
+    public function testPasteImageOverImageWithColorProfile()
+    {
+        $rgb = new RGB();
+        $pasteMe = $this->getImagine()->create(new Box(2, 2), $rgb->color('#c81e1e'));
+        $color = (string) $pasteMe->getColorAt(new Point(0, 0));
+        $convertedColor = $this->createAdobeRGBImage(new Box(1, 1), '#c81e1e')->getColorAt(new Point(0, 0));
+        $this->assertNotSame($color, (string) $convertedColor);
+        $image = $this->createAdobeRGBImage(new Box(4, 4), '#fff');
+        $white = $image->getColorAt(new Point(0, 0));
+        $image->paste($pasteMe, new Point(1, 1));
+        // The pasted colors have been converted to Adobe RGB
+        $this->assertColorSimilar($convertedColor, $image->getColorAt(new Point(1, 1)), '', 3);
+        $this->assertColorSimilar($white, $image->getColorAt(new Point(0, 0)), '', 1);
+        $this->assertSame($color, (string) $pasteMe->getColorAt(new Point(0, 0)));
+    }
+
+    public function testPasteImageWithColorProfileAndAlpha()
+    {
+        $rgb = new RGB();
+        $imagine = $this->getImagine();
+        $pasteMe = $this->createAdobeRGBImage(new Box(2, 2), '#c81e1e');
+        $image = $imagine->create(new Box(4, 4), $rgb->color('#fff'));
+        try {
+            $image->paste($pasteMe, new Point(1, 1), 50);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        // Halfway between white and the pasted color converted to sRGB
+        $this->assertColorSimilar($rgb->color('#e48f8f'), $image->getColorAt(new Point(1, 1)), '', 4);
+    }
+
     public function imageCompressionQualityProvider()
     {
         try {
@@ -1535,5 +1583,28 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     private function getInconsistentMultiLayeredImage()
     {
         return $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+    }
+
+    /**
+     * Create an image with the Adobe RGB color profile: the stored pixel values are not the ones of the sRGB color.
+     *
+     * @param \Imagine\Image\Box $size
+     * @param string $color the sRGB color to fill the image with
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function createAdobeRGBImage(Box $size, $color)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_COLORPROFILES);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $rgb = new RGB();
+        $image = $this->getImagine()->create($size, $rgb->color($color));
+        $image->profile($rgb->profile());
+        $image->profile(Profile::fromPath(IMAGINE_TEST_SRCFOLDER . '/resources/Adobe/RGB/AdobeRGB1998.icc'));
+
+        return $image;
     }
 }

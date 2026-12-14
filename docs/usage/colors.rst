@@ -103,3 +103,12 @@ You can apply ICC profile on any Image class with the ``profile`` method :
    $profile = Imagine\Image\Profile::fromPath('your-ICC-profile.icc');
    $image->profile($profile)
          ->save('my-rgb-jpg-profiled.jpg');
+
+Color profiles are taken into account when you paste an image into another one
+with the Imagick and Gmagick drivers: the colors of the pasted image are
+converted to the color profile of the destination image (images without a color
+profile are assumed to use the default profile of their palette).
+
+.. NOTE::
+   The GD driver ignores the color profiles embedded in the images: images that
+   use a profile other than sRGB will have altered colors.

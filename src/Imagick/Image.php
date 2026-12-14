@@ -261,9 +261,12 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         if ($alpha === 100) {
-            $pasteMe = $image->imagick;
+            $pasteMe = $this->getImagickToPaste($image);
         } elseif ($alpha > 0) {
-            $pasteMe = $image->cloneImagick();
+            $pasteMe = $this->getImagickToPaste($image);
+            if ($pasteMe === $image->imagick) {
+                $pasteMe = $image->cloneImagick();
+            }
             // Scale the existing per-pixel alpha by the opacity factor instead of
             // overwriting it. setImageAlpha()/setImageOpacity() set every pixel's
             // alpha to the same value, so transparent areas of $image become a
@@ -829,6 +832,63 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $this;
+    }
+
+    /**
+     * Get the Imagick instance to be pasted into this image: it's a new instance if the colors have to be converted to our color profile.
+     *
+     * @param \Imagine\Imagick\Image $image
+     *
+     * @return \Imagick
+     */
+    private function getImagickToPaste(self $image)
+    {
+        if ($image->palette->name() !== $this->palette->name()) {
+            return $image->imagick;
+        }
+        $theirProfile = self::getEmbeddedColorProfile($image->imagick);
+        $ourProfile = self::getEmbeddedColorProfile($this->imagick);
+        if ($theirProfile === $ourProfile) {
+            return $image->imagick;
+        }
+        $converted = null;
+        try {
+            // Images without a color profile are assumed to use the default one of their palette, as strip() does
+            $theirData = $theirProfile === '' ? $image->palette->profile()->data() : $theirProfile;
+            $ourData = $ourProfile === '' ? $this->palette->profile()->data() : $ourProfile;
+            if ($theirData === $ourData) {
+                return $image->imagick;
+            }
+            $converted = $image->imagick->getImage();
+            if ($theirProfile === '') {
+                $converted->profileImage('icc', $theirData);
+            }
+            $converted->profileImage('icc', $ourData);
+
+            return $converted;
+        } catch (\Exception $e) {
+            // Color profiles can't be used (unsupported by ImageMagick, or corrupted): paste the pixels as they are
+            if ($converted !== null) {
+                $converted->clear();
+                $converted->destroy();
+            }
+
+            return $image->imagick;
+        }
+    }
+
+    /**
+     * @param \Imagick $imagick
+     *
+     * @return string empty string if the image doesn't have a color profile
+     */
+    private static function getEmbeddedColorProfile(\Imagick $imagick)
+    {
+        try {
+            return (string) $imagick->getImageProfile('icc');
+        } catch (\ImagickException $e) {
+            return '';
+        }
     }
 
     /**

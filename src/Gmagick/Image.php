@@ -219,10 +219,18 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         if ($alpha === 100) {
+            $pasteMe = $this->getGmagickToPaste($image);
             try {
-                $this->gmagick->compositeimage($image->gmagick, \Gmagick::COMPOSITE_DEFAULT, $start->getX(), $start->getY());
+                $this->gmagick->compositeimage($pasteMe, \Gmagick::COMPOSITE_DEFAULT, $start->getX(), $start->getY());
+                $error = null;
             } catch (\GmagickException $e) {
-                throw new RuntimeException('Paste operation failed', $e->getCode(), $e);
+                $error = $e;
+            }
+            if ($pasteMe !== $image->gmagick) {
+                $pasteMe->destroy();
+            }
+            if ($error !== null) {
+                throw new RuntimeException('Paste operation failed', $error->getCode(), $error);
             }
         } elseif ($alpha > 0) {
             throw new NotSupportedException('Gmagick doesn\'t support paste with alpha.', 1);
@@ -933,6 +941,62 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $this;
+    }
+
+    /**
+     * Get the Gmagick instance to be pasted into this image: it's a new instance if the colors have to be converted to our color profile.
+     *
+     * @param \Imagine\Gmagick\Image $image
+     *
+     * @return \Gmagick
+     */
+    private function getGmagickToPaste(self $image)
+    {
+        if ($image->palette->name() !== $this->palette->name()) {
+            return $image->gmagick;
+        }
+        $theirProfile = self::getEmbeddedColorProfile($image->gmagick);
+        $ourProfile = self::getEmbeddedColorProfile($this->gmagick);
+        if ($theirProfile === $ourProfile) {
+            return $image->gmagick;
+        }
+        $converted = null;
+        try {
+            // Images without a color profile are assumed to use the default one of their palette, as strip() does
+            $theirData = $theirProfile === '' ? $image->palette->profile()->data() : $theirProfile;
+            $ourData = $ourProfile === '' ? $this->palette->profile()->data() : $ourProfile;
+            if ($theirData === $ourData) {
+                return $image->gmagick;
+            }
+            $converted = $image->gmagick->getimage();
+            if ($theirProfile === '') {
+                $converted->profileimage('ICM', $theirData);
+            }
+            $converted->profileimage('ICM', $ourData);
+
+            return $converted;
+        } catch (\Exception $e) {
+            // Color profiles can't be used (unsupported by GraphicsMagick, or corrupted): paste the pixels as they are
+            if ($converted !== null) {
+                $converted->destroy();
+            }
+
+            return $image->gmagick;
+        }
+    }
+
+    /**
+     * @param \Gmagick $gmagick
+     *
+     * @return string empty string if the image doesn't have a color profile
+     */
+    private static function getEmbeddedColorProfile(\Gmagick $gmagick)
+    {
+        try {
+            return (string) $gmagick->getimageprofile('ICM');
+        } catch (\GmagickException $e) {
+            return '';
+        }
     }
 
     /**
