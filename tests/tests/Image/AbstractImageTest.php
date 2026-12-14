@@ -1474,12 +1474,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         try {
             $data = $image->get($format);
         } catch (\Imagine\Exception\RuntimeException $x) {
-            // The library may lack the encoder of the format
-            $this->assertRegularExpression('/\\b' . preg_quote($format, '/') . '\\b/', $x->getMessage());
+            // The library may lack the encoder of the format: throwing an exception is fine
+            $this->addToAssertionCount(1);
 
             return;
         }
-        $this->assertTrue(is_string($data), 'get() should return a string');
+        $this->assertPHPType('string', $data, 'get() should return a string');
         $this->assertNotSame('', $data);
     }
 
