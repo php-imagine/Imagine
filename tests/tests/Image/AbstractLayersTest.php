@@ -311,6 +311,46 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     }
 
     /**
+     * @dataProvider provideAnimationLoops
+     *
+     * @param int|null $loops
+     * @param int|null $expectedRepetitions
+     */
+    public function testAnimationLoopsStoredInGif($loops, $expectedRepetitions)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_MULTIPLELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $options = array('animated' => true);
+        if ($loops !== null) {
+            $options['animated.loops'] = $loops;
+        }
+        $filename = $this->getTemporaryFilename('.gif');
+        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, $options);
+        $saved = file_get_contents($filename);
+        $this->assertSame($expectedRepetitions, self::getRepetitionsStoredInGif($saved));
+        $this->assertCount(3, $this->getImagine()->load($saved)->layers());
+
+        $data = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->get('gif', $options);
+        $this->assertSame($expectedRepetitions, self::getRepetitionsStoredInGif($data));
+    }
+
+    public function provideAnimationLoops()
+    {
+        // A GIF file contains the number of repetitions after the first time the animation is played (0 means infinite)
+        return array(
+            array(null, 0),
+            array(0, 0),
+            array(1, null),
+            array(2, 1),
+            array(3, 2),
+            array(10, 9),
+        );
+    }
+
+    /**
      * @dataProvider provideWrongAnimationParameters
      *
      * @param mixed $delay
@@ -366,5 +406,21 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
             array(-1),
             array(2),
         );
+    }
+
+    /**
+     * @param string $data
+     *
+     * @return int|null NULL if the GIF does not contain the number of repetitions
+     */
+    private static function getRepetitionsStoredInGif($data)
+    {
+        $position = strpos($data, 'NETSCAPE2.0');
+        if ($position === false) {
+            return null;
+        }
+        $unpacked = unpack('v', substr($data, $position + 13, 2));
+
+        return $unpacked[1];
     }
 }

@@ -11,6 +11,7 @@
 - Document all the exceptions thrown by `ImagineInterface::open()` and `ImagineInterface::read()` (#869, #890, @mlocati)
 - Add support for coalescing layers to the Gmagick driver (#516, #891, @mlocati)
 - Fix the Gmagick driver when saving animations: only one frame was saved, and the changes made to the layers were lost (#892, @mlocati)
+- Fix the number of loops of the animated GIFs created with the `animated.loops` option: it depended on the driver (Gmagick, Imagick) and on the version of the underlying library (#893, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
