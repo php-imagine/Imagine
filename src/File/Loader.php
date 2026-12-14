@@ -58,7 +58,8 @@ class Loader implements LoaderInterface
      *
      * @param string|mixed $path the file path (or an object whose string representation is the file path)
      *
-     * @throws \Imagine\Exception\InvalidArgumentException throws an InvalidArgumentException is $path is an empty string, or is not an object that has a __toString method
+     * @throws \Imagine\Exception\NotFoundException if $path is a local file that does not exist
+     * @throws \Imagine\Exception\InvalidArgumentException if $path is an empty string, is an object that does not have a __toString method, or is a local file that is not readable
      */
     public function __construct($path)
     {
