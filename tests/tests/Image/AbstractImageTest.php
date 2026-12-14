@@ -518,6 +518,34 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(200, $size->getHeight());
     }
 
+    public function testCropImageWithPageOffset()
+    {
+        $imagine = $this->getImagine();
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/google.png';
+        // Same image, with an oFFs chunk (added after the IHDR chunk) that places it at 40,30 in its page
+        $png = file_get_contents($source);
+        $offset = pack('NNC', 40, 30, 0);
+        $sourceWithOffset = $this->getTemporaryFilename('.png');
+        file_put_contents($sourceWithOffset, substr($png, 0, 33) . pack('N', strlen($offset)) . 'oFFs' . $offset . pack('N', crc32('oFFs' . $offset)) . substr($png, 33));
+
+        $start = new Point(100, 30);
+        $size = new Box(120, 60);
+        $this->assertSame(
+            self::samplePixels($imagine->open($source)->crop($start, $size)),
+            self::samplePixels($imagine->open($sourceWithOffset)->crop($start, $size))
+        );
+
+        $image = $imagine->open($sourceWithOffset);
+        $size = $image->getSize();
+        $this->assertSame((string) $size, (string) $image->crop(new Point(0, 0), $size)->getSize());
+
+        $size = new Box(80, 80);
+        $this->assertSame(
+            self::samplePixels($imagine->open($source)->thumbnail($size, ImageInterface::THUMBNAIL_OUTBOUND)),
+            self::samplePixels($imagine->open($sourceWithOffset)->thumbnail($size, ImageInterface::THUMBNAIL_OUTBOUND))
+        );
+    }
+
     public function testCreateAndSaveEmptyImage()
     {
         $factory = $this->getImagine();
@@ -1422,6 +1450,24 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
 
         return false;
+    }
+
+    /**
+     * @param \Imagine\Image\ImageInterface $image
+     *
+     * @return string[] the size of the image, followed by the colors of some of its pixels
+     */
+    private static function samplePixels(ImageInterface $image)
+    {
+        $size = $image->getSize();
+        $result = array((string) $size);
+        for ($y = 0; $y < $size->getHeight(); $y += 3) {
+            for ($x = 0; $x < $size->getWidth(); $x += 3) {
+                $result[] = (string) $image->getColorAt(new Point($x, $y));
+            }
+        }
+
+        return $result;
     }
 
     private function getMonoLayeredImage()

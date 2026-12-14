@@ -175,6 +175,8 @@ final class Image extends AbstractImage implements InfoProvider
                 }
                 $this->setImagick($this->imagick->deconstructImages());
             } else {
+                // ImageMagick crops relative to the page: an image with a page offset would be cropped at the wrong position
+                $this->imagick->setImagePage(0, 0, 0, 0);
                 $this->imagick->cropImage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
                 // Reset canvas for gif format
                 $this->imagick->setImagePage(0, 0, 0, 0);
