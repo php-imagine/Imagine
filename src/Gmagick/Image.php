@@ -472,6 +472,26 @@ final class Image extends AbstractImage implements InfoProvider
         if (isset($options['format'])) {
             $this->gmagick->setimageformat(strtoupper($options['format']));
         }
+        $this->applyNormalOrientation();
+    }
+
+    /**
+     * Mark the image as having the normal orientation, if its metadata say so (see the Autorotate filter).
+     *
+     * The orientation read from the source file would otherwise be saved.
+     */
+    private function applyNormalOrientation()
+    {
+        if (!in_array($this->metadata()->get('ifd0.Orientation'), array(1, '1'), true)) {
+            return;
+        }
+        if (!method_exists($this->gmagick, 'getimageattribute') || !method_exists($this->gmagick, 'setimageattribute')) {
+            return;
+        }
+        $current = $this->gmagick->getimageattribute('EXIF:Orientation');
+        if (is_string($current) && $current !== '' && $current !== '1') {
+            $this->gmagick->setimageattribute('EXIF:Orientation', '1');
+        }
     }
 
     /**

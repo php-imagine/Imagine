@@ -14,10 +14,12 @@ namespace Imagine\Test\Image;
 use Imagine\Driver\Info;
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\NotSupportedException;
+use Imagine\Filter\Basic\Autorotate;
 use Imagine\Image\Box;
 use Imagine\Image\Fill\Gradient\Horizontal;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
+use Imagine\Image\Metadata\ExifMetadataReader;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\Grayscale;
@@ -544,6 +546,33 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             self::samplePixels($imagine->open($source)->thumbnail($size, ImageInterface::THUMBNAIL_OUTBOUND)),
             self::samplePixels($imagine->open($sourceWithOffset)->thumbnail($size, ImageInterface::THUMBNAIL_OUTBOUND))
         );
+    }
+
+    public function testAutorotateResetsOrientation()
+    {
+        if (!ExifMetadataReader::isSupported()) {
+            $this->markTestSkipped('The EXIF metadata reader is not supported');
+        }
+        $imagine = $this->getImagine();
+        $imagine->setMetadataReader(new ExifMetadataReader());
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/exifOrientation/90.jpg');
+        $original = $image->copy();
+        $filter = new Autorotate();
+        $this->assertSame(array(90), $filter->getTransformations($image));
+
+        $filter->apply($image);
+        $this->assertSame(array(), $filter->getTransformations($image));
+        $this->assertSame(array(90), $filter->getTransformations($original));
+
+        $filename = $this->getTemporaryFilename('.jpg');
+        $image->save($filename);
+        $this->assertSame(array(), $filter->getTransformations($imagine->open($filename)));
+
+        $original->save($filename);
+        $saved = $imagine->open($filename)->metadata();
+        if (isset($saved['ifd0.Orientation'])) {
+            $this->assertSame(6, $saved['ifd0.Orientation']);
+        }
     }
 
     public function testCreateAndSaveEmptyImage()

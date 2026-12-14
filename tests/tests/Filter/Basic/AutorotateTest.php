@@ -43,8 +43,13 @@ class AutorotateTest extends FilterTestCase
         $image->expects($hFlipExpected ? $this->once() : $this->never())
             ->method('flipHorizontally');
 
+        $originalOrientation = $metadata->get('ifd0.Orientation');
         $filter = new Autorotate($this->getColor());
         $filter->apply($image);
+
+        $transformed = $expectedRotation !== null || $hFlipExpected;
+        $this->assertSame($transformed ? 1 : $originalOrientation, $metadata->get('ifd0.Orientation'));
+        $this->assertSame(array(), $filter->getTransformations($image));
     }
 
     public function provideMetadataAndRotations()
