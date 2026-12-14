@@ -116,6 +116,37 @@ Available filters are ``ImageInterface::FILTER_*`` constants.
 .. NOTE::
    GD only supports ``ImageInterface::RESIZE_UNDEFINED`` filter.
 
+Rotate Images
++++++++++++++
+
+To rotate an image, pass the angle (in degrees, clockwise) as argument:
+
+.. code-block:: php
+
+   <?php
+
+   $image->rotate(45);
+
+The rotated image is bigger than the original one: the empty areas are filled with white, unless you specify another color as second argument:
+
+.. code-block:: php
+
+   <?php
+
+   $image->rotate(45, $image->palette()->color('000'));
+
+.. NOTE::
+   With the GD driver, rotations by angles that are not multiples of 90 degrees slightly darken the colors of the image (up to 2 levels out of 255 per channel).
+   That's because of the interpolation method that GD uses by default (``IMG_BILINEAR_FIXED``), which gives the best looking results.
+   To avoid that, you can choose another interpolation method before every rotation, but the rotation will be slower and the result may be less smooth:
+
+   .. code-block:: php
+
+      <?php
+
+      imagesetinterpolation($image->getGdResource(), IMG_BICUBIC);
+      $image->rotate(45);
+
 Create New Images
 +++++++++++++++++
 
