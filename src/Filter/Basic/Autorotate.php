@@ -18,6 +18,8 @@ use Imagine\Image\Palette\Color\ColorInterface;
 /**
  * Rotates an image automatically based on exif information.
  *
+ * The orientation in the metadata of the image is then set to "normal".
+ *
  * Your attention please: This filter requires the use of the
  * ExifMetadataReader to work.
  *
@@ -59,7 +61,8 @@ class Autorotate implements FilterInterface
      */
     public function apply(ImageInterface $image)
     {
-        foreach ($this->getTransformations($image) as $transformation) {
+        $transformations = $this->getTransformations($image);
+        foreach ($transformations as $transformation) {
             if ($transformation === self::FLIP_HORIZONTALLY) {
                 $image->flipHorizontally();
             } elseif ($transformation === self::FLIP_VERTICALLY) {
@@ -67,6 +70,10 @@ class Autorotate implements FilterInterface
             } elseif (is_int($transformation)) {
                 $image->rotate($transformation, $this->getColor($image));
             }
+        }
+        if ($transformations !== array()) {
+            // Otherwise the image would be rotated again, by this filter or by whoever reads the saved file
+            $image->metadata()->offsetSet('ifd0.Orientation', 1);
         }
 
         return $image;

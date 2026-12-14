@@ -456,6 +456,26 @@ final class Image extends AbstractImage implements InfoProvider
         if (isset($options['format'])) {
             $this->imagick->setImageFormat($options['format']);
         }
+        $this->applyNormalOrientation();
+    }
+
+    /**
+     * Mark the image as having the normal orientation, if its metadata say so (see the Autorotate filter).
+     *
+     * The orientation read from the source file would otherwise be saved.
+     */
+    private function applyNormalOrientation()
+    {
+        if (!in_array($this->metadata()->get('ifd0.Orientation'), array(1, '1'), true)) {
+            return;
+        }
+        $index = $this->imagick->getIteratorIndex();
+        foreach ($this->imagick as $frame) {
+            if ($frame->getImageOrientation() !== \Imagick::ORIENTATION_TOPLEFT) {
+                $frame->setImageOrientation(\Imagick::ORIENTATION_TOPLEFT);
+            }
+        }
+        $this->imagick->setIteratorIndex($index);
     }
 
     /**

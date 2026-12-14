@@ -6,6 +6,7 @@
 - Fix the GD driver washing a transparent destination into an opaque block when pasting an image at an alpha lower than 100; the opacity now scales the overlay's per-pixel alpha and composites alpha-aware instead of routing through `imagecopymerge()` (#881, @nlemoine)
 - Fix the Imagick driver cropping the wrong area (in `crop()` and `thumbnail()`) of images that have a page offset, like PNG files with an `oFFs` chunk (#832, #885, @4rthem, @mlocati)
 - Fix `Matrix` reading and writing the wrong cells of non-square matrices: the `Neighborhood` and `BorderDetection` filters altered the wrong pixels of images wider than tall (#844, #886, @mlocati)
+- Fix the `Autorotate` filter leaving the original orientation in the metadata of the image and, with the Imagick and Gmagick drivers, in the saved files: the image was rotated again by applying the filter twice or by the applications that honour the EXIF orientation (#467, #887, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

@@ -472,6 +472,73 @@ final class Image extends AbstractImage implements InfoProvider
         if (isset($options['format'])) {
             $this->gmagick->setimageformat(strtoupper($options['format']));
         }
+        $this->applyNormalOrientation();
+    }
+
+    /**
+     * Mark the image as having the normal orientation, if its metadata say so (see the Autorotate filter).
+     *
+     * The orientation read from the source file would otherwise be saved.
+     */
+    private function applyNormalOrientation()
+    {
+        if (!in_array($this->metadata()->get('ifd0.Orientation'), array(1, '1'), true)) {
+            return;
+        }
+        try {
+            $profile = $this->gmagick->getimageprofile('EXIF');
+        } catch (\GmagickException $x) {
+            return;
+        }
+        // Old GraphicsMagick versions ignore the EXIF:Orientation attribute when saving
+        $profile = self::setNormalOrientationInExif($profile);
+        if ($profile !== null) {
+            $this->gmagick->setimageprofile('EXIF', $profile);
+        }
+    }
+
+    /**
+     * @param string $exif the EXIF profile
+     *
+     * @return string|null NULL if the orientation is not found or is already the normal one
+     */
+    private static function setNormalOrientationInExif($exif)
+    {
+        $start = strpos($exif, "Exif\0\0") === 0 ? 6 : 0;
+        switch (substr($exif, $start, 2)) {
+            case 'II':
+                $short = 'v';
+                $long = 'V';
+                break;
+            case 'MM':
+                $short = 'n';
+                $long = 'N';
+                break;
+            default:
+                return null;
+        }
+        if (strlen($exif) < $start + 8) {
+            return null;
+        }
+        $data = unpack($long, substr($exif, $start + 4, 4));
+        $ifd = $start + $data[1];
+        if (strlen($exif) < $ifd + 2) {
+            return null;
+        }
+        $data = unpack($short, substr($exif, $ifd, 2));
+        for ($entry = $ifd + 2, $end = $entry + 12 * $data[1]; $entry < $end && $entry + 12 <= strlen($exif); $entry += 12) {
+            $field = unpack($short . 'tag/' . $short . 'type/' . $long . 'count/' . $short . 'value', substr($exif, $entry, 10));
+            if ($field['tag'] === 0x0112) {
+                // 3: SHORT
+                if ($field['type'] !== 3 || $field['count'] !== 1 || $field['value'] === 1) {
+                    return null;
+                }
+
+                return substr_replace($exif, pack($short, 1), $entry + 8, 2);
+            }
+        }
+
+        return null;
     }
 
     /**
