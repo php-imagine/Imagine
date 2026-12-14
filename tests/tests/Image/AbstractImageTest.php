@@ -30,6 +30,7 @@ use Imagine\Image\PointSigned;
 use Imagine\Image\Profile;
 use Imagine\Test\ImagineTestCase;
 use Imagine\Test\Utils\MemoryStreamWrapper;
+use Imagine\Utils\ErrorHandling;
 
 abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 {
@@ -1481,6 +1482,38 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
         $this->assertPHPType('string', $data, 'get() should return a string');
         $this->assertNotSame('', $data);
+    }
+
+    /**
+     * @dataProvider provideSupportedFormats
+     *
+     * @param string $format
+     */
+    public function testShowSupportedFormats($format)
+    {
+        $image = $this->getImagine()->create(new Box(8, 8));
+        try {
+            $image->get($format);
+        } catch (\Imagine\Exception\RuntimeException $x) {
+            $this->markTestSkipped("The library can't create images in {$format} format");
+        }
+        ob_start();
+        try {
+            // PHPUnit already sent some output, so header() emits a warning
+            ErrorHandling::ignoring(E_WARNING, function () use ($image, $format) {
+                $image->show($format);
+            });
+        } finally {
+            $output = ob_get_clean();
+        }
+        $this->assertNotSame('', $output);
+    }
+
+    public function testShowUnsupportedFormat()
+    {
+        $image = $this->getImagine()->create(new Box(8, 8));
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $image->show('not-a-format');
     }
 
     public function testLoadXbm()
