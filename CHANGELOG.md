@@ -1,6 +1,9 @@
 # CHANGELOG
 
-- Fix the GD driver washing a transparent destination into an opaque block when pasting an image at an alpha lower than 100; the opacity now scales the overlay's per-pixel alpha and composites alpha-aware instead of routing through `imagecopymerge()` (#XXX, @nlemoine)
+### NEXT (YYYY-MM-DD)
+- Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, @mlocati)
+- Fix the GD driver leaving an output buffer open when `get()` fails (@mlocati)
+- Fix the GD driver washing a transparent destination into an opaque block when pasting an image at an alpha lower than 100; the opacity now scales the overlay's per-pixel alpha and composites alpha-aware instead of routing through `imagecopymerge()` (#881, @nlemoine)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

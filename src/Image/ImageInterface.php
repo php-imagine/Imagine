@@ -187,6 +187,27 @@ interface ImageInterface extends ManipulatorInterface
     const FILTER_SINCFAST = 'sincfast';
 
     /**
+     * Alpha channel when saving: always save it, when the format supports it (default).
+     *
+     * @var string
+     */
+    const ALPHACHANNEL_ALWAYS = 'always';
+
+    /**
+     * Alpha channel when saving: never save it (pixels that aren't opaque are merged over a white background).
+     *
+     * @var string
+     */
+    const ALPHACHANNEL_NEVER = 'never';
+
+    /**
+     * Alpha channel when saving: save it only if the image contains pixels that aren't opaque.
+     *
+     * @var string
+     */
+    const ALPHACHANNEL_AUTO = 'auto';
+
+    /**
      * Returns the image content as a binary string.
      *
      * @param string $format

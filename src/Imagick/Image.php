@@ -13,6 +13,7 @@ namespace Imagine\Imagick;
 
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\InvalidArgumentException;
+use Imagine\Exception\NotSupportedException;
 use Imagine\Exception\OutOfBoundsException;
 use Imagine\Exception\RuntimeException;
 use Imagine\Factory\ClassFactoryInterface;
@@ -353,7 +354,9 @@ final class Image extends AbstractImage implements InfoProvider
 
         try {
             $this->prepareOutput($options, $path);
-            $this->imagick->writeImages($path, true);
+            $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) use ($path) {
+                $imagick->writeImages($path, true);
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Save operation failed', $e->getCode(), $e);
         }
@@ -392,11 +395,13 @@ final class Image extends AbstractImage implements InfoProvider
         try {
             $options['format'] = $format;
             $this->prepareOutput($options);
+
+            return $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) {
+                return $imagick->getImagesBlob();
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Get operation failed', $e->getCode(), $e);
         }
-
-        return $this->imagick->getImagesBlob();
     }
 
     /**
@@ -915,6 +920,99 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $image;
+    }
+
+    /**
+     * Writes the image, applying the alpha_channel option.
+     *
+     * @param array $options
+     * @param callable $writer receives the \Imagick instance to be written; its result is returned
+     *
+     * @throws \Imagine\Exception\InvalidArgumentException
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \ImagickException
+     *
+     * @return mixed
+     */
+    private function writeApplyingAlphaChannelOption(array $options, $writer)
+    {
+        static $typesWithoutAlpha = array(
+            PaletteInterface::PALETTE_RGB => \Imagick::IMGTYPE_TRUECOLOR,
+            PaletteInterface::PALETTE_GRAYSCALE => \Imagick::IMGTYPE_GRAYSCALE,
+        );
+
+        $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
+        if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
+            throw new InvalidArgumentException('alpha_channel option should be one of the ImageInterface::ALPHACHANNEL_... constants');
+        }
+        $paletteName = $this->palette->name();
+        // Frames of animations may rely on transparency to show the previous frames
+        $isAnimation = isset($options['animated']) && $options['animated'] === true;
+        if ($alphaChannel === ImageInterface::ALPHACHANNEL_ALWAYS || $isAnimation || !isset($typesWithoutAlpha[$paletteName])) {
+            return $writer($this->imagick);
+        }
+        $isOpaque = $this->isOpaque();
+        if (!$isOpaque && $alphaChannel === ImageInterface::ALPHACHANNEL_AUTO) {
+            return $writer($this->imagick);
+        }
+        if ($isOpaque && method_exists($this->imagick, 'getType')) {
+            $originalType = $this->imagick->getType();
+            $this->imagick->setType($typesWithoutAlpha[$paletteName]);
+            try {
+                return $writer($this->imagick);
+            } finally {
+                $this->imagick->setType($originalType);
+            }
+        }
+        if (!$isOpaque && !defined('Imagick::ALPHACHANNEL_REMOVE')) {
+            throw new NotSupportedException('Saving images with transparency without the alpha channel requires ImageMagick version 6.7.5 or higher');
+        }
+        // We can't undo the changes after writing the image (Imagick::getType() requires ImageMagick 7): let's work on a copy
+        $imagick = clone $this->imagick;
+        try {
+            if (!$isOpaque) {
+                $background = new \ImagickPixel('white');
+                foreach ($imagick as $frame) {
+                    $frame->setImageBackgroundColor($background);
+                    $frame->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+                }
+                $imagick->setIteratorIndex($this->imagick->getIteratorIndex());
+            }
+            $imagick->setType($typesWithoutAlpha[$paletteName]);
+
+            return $writer($imagick);
+        } finally {
+            $imagick->clear();
+            $imagick->destroy();
+        }
+    }
+
+    /**
+     * Checks whether every pixel of every frame is opaque.
+     *
+     * @throws \ImagickException
+     *
+     * @return bool
+     */
+    private function isOpaque()
+    {
+        $result = true;
+        $originalImageIndex = $this->imagick->getIteratorIndex();
+        foreach ($this->imagick as $frame) {
+            if (!$frame->getImageAlphaChannel()) {
+                continue;
+            }
+            // We don't rely on the scale of the range: we use it only to check that
+            // every pixel has the same alpha, then we look at the first pixel.
+            $range = $frame->getImageChannelRange(\Imagick::CHANNEL_ALPHA);
+            if ($range['minima'] != $range['maxima'] || $frame->getImagePixelColor(0, 0)->getColorValue(\Imagick::COLOR_ALPHA) < 0.99999) {
+                $result = false;
+                break;
+            }
+        }
+        $this->imagick->setIteratorIndex($originalImageIndex);
+
+        return $result;
     }
 
     /**

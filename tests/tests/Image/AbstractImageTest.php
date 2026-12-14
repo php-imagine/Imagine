@@ -1305,6 +1305,125 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertTrue((bool) preg_match("/^\xFF\xD8\XFF\xE0..JFIF$/", $relevantOutputImageBytes), 'Exported image is not in JPEG format');
     }
 
+    public function provideAlphaChannelOptionsOmittingAlphaOfOpaqueImages()
+    {
+        return array(
+            array(ImageInterface::ALPHACHANNEL_AUTO),
+            array(ImageInterface::ALPHACHANNEL_NEVER),
+        );
+    }
+
+    /**
+     * @dataProvider provideAlphaChannelOptionsOmittingAlphaOfOpaqueImages
+     *
+     * @param string $alphaChannel
+     */
+    public function testAlphaChannelOptionOnOpaqueImage($alphaChannel)
+    {
+        $imagine = $this->getImagine();
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg';
+        $options = array('alpha_channel' => $alphaChannel);
+        $image = $imagine->open($source);
+
+        $filename = $this->getTemporaryFilename($alphaChannel . '.png');
+        $image->save($filename, $options);
+        $this->assertFalse(self::pngHasAlphaChannel(file_get_contents($filename)), 'save() wrote the alpha channel');
+        $point = new Point(350, 180);
+        $this->assertColorSimilar($image->getColorAt($point), $imagine->open($filename)->getColorAt($point), '', 2);
+
+        $this->assertFalse(self::pngHasAlphaChannel($image->get('png', $options)), 'get() wrote the alpha channel');
+
+        // The option must not leave traces in the image once it has been written
+        $this->assertSame(
+            self::pngHasAlphaChannel($imagine->open($source)->get('png')),
+            self::pngHasAlphaChannel($image->get('png'))
+        );
+
+        // After a resize the GD driver flags a color as transparent: it must not end up in the file
+        $png = $image->copy()->resize(new Box(70, 36))->get('png', $options);
+        $this->assertFalse(self::pngHasAlphaChannel($png));
+        $this->assertFalse(self::pngHasChunk($png, 'tRNS'));
+    }
+
+    public function testAlphaChannelAutoOnTransparentImage()
+    {
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $transparentPoint = new Point(0, 0);
+        $alpha = $image->getColorAt($transparentPoint)->getAlpha();
+        $this->assertLessThan(100, $alpha);
+
+        $png = $image->get('png', array('alpha_channel' => ImageInterface::ALPHACHANNEL_AUTO));
+        $this->assertSame(self::pngHasAlphaChannel($image->get('png')), self::pngHasAlphaChannel($png));
+        $this->assertSame($alpha, $imagine->load($png)->getColorAt($transparentPoint)->getAlpha());
+    }
+
+    public function testAlphaChannelNeverOnTransparentImage()
+    {
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $transparentPoint = new Point(0, 0);
+        $alpha = $image->getColorAt($transparentPoint)->getAlpha();
+        $this->assertLessThan(100, $alpha);
+        $options = array('alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER, 'webp_lossless' => true);
+
+        $png = $image->get('png', $options);
+        $this->assertFalse(self::pngHasAlphaChannel($png));
+        $this->assertFalse(self::pngHasChunk($png, 'tRNS'));
+
+        $formats = array('png');
+        if ($this->getDriverInfo()->getSupportedFormats()->find('webp') !== null) {
+            $formats[] = 'webp';
+        }
+        foreach ($formats as $format) {
+            $color = $imagine->load($image->get($format, $options))->getColorAt($transparentPoint);
+            $this->assertColorSimilar($palette->color('fff'), $color, "Format: {$format}", 2, false);
+            $this->assertSame(100, $color->getAlpha(), "Format: {$format}");
+        }
+
+        // The image itself must not be changed
+        $this->assertSame($alpha, $image->getColorAt($transparentPoint)->getAlpha());
+        $this->assertTrue(self::pngHasAlphaChannel($image->get('png')));
+    }
+
+    public function testAlphaChannelOptionWithInvalidValue()
+    {
+        $image = $this->getImagine()->create(new Box(8, 8));
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $image->get('png', array('alpha_channel' => 'invalid'));
+    }
+
+    /**
+     * @param string $png the contents of a PNG file
+     *
+     * @return bool
+     */
+    private static function pngHasAlphaChannel($png)
+    {
+        // Color type field of the IHDR chunk: bit 2 is set when there's an alpha channel
+        return (ord($png[25]) & 4) !== 0;
+    }
+
+    /**
+     * @param string $png the contents of a PNG file
+     * @param string $type
+     *
+     * @return bool
+     */
+    private static function pngHasChunk($png, $type)
+    {
+        $size = strlen($png);
+        for ($offset = 8; $offset + 8 <= $size; $offset += 12 + $header['length']) {
+            $header = unpack('Nlength/a4type', substr($png, $offset, 8));
+            if ($header['type'] === $type) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function getMonoLayeredImage()
     {
         return $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
