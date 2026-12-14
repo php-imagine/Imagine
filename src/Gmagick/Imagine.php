@@ -96,17 +96,19 @@ class Imagine extends AbstractImagine implements InfoProvider
             if ($color instanceof CMYKColor) {
                 $switchPalette = $palette;
                 $palette = new RGB();
-                $pixel = new \GmagickPixel($palette->color((string) $color));
+                $colorString = (string) $palette->color((string) $color);
             } else {
                 $switchPalette = null;
-                $pixel = new \GmagickPixel((string) $color);
+                $colorString = (string) $color;
             }
+            $pixel = new \GmagickPixel($colorString);
 
             if (!$color->getPalette()->supportsAlpha() && $color->getAlpha() !== null && $color->getAlpha() < 100) {
                 throw new NotSupportedException('alpha transparency is not supported');
             }
 
-            $gmagick->newimage($width, $height, $pixel->getcolor(false));
+            // Don't use $pixel->getcolor(false): its values are in the 0-65535 range when GraphicsMagick is compiled with a 16-bit quantum depth, but they would be parsed as being in the 0-255 range
+            $gmagick->newimage($width, $height, $colorString);
             $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_TRANSPARENT);
             $gmagick->setimagebackgroundcolor($pixel);
 
