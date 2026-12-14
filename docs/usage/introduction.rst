@@ -219,6 +219,16 @@ The following example demonstrates the basic quality settings.
       ->save('/path/to/image.png', array('png_compression_level' => 9)); // from 0 to 9
       ->save('/path/to/image.webp', array('webp_quality' => 50)) // from 0 to 100
 
+When saving Png images you can also specify the ``png_compression_filter`` option, which controls how the rows of the image are filtered before being compressed.
+By default, the best filter is chosen for every row: that usually gives the smallest files, so you should set this option only if you have specific needs.
+
+.. NOTE::
+   The values accepted by the ``png_compression_filter`` option depend on the driver, so you shouldn't use it if your code has to work with different drivers.
+
+   - The GD driver accepts a combination of the ``PNG_FILTER_*`` PHP constants (for example ``PNG_FILTER_NONE`` or ``PNG_FILTER_SUB | PNG_FILTER_UP``).
+   - The Imagick and Gmagick drivers accept an integer from 0 to 9, which is used as the filter type of the Png quality of ImageMagick and GraphicsMagick.
+     Its effect depends on the version of those libraries: for example, the values from 1 to 4 may disable the filtering instead of selecting a specific filter.
+
 The following example opens a Jpg image and saves it with it with 150 dpi horizontal resolution and 120 dpi vertical resolution.
 
 .. code-block:: php
