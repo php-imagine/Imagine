@@ -249,13 +249,40 @@ class Imagine extends AbstractImagine implements InfoProvider
             static::getDriverInfo()->requireMemoryForImage($size[0], $size[1]);
         }
 
-        return ErrorHandling::ignoring(-1, function () use (&$string) {
+        return ErrorHandling::ignoring(-1, function () use (&$string, $size) {
             //  imagecreatefromstring() does not support webp images before PHP 7.3.0
             if (PHP_VERSION_ID < 70300 && function_exists('imagecreatefromwebp') && $this->isWebP($string)) {
                 return imagecreatefromwebp('data:image/webp;base64,' . base64_encode($string));
             }
+            // imagecreatefromstring() does not support XBM images
+            if (is_array($size) && $size[2] === IMAGETYPE_XBM && function_exists('imagecreatefromxbm')) {
+                return $this->createImageFromXbm($string);
+            }
 
             return imagecreatefromstring($string);
         });
+    }
+
+    /**
+     * @param string $string
+     *
+     * @return resource|\GdImage|false
+     */
+    private function createImageFromXbm(&$string)
+    {
+        // imagecreatefromxbm() can only read local files (it doesn't support the data: URIs, for example)
+        $filename = tempnam(sys_get_temp_dir(), 'imagine');
+        if ($filename === false) {
+            return false;
+        }
+        try {
+            if (file_put_contents($filename, $string) === false) {
+                return false;
+            }
+
+            return imagecreatefromxbm($filename);
+        } finally {
+            unlink($filename);
+        }
     }
 }
