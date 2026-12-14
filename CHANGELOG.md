@@ -12,7 +12,7 @@
 - Add support for coalescing layers to the Gmagick driver (#516, #891, @mlocati)
 - Fix the Gmagick driver when saving animations: only one frame was saved, and the changes made to the layers were lost (#892, @mlocati)
 - Fix the number of loops of the animated GIFs created with the `animated.loops` option: it depended on the driver (Gmagick, Imagick) and on the version of the underlying library (#893, @mlocati)
-- The Gmagick driver now refuses to create animated WebP images: GraphicsMagick can't create them, and only the first frame was saved (#894, @mlocati)
+- The Gmagick driver now refuses to create animated WebP images: GraphicsMagick can't create them, and only the first frame was saved (#894, #897, @mlocati)
 - The Gmagick and Imagick drivers now refuse to save animations when the file extension is the one of a format that can't be animated, as they already did when using the `format` option: only the first frame was saved, or one file for every frame (#895, @mlocati)
 - The Imagick driver now refuses to create animated WebP images when the ImageMagick version is too old to create them: one file for every frame was saved (#896, @mlocati)
 
