@@ -88,11 +88,34 @@ class LayersTest extends AbstractLayersTest
         if (!$this->getDriverInfo()->isFormatSupported('webp')) {
             $this->markTestSkipped('The WebP format is not supported');
         }
+        if (!self::canCreateAnimatedWebp()) {
+            $this->markTestSkipped('This ImageMagick version can\'t create animated WebP images');
+        }
         $filename = $this->getTemporaryFilename('.webp');
         $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, array('animated' => true));
         $data = file_get_contents($filename);
         $this->assertSame('RIFF', substr($data, 0, 4));
         $this->assertSame(3, substr_count($data, 'ANMF'));
+    }
+
+    /**
+     * Old ImageMagick versions can save only one image in a WebP file.
+     *
+     * @return bool
+     */
+    private static function canCreateAnimatedWebp()
+    {
+        try {
+            $imagick = new \Imagick();
+            foreach (array('red', 'blue') as $color) {
+                $imagick->newImage(1, 1, new \ImagickPixel($color), 'webp');
+            }
+            $imagick->setFormat('webp');
+
+            return substr_count($imagick->getImagesBlob(), 'ANMF') === 2;
+        } catch (\ImagickException $x) {
+            return false;
+        }
     }
 
     public function testWebpFormatIsAllowedAsAnimatedFormat()
