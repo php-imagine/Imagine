@@ -182,6 +182,44 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $layers[$offset] = $secondImage;
     }
 
+    public function testCoalesceAnimatedImage()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(array(Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS));
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $layers = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->layers();
+        $this->assertCount(3, $layers);
+        // The second frame only contains the area that changes
+        $this->assertSame('178x224 px', (string) $layers[1]->getSize());
+        $this->assertSame('#9e2223', (string) $layers[1]->getColorAt(new Point(97, 135)));
+
+        $this->assertSame($layers, $layers->coalesce());
+
+        $this->assertCount(3, $layers);
+        foreach ($layers as $layer) {
+            $this->assertSame('283x290 px', (string) $layer->getSize());
+            // This pixel is outside the area of the second and third frames: it comes from the first one
+            $this->assertSame('#526b4e', (string) $layer->getColorAt(new Point(60, 150)));
+        }
+        $this->assertSame('#9e2223', (string) $layers[1]->getColorAt(new Point(200, 200)));
+    }
+
+    public function testCoalesceSingleImage()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_COALESCELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $layers = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png')->layers();
+
+        $this->assertSame($layers, $layers->coalesce());
+        $this->assertCount(1, $layers);
+        $this->assertSame('364x126 px', (string) $layers[0]->getSize());
+    }
+
     public function testAnimateEmpty()
     {
         try {

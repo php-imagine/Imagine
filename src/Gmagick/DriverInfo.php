@@ -82,7 +82,10 @@ class DriverInfo extends AbstractInfo
     {
         switch ($feature) {
             case static::FEATURE_COALESCELAYERS:
-                throw new NotSupportedException('Gmagick does not support coalescing');
+                if (!$this->isMethodAvailale('coalesceimages')) {
+                    throw new NotSupportedException('The version of Gmagick extension is too old: it does not support coalescing');
+                }
+                break;
             case static::FEATURE_NEGATEIMAGE:
                 if (!$this->isMethodAvailale('negateimage')) {
                     throw new NotSupportedException('Gmagick version 1.1.0 RC3 is required for negative effect');
