@@ -411,8 +411,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         try {
             $this->prepareOutput($options, $path);
-            $allFrames = !isset($options['animated']) || $options['animated'] === false;
-            $this->gmagick->writeimage($path, $allFrames);
+            $this->gmagick->writeimage($path, true);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Save operation failed', $e->getCode(), $e);
         }
@@ -474,11 +473,13 @@ final class Image extends AbstractImage implements InfoProvider
         try {
             $options['format'] = $format;
             $this->prepareOutput($options);
+            // getimagesblob() skips the frames before the current one
+            $this->gmagick->setimageindex(0);
+
+            return $this->gmagick->getimagesblob();
         } catch (\GmagickException $e) {
             throw new RuntimeException('Get operation failed', $e->getCode(), $e);
         }
-
-        return $this->gmagick->getimagesblob();
     }
 
     /**

@@ -10,6 +10,7 @@
 - Fix opening and saving images with paths handled by PHP stream wrappers (like `s3://...`): opening failed when cURL was available, saving failed with the Imagick and Gmagick drivers (#763, #888, @mlocati)
 - Document all the exceptions thrown by `ImagineInterface::open()` and `ImagineInterface::read()` (#869, #890, @mlocati)
 - Add support for coalescing layers to the Gmagick driver (#516, #891, @mlocati)
+- Fix the Gmagick driver when saving animations: only one frame was saved, and the changes made to the layers were lost (#892, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

@@ -141,6 +141,7 @@ class Layers extends AbstractLayers implements InfoProvider
             throw new InvalidArgumentException('Delay must be either null or a positive integer.');
         }
 
+        $this->merge();
         try {
             for ($offset = 0; $offset < $this->count(); $offset++) {
                 $this->resource->setimageindex($offset);
