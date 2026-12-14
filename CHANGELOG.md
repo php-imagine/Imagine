@@ -19,6 +19,7 @@
 - Fix `applyMask()` with the Gmagick driver: the image was replaced by the mask, instead of becoming transparent where the mask is white (#778, #900, @mlocati)
 - Fix the colors of the images created with the Gmagick driver when GraphicsMagick is compiled with a quantum depth of 16 bits (for example, `#808080` became black) (#901, @mlocati)
 - Fix `applyMask()` with the Imagick driver when the image already has partially transparent pixels: they became more opaque where the mask is darker than their transparency (#902, @mlocati)
+- Fix the Gmagick driver ignoring the alpha of the color when creating images: they were always opaque (#903, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

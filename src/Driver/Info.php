@@ -128,7 +128,7 @@ interface Info
     const FEATURE_GETCMYKCOLORSCORRECTLY = 16;
 
     /**
-     * Affected functions: any that uses colors with an alpha channel.
+     * Affected functions: any that uses colors with an alpha channel, except the creation of images.
      *
      * @var int
      */

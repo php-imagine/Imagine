@@ -108,7 +108,12 @@ class Imagine extends AbstractImagine implements InfoProvider
             }
 
             // Don't use $pixel->getcolor(false): its values are in the 0-65535 range when GraphicsMagick is compiled with a 16-bit quantum depth, but they would be parsed as being in the 0-255 range
-            $gmagick->newimage($width, $height, $colorString);
+            $fillString = $colorString;
+            if (!$color->isOpaque()) {
+                // GraphicsMagick wants the opacity (that is, the opposite of the alpha) as the fourth channel
+                $fillString .= sprintf('%02x', (int) round((100 - $color->getAlpha()) * 255 / 100));
+            }
+            $gmagick->newimage($width, $height, $fillString);
             $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_TRANSPARENT);
             $gmagick->setimagebackgroundcolor($pixel);
 
