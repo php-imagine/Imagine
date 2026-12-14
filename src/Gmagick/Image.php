@@ -501,6 +501,10 @@ final class Image extends AbstractImage implements InfoProvider
                     $reduced->destroy();
                 }
             }
+            // GraphicsMagick doesn't report an error when it lacks the encoder of some formats (like HEIC): it returns an empty string
+            if (!is_string($data) || $data === '') {
+                throw new RuntimeException(sprintf('Get operation failed: no data has been created for the "%s" format', $format));
+            }
 
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));

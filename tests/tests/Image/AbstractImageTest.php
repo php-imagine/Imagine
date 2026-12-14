@@ -1446,6 +1446,63 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->getImagine()->create(new Box(8, 8))->save($filename, $options);
     }
 
+    public function provideSupportedFormats()
+    {
+        try {
+            $driverInfo = static::getDriverInfo();
+            $driverInfo->checkVersionIsSupported();
+        } catch (NotSupportedException $x) {
+            return array();
+        }
+
+        return array_map(
+            function ($formatID) {
+                return array($formatID);
+            },
+            $driverInfo->getSupportedFormats()->getAllIDs()
+        );
+    }
+
+    /**
+     * @dataProvider provideSupportedFormats
+     *
+     * @param string $format
+     */
+    public function testGetDoesNotReturnEmptyData($format)
+    {
+        $image = $this->getImagine()->create(new Box(8, 8));
+        try {
+            $data = $image->get($format);
+        } catch (\Imagine\Exception\RuntimeException $x) {
+            // The library may lack the encoder of the format
+            $this->assertRegularExpression('/\\b' . preg_quote($format, '/') . '\\b/', $x->getMessage());
+
+            return;
+        }
+        $this->assertTrue(is_string($data), 'get() should return a string');
+        $this->assertNotSame('', $data);
+    }
+
+    public function testLoadXbm()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_XBM)) {
+            $this->markTestSkipped('The XBM format is not supported');
+        }
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $image = $imagine->create(new Box(20, 10), $palette->color('000'));
+        $image->draw()->rectangle(new Point(10, 0), new Point(19, 9), $palette->color('fff'), true);
+
+        $xbm = $image->get('xbm');
+        $filename = $this->getTemporaryFilename('.xbm');
+        file_put_contents($filename, $xbm);
+        foreach (array('load' => $imagine->load($xbm), 'open' => $imagine->open($filename)) as $method => $loaded) {
+            $this->assertSame('20x10 px', (string) $loaded->getSize(), $method);
+            $this->assertColorSimilar($palette->color('000'), $loaded->getColorAt(new Point(5, 5)), $method, 0, false);
+            $this->assertColorSimilar($palette->color('fff'), $loaded->getColorAt(new Point(15, 5)), $method, 0, false);
+        }
+    }
+
     public function testConvertingAnimgifToJpeg()
     {
         $inputImageBytes = file_get_contents(IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif');

@@ -444,6 +444,10 @@ final class Image extends AbstractImage implements InfoProvider
             $this->prepareOutput($options);
 
             $data = $this->writeApplyingAlphaChannelOption($options, $writer);
+            // ImageMagick doesn't report an error when it lacks the encoder of some formats (like HEIC on Windows): it returns NULL
+            if (!is_string($data) || $data === '') {
+                throw new RuntimeException(sprintf('Get operation failed: no data has been created for the "%s" format', $format));
+            }
 
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));
