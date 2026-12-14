@@ -750,6 +750,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $width = imagesx($source);
         $height = imagesy($source);
+        static::getDriverInfo()->requireMemoryForImage($width, $height);
         $copy = imagecreatetruecolor($width, $height);
         if ($copy === false) {
             throw new RuntimeException('Save operation failed');
@@ -782,6 +783,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $width = imagesx($this->resource);
         $height = imagesy($this->resource);
+        static::getDriverInfo()->requireMemoryForImage($width, $height);
         $copy = imagecreatetruecolor($width, $height);
         if ($copy === false) {
             throw new RuntimeException('Save operation failed');
@@ -946,6 +948,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function createImage(BoxInterface $size, $operation)
     {
+        static::getDriverInfo()->requireMemoryForImage($size->getWidth(), $size->getHeight());
         $resource = imagecreatetruecolor($size->getWidth(), $size->getHeight());
 
         if ($resource === false) {

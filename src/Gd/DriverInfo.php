@@ -4,6 +4,7 @@ namespace Imagine\Gd;
 
 use Imagine\Driver\AbstractInfo;
 use Imagine\Exception\NotSupportedException;
+use Imagine\Exception\RuntimeException;
 use Imagine\Image\Format;
 use Imagine\Image\FormatList;
 use Imagine\Image\Palette\PaletteInterface;
@@ -159,5 +160,65 @@ class DriverInfo extends AbstractInfo
         if (!($palette instanceof RGB)) {
             throw new NotSupportedException('GD driver only supports RGB colors');
         }
+    }
+
+    /**
+     * Check that the memory available to PHP may be enough to create an image.
+     *
+     * The bundled GD library allocates the images in the PHP memory: if it's not enough, PHP stops with a fatal error that can't be caught.
+     * Since the actual memory usage depends on the operation, only the minimum memory required by the image is checked.
+     *
+     * @param int $width
+     * @param int $height
+     *
+     * @throws \Imagine\Exception\RuntimeException if the memory is surely not enough
+     */
+    public function requireMemoryForImage($width, $height)
+    {
+        // The external GD library doesn't allocate the images in the PHP memory
+        if (!defined('GD_BUNDLED') || !GD_BUNDLED) {
+            return;
+        }
+        $memoryLimit = self::getMemoryLimit();
+        if ($memoryLimit === null) {
+            return;
+        }
+        // GD stores 4 bytes per pixel
+        $requiredMemory = 4 * $width * $height;
+        $availableMemory = $memoryLimit - memory_get_usage();
+        if ($requiredMemory > $availableMemory) {
+            throw new RuntimeException(sprintf(
+                'An image of %dx%d pixels requires at least %d bytes of memory, but the memory_limit PHP setting leaves %d bytes available',
+                $width,
+                $height,
+                $requiredMemory,
+                max(0, $availableMemory)
+            ));
+        }
+    }
+
+    /**
+     * @return int|null NULL if there's no limit (or if it can't be determined)
+     */
+    private static function getMemoryLimit()
+    {
+        $matches = null;
+        if (!preg_match('/^\s*(\d+)\s*([kmg]?)\s*$/i', (string) ini_get('memory_limit'), $matches)) {
+            return null;
+        }
+        $result = (int) $matches[1];
+        switch (strtolower($matches[2])) {
+            case 'g':
+                $result *= 1024;
+                // no break
+            case 'm':
+                $result *= 1024;
+                // no break
+            case 'k':
+                $result *= 1024;
+                break;
+        }
+
+        return $result > 0 ? $result : null;
     }
 }

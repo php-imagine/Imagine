@@ -60,6 +60,7 @@ class Imagine extends AbstractImagine implements InfoProvider
         $width = $size->getWidth();
         $height = $size->getHeight();
 
+        static::getDriverInfo()->requireMemoryForImage($width, $height);
         $resource = imagecreatetruecolor($width, $height);
 
         if ($resource === false) {
@@ -235,10 +236,19 @@ class Imagine extends AbstractImagine implements InfoProvider
      *
      * @param string $string
      *
+     * @throws \Imagine\Exception\RuntimeException if there's surely not enough memory
+     *
      * @return resource|\GdImage|false
      */
     private function createImageFromString(&$string)
     {
+        $size = ErrorHandling::ignoring(-1, function () use (&$string) {
+            return getimagesizefromstring($string);
+        });
+        if (is_array($size) && $size[0] > 0 && $size[1] > 0) {
+            static::getDriverInfo()->requireMemoryForImage($size[0], $size[1]);
+        }
+
         return ErrorHandling::ignoring(-1, function () use (&$string) {
             //  imagecreatefromstring() does not support webp images before PHP 7.3.0
             if (PHP_VERSION_ID < 70300 && function_exists('imagecreatefromwebp') && $this->isWebP($string)) {
