@@ -215,4 +215,27 @@ class ImageTest extends AbstractImageTest
         $filename = $this->getTemporaryFilename('.gif');
         $image->save($filename, array('animated' => true, 'optimize' => true));
     }
+
+    public function testMaxColorsOnTransparentBmp()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $image->get('bmp', array('max_colors' => 16));
+    }
+
+    public function testMaxColorsOnTransparentAnimation()
+    {
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $transparentPoint = new Point(0, 0);
+        $this->assertSame(0, $image->getColorAt($transparentPoint)->getAlpha());
+
+        // The colors of all the frames must be reduced, not only the ones from the current frame onwards
+        $image->getImagick()->setIteratorIndex(count($image->layers()) - 1);
+        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $this->assertColorsReduced(16, $gif);
+        $reloaded = $imagine->load($gif);
+        $this->assertCount(count($image->layers()), $reloaded->layers());
+        $this->assertSame(0, $reloaded->getColorAt($transparentPoint)->getAlpha());
+    }
 }

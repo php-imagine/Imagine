@@ -104,4 +104,16 @@ class ImageTest extends AbstractImageTest
             ),
         );
     }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImageTest::testMaxColorsOnTransparentImage()
+     */
+    public function testMaxColorsOnTransparentImage()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $image->get('png', array('max_colors' => 16));
+    }
 }

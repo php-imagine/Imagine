@@ -315,15 +315,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyImageOptions(\Gmagick $image, array $options, $path)
     {
-        if (isset($options['format'])) {
-            $format = $options['format'];
-        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
-            $format = $extension;
-        } else {
-            $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);
-        }
-
-        $format = strtolower($format);
+        $format = $this->getOutputFormatName($image, $options, $path);
 
         switch ($format) {
             case 'jpeg':
@@ -420,8 +412,18 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
+            $maxColors = static::getMaxColorsOption($options, $this->getOutputFormatName($this->gmagick, $options, $path));
             $this->prepareOutput($options, $path);
-            $this->gmagick->writeimage($path, true);
+            if ($maxColors === null) {
+                $this->gmagick->writeimage($path, true);
+            } else {
+                $reduced = $this->createGmagickWithReducedColors($maxColors);
+                try {
+                    $reduced->writeimage($path, true);
+                } finally {
+                    $reduced->destroy();
+                }
+            }
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\GmagickException $e) {
@@ -484,15 +486,109 @@ final class Image extends AbstractImage implements InfoProvider
     {
         try {
             $options['format'] = $format;
+            $maxColors = static::getMaxColorsOption($options, $format);
             $this->prepareOutput($options);
-            // getimagesblob() skips the frames before the current one
-            $this->gmagick->setimageindex(0);
+            if ($maxColors === null) {
+                // getimagesblob() skips the frames before the current one
+                $this->gmagick->setimageindex(0);
+                $data = $this->gmagick->getimagesblob();
+            } else {
+                $reduced = $this->createGmagickWithReducedColors($maxColors);
+                try {
+                    $reduced->setimageindex(0);
+                    $data = $reduced->getimagesblob();
+                } finally {
+                    $reduced->destroy();
+                }
+            }
 
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
-            return AnimatedGif::setLoops($this->gmagick->getimagesblob(), $this->getAnimationLoops($options));
+            return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));
         } catch (\GmagickException $e) {
             throw new RuntimeException('Get operation failed', $e->getCode(), $e);
         }
+    }
+
+    /**
+     * Gets the lower-case name of the format of the image to be saved or output.
+     *
+     * @param \Gmagick $image
+     * @param array $options
+     * @param string|null $path
+     *
+     * @return string
+     */
+    private function getOutputFormatName(\Gmagick $image, array $options, $path)
+    {
+        if (isset($options['format'])) {
+            $format = $options['format'];
+        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
+            $format = $extension;
+        } else {
+            $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);
+        }
+
+        return strtolower($format);
+    }
+
+    /**
+     * Creates a copy of the image to be written, with a reduced number of colors (the colors of the image in memory must not be reduced).
+     *
+     * @param int $maxColors
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return \Gmagick
+     */
+    private function createGmagickWithReducedColors($maxColors)
+    {
+        // GraphicsMagick alters the transparent areas when it reduces the colors
+        if (!$this->isOpaque()) {
+            throw new NotSupportedException('The Gmagick driver can reduce the colors only of fully opaque images');
+        }
+        $reduced = clone $this->gmagick;
+        try {
+            if ($reduced->getnumberimages() > 1) {
+                $reduced->quantizeimages($maxColors, \Gmagick::COLORSPACE_RGB, 0, true, false);
+            } else {
+                $reduced->quantizeimage($maxColors, \Gmagick::COLORSPACE_RGB, 0, true, false);
+            }
+        } catch (\GmagickException $e) {
+            $reduced->destroy();
+            throw $e;
+        }
+
+        return $reduced;
+    }
+
+    /**
+     * Checks whether every pixel of every frame is opaque.
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return bool
+     */
+    private function isOpaque()
+    {
+        if (!method_exists($this->gmagick, 'getimagechannelextrema')) {
+            throw new NotSupportedException('The version of Gmagick extension is too old: it can not detect if an image is opaque');
+        }
+        $index = $this->gmagick->getimageindex();
+        try {
+            for ($i = 0, $count = $this->gmagick->getnumberimages(); $i < $count; $i++) {
+                $this->gmagick->setimageindex($i);
+                $extrema = $this->gmagick->getimagechannelextrema(\Gmagick::CHANNEL_OPACITY);
+                if ($extrema['maxima'] > 0) {
+                    return false;
+                }
+            }
+        } finally {
+            $this->gmagick->setimageindex($index);
+        }
+
+        return true;
     }
 
     /**

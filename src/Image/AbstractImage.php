@@ -169,6 +169,34 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     }
 
     /**
+     * Get the value of the max_colors save option, if it has to be applied.
+     *
+     * @param array $options
+     * @param \Imagine\Image\Format|string|null $format the output format
+     *
+     * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return int|null NULL if the colors must not be reduced
+     */
+    protected static function getMaxColorsOption(array $options, $format)
+    {
+        if (!isset($options['max_colors'])) {
+            return null;
+        }
+        $maxColors = $options['max_colors'];
+        if (!is_numeric($maxColors) || (int) $maxColors != $maxColors || $maxColors < 2 || $maxColors > 256) {
+            throw new InvalidArgumentException('max_colors option should be an integer from 2 to 256');
+        }
+        $format = $format === null ? null : Format::get($format);
+        // The formats that can store a palette with every driver
+        if ($format === null || !in_array($format->getID(), array(Format::ID_BMP, Format::ID_GIF, Format::ID_PNG), true)) {
+            return null;
+        }
+
+        return (int) $maxColors;
+    }
+
+    /**
      * Get all the available filter defined in ImageInterface.
      *
      * @return string[]
