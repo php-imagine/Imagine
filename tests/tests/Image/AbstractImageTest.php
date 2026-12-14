@@ -691,17 +691,19 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image = $factory->create($box, $palette->color('f00'));
 
         $mask = $factory->create($box, $palette->color('000'));
-        $mask->draw()->dot(new Point(1, 0), $palette->color('fff'));
-        $image->applyMask($mask);
-
-        // The second pixel is now transparent: a black mask pixel must not make it visible again
-        $mask = $factory->create($box, $palette->color('000'));
         $mask->draw()
-            ->dot(new Point(0, 0), $palette->color('808080'))
+            ->dot(new Point(1, 0), $palette->color('808080'))
             ->dot(new Point(2, 0), $palette->color('fff'));
         $image->applyMask($mask);
 
-        foreach (array(50, 0, 0) as $x => $expectedAlpha) {
+        // The alpha is now 100, 50, 0: a second mask can only make the pixels more transparent
+        $mask = $factory->create($box, $palette->color('000'));
+        $mask->draw()
+            ->dot(new Point(0, 0), $palette->color('808080'))
+            ->dot(new Point(1, 0), $palette->color('808080'));
+        $image->applyMask($mask);
+
+        foreach (array(50, 25, 0) as $x => $expectedAlpha) {
             $px = $image->getColorAt(new Point($x, 0));
             $this->assertGreaterThanOrEqual($expectedAlpha - 1, $px->getAlpha(), "Alpha at x = {$x}");
             $this->assertLessThanOrEqual($expectedAlpha + 1, $px->getAlpha(), "Alpha at x = {$x}");

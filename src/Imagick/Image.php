@@ -612,8 +612,17 @@ final class Image extends AbstractImage implements InfoProvider
         $mask->imagick->negateImage(true);
 
         try {
-            // remove transparent areas of the original from the mask
-            $mask->imagick->compositeImage($this->imagick, \Imagick::COMPOSITE_DSTIN, 0, 0);
+            // The pixels that are already transparent (even partially) must not become more opaque
+            if (defined('Imagick::ALPHACHANNEL_EXTRACT')) {
+                $alpha = $this->imagick->getImage();
+                $alpha->setImageAlphaChannel(\Imagick::ALPHACHANNEL_EXTRACT);
+                $mask->imagick->compositeImage($alpha, \Imagick::COMPOSITE_MULTIPLY, 0, 0);
+                $alpha->clear();
+                $alpha->destroy();
+            } else {
+                // This keeps only the fully transparent pixels
+                $mask->imagick->compositeImage($this->imagick, \Imagick::COMPOSITE_DSTIN, 0, 0);
+            }
             $this->imagick->compositeImage($mask->imagick, \Imagick::COMPOSITE_COPYOPACITY, 0, 0);
 
             $mask->imagick->clear();
