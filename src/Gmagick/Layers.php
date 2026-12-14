@@ -13,6 +13,7 @@ namespace Imagine\Gmagick;
 
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\InvalidArgumentException;
+use Imagine\Exception\NotSupportedException;
 use Imagine\Exception\OutOfBoundsException;
 use Imagine\Exception\RuntimeException;
 use Imagine\Factory\ClassFactoryInterface;
@@ -129,7 +130,10 @@ class Layers extends AbstractLayers implements InfoProvider
     public function animate($format, $delay, $loops)
     {
         $formatInfo = Format::get($format);
-        // GraphicsMagick can't write animated WebP images: it would save only the first frame
+        if ($formatInfo !== null && $formatInfo->getID() === Format::ID_WEBP) {
+            // It would save only the first frame
+            throw new NotSupportedException('GraphicsMagick does not support animated webp pictures');
+        }
         if ($formatInfo === null || $formatInfo->getID() !== Format::ID_GIF) {
             throw new InvalidArgumentException('Animated picture is currently only supported on gif');
         }

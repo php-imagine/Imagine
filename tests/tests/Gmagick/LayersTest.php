@@ -95,7 +95,7 @@ class LayersTest extends AbstractLayersTest
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.webp');
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
         switch ($operation) {
             case 'animate':
                 $image->layers()->animate('webp', 200, 0);
