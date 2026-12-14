@@ -30,6 +30,7 @@ use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
 use Imagine\Image\ProfileInterface;
+use Imagine\Utils\AnimatedGif;
 use Imagine\Utils\StreamWrapper;
 
 /**
@@ -363,6 +364,8 @@ final class Image extends AbstractImage implements InfoProvider
             $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) use ($path) {
                 $imagick->writeImages($path, true);
             });
+            // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
+            AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\ImagickException $e) {
             throw new RuntimeException('Save operation failed', $e->getCode(), $e);
         }
@@ -433,9 +436,12 @@ final class Image extends AbstractImage implements InfoProvider
             $options['format'] = $format;
             $this->prepareOutput($options);
 
-            return $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) {
+            $data = $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) {
                 return $imagick->getImagesBlob();
             });
+
+            // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
+            return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));
         } catch (\ImagickException $e) {
             throw new RuntimeException('Get operation failed', $e->getCode(), $e);
         }
@@ -462,6 +468,18 @@ final class Image extends AbstractImage implements InfoProvider
         $this->imagick->setInterlaceScheme($supportedInterlaceSchemes[$scheme]);
 
         return $this;
+    }
+
+    /**
+     * Get the number of loops of the animation to be generated.
+     *
+     * @param array $options
+     *
+     * @return int 0 if we are not generating an animation
+     */
+    private function getAnimationLoops(array $options)
+    {
+        return isset($options['animated'], $options['animated.loops']) && $options['animated'] === true ? (int) $options['animated.loops'] : 0;
     }
 
     /**

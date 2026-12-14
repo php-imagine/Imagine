@@ -180,10 +180,11 @@ class ImageTest extends AbstractImageTest
         $image->save($filename, array('animated' => true, 'animated.delay' => 500, 'animated.loops' => 3));
         $imagick = new \Imagick($filename);
         $delay = $imagick->getImageDelay();
-        $iterations = $imagick->getImageIterations();
         $imagick->clear();
         $this->assertSame(50, $delay);
-        $this->assertSame(3, $iterations);
+        // What getImageIterations() returns depends on the ImageMagick version: check what the file contains
+        $data = file_get_contents($filename);
+        $this->assertSame(bin2hex('NETSCAPE2.0' . "\x03\x01\x02\x00\x00"), bin2hex(substr($data, (int) strpos($data, 'NETSCAPE2.0'), 16)));
     }
 
     public function testOptimize()
