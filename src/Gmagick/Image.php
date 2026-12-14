@@ -1158,7 +1158,6 @@ final class Image extends AbstractImage implements InfoProvider
         return new \GmagickPixel((string) $color);
     }
 
-
     /**
      * Sets colorspace and image type, assigns the palette.
      *
