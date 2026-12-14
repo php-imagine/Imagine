@@ -1650,9 +1650,16 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $alpha = $image->getColorAt($transparentPoint)->getAlpha();
         $this->assertLessThan(100, $alpha);
 
-        $png = $image->get('png', array('max_colors' => 16));
-        $this->assertColorsReduced(16, $png);
-        $this->assertSame($alpha, $imagine->load($png)->getColorAt($transparentPoint)->getAlpha());
+        $opaquePoint = new Point(12, 24);
+        $this->assertSame(100, $image->getColorAt($opaquePoint)->getAlpha());
+
+        foreach (array(16, 4) as $maxColors) {
+            $png = $image->get('png', array('max_colors' => $maxColors));
+            $this->assertColorsReduced($maxColors, $png, "Colors: {$maxColors}");
+            $reloaded = $imagine->load($png);
+            $this->assertSame($alpha, $reloaded->getColorAt($transparentPoint)->getAlpha(), "Colors: {$maxColors}");
+            $this->assertGreaterThan(90, $reloaded->getColorAt($opaquePoint)->getAlpha(), "Colors: {$maxColors}");
+        }
     }
 
     public function testMaxColorsOnTransparentImageWithoutAlphaChannel()
@@ -1693,7 +1700,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
      * @param string $data the contents of a PNG, GIF or BMP file
      * @param string $message
      */
-    private function assertColorsReduced($maxColors, $data, $message = '')
+    protected function assertColorsReduced($maxColors, $data, $message = '')
     {
         $colorTableSizes = self::getColorTableSizes($data);
         $this->assertNotSame(array(), $colorTableSizes, $message);

@@ -1111,6 +1111,7 @@ final class Image extends AbstractImage implements InfoProvider
         return function (\Imagick $imagick) use ($maxColors, $formatID, $writer) {
             // The colors of the image in memory must not be reduced
             $reduced = clone $imagick;
+            $transparentAreas = array();
             try {
                 if ($formatID === Format::ID_BMP) {
                     // ImageMagick saves the palette in BMP files only if the image doesn't have the alpha channel
@@ -1125,20 +1126,70 @@ final class Image extends AbstractImage implements InfoProvider
                     $excludedChunks = (string) $reduced->getOption('png:exclude-chunk');
                     $reduced->setOption('png:exclude-chunk', ($excludedChunks === '' ? '' : "{$excludedChunks},") . 'bKGD');
                 }
+                // ImageMagick may merge the fully transparent pixels with the semi-transparent ones:
+                // we reserve a color for them, and we make them fully transparent again
+                if ($formatID !== Format::ID_BMP && $maxColors > 2) {
+                    $transparentAreas = $this->getFullyTransparentAreas($reduced);
+                }
+                $numColors = $transparentAreas === array() ? $maxColors : $maxColors - 1;
                 $colorspace = $reduced->getImageColorspace();
                 if ($reduced->getNumberImages() > 1) {
-                    $reduced->quantizeImages($maxColors, $colorspace, 0, true, false);
+                    // The frames before the current one would otherwise be skipped
+                    $reduced->setIteratorIndex(0);
+                    $reduced->quantizeImages($numColors, $colorspace, 0, true, false);
                 } else {
-                    $reduced->quantizeImage($maxColors, $colorspace, 0, true, false);
+                    $reduced->quantizeImage($numColors, $colorspace, 0, true, false);
+                }
+                foreach ($transparentAreas as $index => $transparentArea) {
+                    $reduced->setIteratorIndex($index);
+                    $reduced->compositeImage($transparentArea, \Imagick::COMPOSITE_DSTIN, 0, 0);
                 }
                 $reduced->setIteratorIndex($imagick->getIteratorIndex());
 
                 return $writer($reduced);
             } finally {
+                foreach ($transparentAreas as $transparentArea) {
+                    $transparentArea->clear();
+                    $transparentArea->destroy();
+                }
                 $reduced->clear();
                 $reduced->destroy();
             }
         };
+    }
+
+    /**
+     * Get the frames that have fully transparent pixels, with the other pixels made fully opaque.
+     *
+     * @param \Imagick $imagick
+     *
+     * @return \Imagick[] the array keys are the indexes of the frames
+     */
+    private function getFullyTransparentAreas(\Imagick $imagick)
+    {
+        $result = array();
+        if (!defined('Imagick::ALPHACHANNEL_EXTRACT')) {
+            return $result;
+        }
+        for ($index = 0, $count = $imagick->getNumberImages(); $index < $count; $index++) {
+            $imagick->setIteratorIndex($index);
+            if (!$imagick->getImageAlphaChannel()) {
+                continue;
+            }
+            $alpha = $imagick->getImage();
+            $alpha->setImageAlphaChannel(\Imagick::ALPHACHANNEL_EXTRACT);
+            $alpha->thresholdImage(0);
+            $range = $alpha->getImageChannelRange(\Imagick::CHANNEL_RED);
+            if ($range['minima'] <= 0) {
+                $area = $imagick->getImage();
+                $area->compositeImage($alpha, \Imagick::COMPOSITE_COPYOPACITY, 0, 0);
+                $result[$index] = $area;
+            }
+            $alpha->clear();
+            $alpha->destroy();
+        }
+
+        return $result;
     }
 
     /**
