@@ -94,6 +94,35 @@ class ImageTest extends AbstractImageTest
         $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImageTest::testMaxColorsOnTransparentImage()
+     */
+    public function testMaxColorsOnTransparentImage()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $image->get('png', array('max_colors' => 16));
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImageTest::testMaxColorsOnTransparentImageWithoutAlphaChannel()
+     */
+    public function testMaxColorsOnTransparentImageWithoutAlphaChannel()
+    {
+        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
+    }
+
+    public function testMaxColorsOnTransparentAnimation()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $image->get('gif', array('animated' => true, 'max_colors' => 16));
+    }
+
     public function jpegSamplingFactorsProvider()
     {
         if (PHP_VERSION_ID < 50600 || (PHP_VERSION_ID >= 70300 && PHP_VERSION_ID < 70400)) {

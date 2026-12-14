@@ -1547,6 +1547,225 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->get('png', array('alpha_channel' => 'invalid'));
     }
 
+    public function provideFormatsWithPalette()
+    {
+        try {
+            $driverInfo = static::getDriverInfo();
+            $driverInfo->checkVersionIsSupported();
+        } catch (NotSupportedException $x) {
+            return array();
+        }
+
+        return array_values(array_filter(
+            array(array(Format::ID_PNG), array(Format::ID_GIF), array(Format::ID_BMP)),
+            function (array $case) use ($driverInfo) {
+                return $driverInfo->isFormatSupported($case[0]);
+            }
+        ));
+    }
+
+    /**
+     * @dataProvider provideFormatsWithPalette
+     *
+     * @param string $format
+     */
+    public function testMaxColors($format)
+    {
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg')->resize(new Box(60, 40));
+        $pixels = self::samplePixels($image);
+        $options = array('max_colors' => 16);
+
+        $colorTableSizes = self::getColorTableSizes($image->copy()->get($format));
+        $this->assertTrue($colorTableSizes === array() || max($colorTableSizes) > 16, 'The image should have more colors without the option');
+
+        $data = $image->get($format, $options);
+        $this->assertColorsReduced(16, $data, 'get() did not reduce the colors');
+        $this->assertSame('60x40 px', (string) $imagine->load($data)->getSize());
+
+        $filename = $this->getTemporaryFilename('.' . $format);
+        $image->save($filename, $options);
+        $this->assertColorsReduced(16, file_get_contents($filename), 'save() did not reduce the colors');
+
+        // The image itself must not be changed
+        $this->assertSame($pixels, self::samplePixels($image));
+    }
+
+    /**
+     * @dataProvider provideFormatsWithPalette
+     *
+     * @param string $format
+     */
+    public function testMaxColorsKeepsTheColorsOfImagesWithFewColors($format)
+    {
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $colors = array($palette->color('c81e1e'), $palette->color('1e64c8'), $palette->color('f0f0f0'));
+        $image = $imagine->create(new Box(30, 10), $colors[0]);
+        $image->draw()->rectangle(new Point(10, 0), new Point(19, 9), $colors[1], true);
+        $image->draw()->rectangle(new Point(20, 0), new Point(29, 9), $colors[2], true);
+
+        $data = $image->get($format, array('max_colors' => 16));
+        $this->assertColorsReduced(16, $data);
+        $reloaded = $imagine->load($data);
+        foreach ($colors as $index => $color) {
+            $this->assertColorSimilar($color, $reloaded->getColorAt(new Point(5 + 10 * $index, 5)), "Color #{$index}", 1);
+        }
+    }
+
+    public function testMaxColorsIsIgnoredByFormatsWithoutPalette()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg')->resize(new Box(60, 40));
+
+        $this->assertSame($image->copy()->get('jpeg'), $image->copy()->get('jpeg', array('max_colors' => 16)));
+    }
+
+    public function provideInvalidMaxColors()
+    {
+        return array(
+            array(1),
+            array(257),
+            array(16.5),
+            array('many'),
+        );
+    }
+
+    /**
+     * @dataProvider provideInvalidMaxColors
+     *
+     * @param mixed $maxColors
+     */
+    public function testMaxColorsWithInvalidValue($maxColors)
+    {
+        $image = $this->getImagine()->create(new Box(8, 8));
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $image->get('jpeg', array('max_colors' => $maxColors));
+    }
+
+    public function testMaxColorsOnTransparentImage()
+    {
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $transparentPoint = new Point(0, 0);
+        $alpha = $image->getColorAt($transparentPoint)->getAlpha();
+        $this->assertLessThan(100, $alpha);
+
+        $png = $image->get('png', array('max_colors' => 16));
+        $this->assertColorsReduced(16, $png);
+        $this->assertSame($alpha, $imagine->load($png)->getColorAt($transparentPoint)->getAlpha());
+    }
+
+    public function testMaxColorsOnTransparentImageWithoutAlphaChannel()
+    {
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
+        $transparentPoint = new Point(0, 0);
+        $this->assertLessThan(100, $image->getColorAt($transparentPoint)->getAlpha());
+
+        foreach ($this->provideFormatsWithPalette() as $case) {
+            $data = $image->get($case[0], array('max_colors' => 16, 'alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER));
+            $this->assertColorsReduced(16, $data, "Format: {$case[0]}");
+            $color = $imagine->load($data)->getColorAt($transparentPoint);
+            $this->assertColorSimilar($palette->color('fff'), $color, "Format: {$case[0]}", 8, false);
+            $this->assertSame(100, $color->getAlpha(), "Format: {$case[0]}");
+        }
+    }
+
+    public function testMaxColorsOnAnimation()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_MULTIPLELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $image = $this->getMultiLayeredImage();
+        $numberOfFrames = count($image->layers());
+        $this->assertGreaterThan(1, $numberOfFrames);
+
+        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $this->assertColorsReduced(16, $gif);
+        $this->assertCount($numberOfFrames, $this->getImagine()->load($gif)->layers());
+    }
+
+    /**
+     * @param int $maxColors
+     * @param string $data the contents of a PNG, GIF or BMP file
+     * @param string $message
+     */
+    private function assertColorsReduced($maxColors, $data, $message = '')
+    {
+        $colorTableSizes = self::getColorTableSizes($data);
+        $this->assertNotSame(array(), $colorTableSizes, $message);
+        $this->assertLessThanOrEqual($maxColors, max($colorTableSizes), $message);
+    }
+
+    /**
+     * @param string $data the contents of a PNG, GIF or BMP file
+     *
+     * @return int[] the number of colors of every palette of the file (GIF files may have more than one of them)
+     */
+    private static function getColorTableSizes($data)
+    {
+        if (strpos($data, "\x89PNG") === 0) {
+            $size = strlen($data);
+            for ($offset = 8; $offset + 8 <= $size; $offset += 12 + $header['length']) {
+                $header = unpack('Nlength/a4type', substr($data, $offset, 8));
+                if ($header['type'] === 'PLTE') {
+                    // Color type field of the IHDR chunk: 3 for images that use the palette
+                    return ord($data[25]) === 3 ? array((int) ($header['length'] / 3)) : array();
+                }
+            }
+
+            return array();
+        }
+        if (strpos($data, 'BM') === 0) {
+            $header = unpack('vbitsPerPixel/Vcompression/VimageSize/VxResolution/VyResolution/VcolorsUsed', substr($data, 28, 22));
+            if ($header['bitsPerPixel'] > 8) {
+                return array();
+            }
+
+            return array($header['colorsUsed'] === 0 ? 1 << $header['bitsPerPixel'] : $header['colorsUsed']);
+        }
+        if (strpos($data, 'GIF8') !== 0) {
+            throw new \RuntimeException('Unrecognized file format');
+        }
+        $result = array();
+        $flags = ord($data[10]);
+        $offset = 13;
+        if ($flags & 0x80) {
+            $result[] = 2 << ($flags & 7);
+            $offset += 3 * (2 << ($flags & 7));
+        }
+        $size = strlen($data);
+        while ($offset < $size) {
+            switch ($data[$offset]) {
+                case ',':
+                    $flags = ord($data[$offset + 9]);
+                    $offset += 10;
+                    if ($flags & 0x80) {
+                        $result[] = 2 << ($flags & 7);
+                        $offset += 3 * (2 << ($flags & 7));
+                    }
+                    // LZW minimum code size
+                    $offset++;
+                    break;
+                case '!':
+                    $offset += 2;
+                    break;
+                default:
+                    return $result;
+            }
+            // Data sub-blocks
+            while ($offset < $size && ($length = ord($data[$offset])) !== 0) {
+                $offset += 1 + $length;
+            }
+            $offset++;
+        }
+
+        return $result;
+    }
+
     /**
      * @param string $png the contents of a PNG file
      *

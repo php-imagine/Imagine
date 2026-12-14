@@ -198,7 +198,7 @@ The following example opens a Jpg image and saves it as Png format :
    $imagine->open('/path/to/image.jpg')
       ->save('/path/to/image.png');
 
-Four options groups are currently supported : quality, resolution, flatten and alpha channel.
+Five options groups are currently supported : quality, resolution, flatten, alpha channel and number of colors.
 
 .. TIP::
    Default values are 75 for Jpeg quality, 7 for Png compression level, 75 for webp quality and 72 dpi for x/y-resolution.
@@ -298,6 +298,24 @@ For example, a PNG file is smaller when an opaque image is saved without the alp
    - The Gmagick driver ignores the ``alpha_channel`` option.
    - The Imagick driver ignores the ``alpha_channel`` option when saving animations.
    - The GD driver saves the alpha channel of opaque images only in PNG files, even with ``ALPHACHANNEL_ALWAYS``.
+
+The ``max_colors`` option reduces the number of colors of the saved image (it accepts an integer from 2 to 256).
+The image is saved with a palette, so the files are smaller: for example, that's the way to save 8-bit PNG files.
+The colors of the image in memory are not changed.
+
+.. code-block:: php
+
+   <?php
+
+   $imagine = new Imagine\Imagick\Imagine();
+
+   $imagine->open('/path/to/image.jpg')
+      ->save('/path/to/image.png', array('max_colors' => 256));
+
+.. NOTE::
+   - The ``max_colors`` option is applied only when saving PNG, GIF and BMP files: it's ignored for the other formats.
+   - The GD and Gmagick drivers can reduce the colors only of fully opaque images, and the Imagick driver has the same limit for BMP files: an ``Imagine\Exception\NotSupportedException`` is thrown otherwise.
+     With the GD and Imagick drivers you can remove the transparency by using ``ALPHACHANNEL_NEVER`` for the ``alpha_channel`` option.
 
 Of course, you can combine options :
 

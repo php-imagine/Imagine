@@ -13,6 +13,7 @@ namespace Imagine\Gd;
 
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\InvalidArgumentException;
+use Imagine\Exception\NotSupportedException;
 use Imagine\Exception\OutOfBoundsException;
 use Imagine\Exception\RuntimeException;
 use Imagine\Factory\ClassFactoryInterface;
@@ -660,6 +661,7 @@ final class Image extends AbstractImage implements InfoProvider
      * @param string $filename
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     * @throws \Imagine\Exception\NotSupportedException
      * @throws \Imagine\Exception\RuntimeException
      */
     private function saveOrOutput(Format $format, array $options, $filename = null)
@@ -670,6 +672,7 @@ final class Image extends AbstractImage implements InfoProvider
                 break;
         }
         $finalizedOptions = $this->finalizeOptions($format, $options);
+        $maxColors = static::getMaxColorsOption($options, $format);
 
         $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
         if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
@@ -679,8 +682,10 @@ final class Image extends AbstractImage implements InfoProvider
         $isPng = $format->getID() === Format::ID_PNG;
         $dropAlpha = false;
         $opaqueCopy = null;
+        $isOpaque = null;
         if ($alphaChannel === ImageInterface::ALPHACHANNEL_NEVER || ($alphaChannel === ImageInterface::ALPHACHANNEL_AUTO && $isPng)) {
-            if (!$this->isOpaque()) {
+            $isOpaque = $this->isOpaque();
+            if (!$isOpaque) {
                 if ($alphaChannel === ImageInterface::ALPHACHANNEL_NEVER) {
                     $opaqueCopy = $this->createOpaqueCopy();
                 }
@@ -694,12 +699,25 @@ final class Image extends AbstractImage implements InfoProvider
                 }
             }
         }
+        if ($maxColors !== null && $opaqueCopy === null) {
+            if ($isOpaque === null) {
+                $isOpaque = $this->isOpaque();
+            }
+            if (!$isOpaque) {
+                throw new NotSupportedException('The GD driver can reduce the colors only of fully opaque images: you can remove the transparency with the alpha_channel option');
+            }
+        }
         if ($dropAlpha) {
             imagesavealpha($this->resource, false);
         }
         $resource = $opaqueCopy === null ? $this->resource : $opaqueCopy;
-        $args = array_merge(array(&$resource, $filename), $finalizedOptions);
+        $reducedCopy = null;
         try {
+            if ($maxColors !== null) {
+                $reducedCopy = $this->createCopyWithReducedColors($resource, $maxColors);
+                $resource = $reducedCopy;
+            }
+            $args = array_merge(array(&$resource, $filename), $finalizedOptions);
             ErrorHandling::throwingRuntimeException(E_WARNING | E_NOTICE, function () use ($saveFunction, $args) {
                 if (call_user_func_array($saveFunction, $args) === false) {
                     throw new RuntimeException('Save operation failed');
@@ -712,7 +730,45 @@ final class Image extends AbstractImage implements InfoProvider
             if ($opaqueCopy !== null) {
                 self::destroyImage($opaqueCopy);
             }
+            if ($reducedCopy !== null) {
+                self::destroyImage($reducedCopy);
+            }
         }
+    }
+
+    /**
+     * Creates a copy of an opaque image, with a palette (the colors of the image in memory must not be reduced).
+     *
+     * @param resource|\GdImage $source a true color image
+     * @param int $maxColors
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return resource|\GdImage
+     */
+    private function createCopyWithReducedColors($source, $maxColors)
+    {
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $copy = imagecreatetruecolor($width, $height);
+        if ($copy === false) {
+            throw new RuntimeException('Save operation failed');
+        }
+        if (imagecopy($copy, $source, 0, 0, 0, 0, $width, $height) === false || imagetruecolortopalette($copy, true, $maxColors) === false) {
+            self::destroyImage($copy);
+            throw new RuntimeException('Save operation failed');
+        }
+        if (function_exists('imagecolormatch')) {
+            // imagetruecolortopalette() approximates the colors of the palette
+            imagecolormatch($source, $copy);
+        }
+        imageinterlace($copy, imageinterlace($this->resource));
+        if (function_exists('imageresolution')) {
+            $resolution = imageresolution($this->resource);
+            imageresolution($copy, $resolution[0], $resolution[1]);
+        }
+
+        return $copy;
     }
 
     /**

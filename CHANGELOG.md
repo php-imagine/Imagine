@@ -20,6 +20,7 @@
 - Fix the colors of the images created with the Gmagick driver when GraphicsMagick is compiled with a quantum depth of 16 bits (for example, `#808080` became black) (#901, @mlocati)
 - Fix `applyMask()` with the Imagick driver when the image already has partially transparent pixels: they became more opaque where the mask is darker than their transparency (#902, @mlocati)
 - Fix the Gmagick driver ignoring the alpha of the color when creating images: they were always opaque (#903, @mlocati)
+- Add the `max_colors` save option: it reduces the number of colors of PNG, GIF and BMP files, which are saved with a palette (for example, to create 8-bit PNG files) (#397, #904, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

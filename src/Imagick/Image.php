@@ -363,10 +363,11 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            $this->prepareOutput($options, $path);
-            $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) use ($path) {
+            $writer = $this->getWriterApplyingMaxColorsOption($options, $path, function (\Imagick $imagick) use ($path) {
                 $imagick->writeImages($path, true);
             });
+            $this->prepareOutput($options, $path);
+            $this->writeApplyingAlphaChannelOption($options, $writer);
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\ImagickException $e) {
@@ -437,11 +438,12 @@ final class Image extends AbstractImage implements InfoProvider
     {
         try {
             $options['format'] = $format;
-            $this->prepareOutput($options);
-
-            $data = $this->writeApplyingAlphaChannelOption($options, function (\Imagick $imagick) {
+            $writer = $this->getWriterApplyingMaxColorsOption($options, null, function (\Imagick $imagick) {
                 return $imagick->getImagesBlob();
             });
+            $this->prepareOutput($options);
+
+            $data = $this->writeApplyingAlphaChannelOption($options, $writer);
 
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));
@@ -931,15 +933,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyImageOptions(\Imagick $image, array $options, $path)
     {
-        if (isset($options['format'])) {
-            $format = $options['format'];
-        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
-            $format = $extension;
-        } else {
-            $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);
-        }
-
-        $formatInfo = Format::get($format);
+        $formatInfo = $this->getOutputFormat($image, $options, $path);
         switch ($formatInfo === null ? '' : $formatInfo->getID()) {
             case Format::ID_JPEG:
                 if (!isset($options['jpeg_quality'])) {
@@ -1073,6 +1067,81 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
+     * Gets the format of the image to be saved or output.
+     *
+     * @param \Imagick $image
+     * @param array $options
+     * @param string|null $path
+     *
+     * @return \Imagine\Image\Format|null
+     */
+    private function getOutputFormat(\Imagick $image, array $options, $path)
+    {
+        if (isset($options['format'])) {
+            $format = $options['format'];
+        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
+            $format = $extension;
+        } else {
+            $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);
+        }
+
+        return Format::get($format);
+    }
+
+    /**
+     * Wraps a writer so that it applies the max_colors option.
+     *
+     * @param array $options
+     * @param string|null $path
+     * @param callable $writer receives the \Imagick instance to be written; its result is returned
+     *
+     * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return callable it may throw a \Imagine\Exception\NotSupportedException
+     */
+    private function getWriterApplyingMaxColorsOption(array $options, $path, $writer)
+    {
+        $format = $this->getOutputFormat($this->imagick, $options, $path);
+        $maxColors = static::getMaxColorsOption($options, $format);
+        if ($maxColors === null) {
+            return $writer;
+        }
+        $formatID = $format->getID();
+
+        return function (\Imagick $imagick) use ($maxColors, $formatID, $writer) {
+            // The colors of the image in memory must not be reduced
+            $reduced = clone $imagick;
+            try {
+                if ($formatID === Format::ID_BMP) {
+                    // ImageMagick saves the palette in BMP files only if the image doesn't have the alpha channel
+                    if (!$this->isOpaque($reduced)) {
+                        throw new NotSupportedException('The Imagick driver can reduce the colors of BMP images only if they are fully opaque: you can remove the transparency with the alpha_channel option');
+                    }
+                    foreach ($reduced as $frame) {
+                        $frame->setImageAlphaChannel(defined('Imagick::ALPHACHANNEL_OFF') ? \Imagick::ALPHACHANNEL_OFF : \Imagick::ALPHACHANNEL_DEACTIVATE);
+                    }
+                } elseif ($formatID === Format::ID_PNG) {
+                    // The background color would otherwise be added to the palette
+                    $excludedChunks = (string) $reduced->getOption('png:exclude-chunk');
+                    $reduced->setOption('png:exclude-chunk', ($excludedChunks === '' ? '' : "{$excludedChunks},") . 'bKGD');
+                }
+                $colorspace = $reduced->getImageColorspace();
+                if ($reduced->getNumberImages() > 1) {
+                    $reduced->quantizeImages($maxColors, $colorspace, 0, true, false);
+                } else {
+                    $reduced->quantizeImage($maxColors, $colorspace, 0, true, false);
+                }
+                $reduced->setIteratorIndex($imagick->getIteratorIndex());
+
+                return $writer($reduced);
+            } finally {
+                $reduced->clear();
+                $reduced->destroy();
+            }
+        };
+    }
+
+    /**
      * Writes the image, applying the alpha_channel option.
      *
      * @param array $options
@@ -1140,15 +1209,20 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Checks whether every pixel of every frame is opaque.
      *
+     * @param \Imagick|null $imagick the image to be checked (the one of this instance if not specified)
+     *
      * @throws \ImagickException
      *
      * @return bool
      */
-    private function isOpaque()
+    private function isOpaque($imagick = null)
     {
+        if ($imagick === null) {
+            $imagick = $this->imagick;
+        }
         $result = true;
-        $originalImageIndex = $this->imagick->getIteratorIndex();
-        foreach ($this->imagick as $frame) {
+        $originalImageIndex = $imagick->getIteratorIndex();
+        foreach ($imagick as $frame) {
             if (!$frame->getImageAlphaChannel()) {
                 continue;
             }
@@ -1160,7 +1234,7 @@ final class Image extends AbstractImage implements InfoProvider
                 break;
             }
         }
-        $this->imagick->setIteratorIndex($originalImageIndex);
+        $imagick->setIteratorIndex($originalImageIndex);
 
         return $result;
     }
