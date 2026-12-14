@@ -8,6 +8,7 @@
 - Fix `Matrix` reading and writing the wrong cells of non-square matrices: the `Neighborhood` and `BorderDetection` filters altered the wrong pixels of images wider than tall (#844, #886, @mlocati)
 - Fix the `Autorotate` filter leaving the original orientation in the metadata of the image and, with the Imagick and Gmagick drivers, in the saved files: the image was rotated again by applying the filter twice or by the applications that honour the EXIF orientation (#467, #887, @mlocati)
 - Fix opening and saving images with paths handled by PHP stream wrappers (like `s3://...`): opening failed when cURL was available, saving failed with the Imagick and Gmagick drivers (#763, #888, @mlocati)
+- Document all the exceptions thrown by `ImagineInterface::open()` and `ImagineInterface::read()` (#869, #890, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

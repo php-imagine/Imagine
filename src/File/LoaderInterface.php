@@ -37,6 +37,10 @@ interface LoaderInterface
     /**
      * Get the file binary contents.
      *
+     * @throws \Imagine\Exception\NotFoundException if the file does not exist
+     * @throws \Imagine\Exception\InvalidArgumentException if the file can not be read
+     * @throws \Imagine\Exception\RuntimeException
+     *
      * @return string
      */
     public function getData();
