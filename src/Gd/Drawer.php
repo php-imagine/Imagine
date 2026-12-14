@@ -162,16 +162,10 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
             $callback = 'imageellipse';
         }
 
-        if (function_exists('imageantialias')) {
-            imageantialias($this->resource, true);
-        }
         if ($this->applyAlphaBlending() === false) {
             throw new RuntimeException('Draw ellipse operation failed');
         }
 
-        if (function_exists('imageantialias')) {
-            imageantialias($this->resource, true);
-        }
         if ($callback($this->resource, $center->getX(), $center->getY(), $size->getWidth(), $size->getHeight(), $this->getColor($color)) === false) {
             $this->revertAlphaBlending();
             throw new RuntimeException('Draw ellipse operation failed');
