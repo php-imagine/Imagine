@@ -923,8 +923,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
 
-        // Imagick requires the images to be coalesced first!
-        if ($image instanceof \Imagine\Imagick\Image) {
+        // The frames must be coalesced first
+        if ($this->getDriverInfo()->hasFeature(Info::FEATURE_COALESCELAYERS)) {
             $image->layers()->coalesce();
         }
 
@@ -937,8 +937,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima2.gif');
 
-        // Imagick requires the images to be coalesced first!
-        if ($image instanceof \Imagine\Imagick\Image) {
+        // The frames must be coalesced first
+        if ($this->getDriverInfo()->hasFeature(Info::FEATURE_COALESCELAYERS)) {
             $image->layers()->coalesce();
         }
 

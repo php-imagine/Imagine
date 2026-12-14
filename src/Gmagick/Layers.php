@@ -98,6 +98,27 @@ class Layers extends AbstractLayers implements InfoProvider
     public function coalesce()
     {
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COALESCELAYERS);
+        // GraphicsMagick refuses to coalesce a single image
+        if ($this->count() < 2) {
+            return $this;
+        }
+        try {
+            $coalescedResource = $this->resource->coalesceimages();
+        } catch (\GmagickException $e) {
+            throw new RuntimeException('Failed to coalesce layers', $e->getCode(), $e);
+        }
+
+        $count = $coalescedResource->getnumberimages();
+        for ($offset = 0; $offset < $count; $offset++) {
+            try {
+                $coalescedResource->setimageindex($offset);
+                $this->layers[$offset] = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GMAGICK, $coalescedResource->getimage(), $this->palette, new MetadataBag());
+            } catch (\GmagickException $e) {
+                throw new RuntimeException('Failed to retrieve layer', $e->getCode(), $e);
+            }
+        }
+
+        return $this;
     }
 
     /**
