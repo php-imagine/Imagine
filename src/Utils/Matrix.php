@@ -172,6 +172,6 @@ class Matrix
             throw new OutOfBoundsException(sprintf('There is no position (%s, %s) in this matrix', $x, $y));
         }
 
-        return $y * $this->height + $x;
+        return $y * $this->width + $x;
     }
 }
