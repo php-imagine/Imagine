@@ -28,6 +28,7 @@ use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
 use Imagine\Image\ProfileInterface;
+use Imagine\Utils\StreamWrapper;
 
 /**
  * Image implementation using the Gmagick PHP extension.
@@ -404,6 +405,9 @@ final class Image extends AbstractImage implements InfoProvider
         if (trim($path) === '') {
             throw new RuntimeException('You can omit save path only if image has been open from a file');
         }
+        if (StreamWrapper::getScheme($path) !== '') {
+            return $this->saveWithStreamWrapper($path, $options);
+        }
 
         try {
             $this->prepareOutput($options, $path);
@@ -411,6 +415,37 @@ final class Image extends AbstractImage implements InfoProvider
             $this->gmagick->writeimage($path, $allFrames);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Save operation failed', $e->getCode(), $e);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Save the image to a path that only PHP can write to (the underlying library does not support PHP stream wrappers).
+     *
+     * @param string $path
+     * @param array $options
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return $this
+     */
+    private function saveWithStreamWrapper($path, array $options)
+    {
+        try {
+            if (isset($options['format'])) {
+                $format = $options['format'];
+            } elseif ('' === $format = pathinfo($path, \PATHINFO_EXTENSION)) {
+                $format = $this->gmagick->getimageformat();
+            }
+            $data = $this->get($format, $options);
+        } catch (\GmagickException $e) {
+            throw new RuntimeException('Save operation failed', $e->getCode(), $e);
+        } catch (RuntimeException $e) {
+            throw new RuntimeException('Save operation failed', $e->getCode(), $e);
+        }
+        if (@file_put_contents($path, $data) === false) {
+            throw new RuntimeException('Save operation failed');
         }
 
         return $this;

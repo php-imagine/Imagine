@@ -11,6 +11,7 @@ namespace Imagine\File;
 use Imagine\Exception\InvalidArgumentException;
 use Imagine\Exception\NotFoundException;
 use Imagine\Exception\RuntimeException;
+use Imagine\Utils\StreamWrapper;
 
 /**
  * Default implementation of Imagine\File\LoaderInterface.
@@ -181,10 +182,47 @@ class Loader implements LoaderInterface
     protected function readRemoteFile()
     {
         if ($this->isCurlSupported()) {
-            return $this->readRemoteFileWithCurl();
+            return $this->isStreamWrapperRequired() ? $this->readFileWithStreamWrapper() : $this->readRemoteFileWithCurl();
         }
 
         return $this->readRemoteFileWithFileGetContents();
+    }
+
+    /**
+     * Check if the file can be read with a PHP stream wrapper but not with cURL.
+     *
+     * @return bool
+     */
+    protected function isStreamWrapperRequired()
+    {
+        $scheme = StreamWrapper::getScheme($this->path);
+        if ($scheme === '') {
+            return false;
+        }
+        $curlVersion = curl_version();
+
+        return isset($curlVersion['protocols']) && is_array($curlVersion['protocols']) && !in_array($scheme, $curlVersion['protocols'], true);
+    }
+
+    /**
+     * Read a file using a PHP stream wrapper.
+     *
+     * @throws \Imagine\Exception\InvalidArgumentException
+     * @throws \Imagine\Exception\NotFoundException
+     *
+     * @return string
+     */
+    protected function readFileWithStreamWrapper()
+    {
+        $data = @file_get_contents($this->path);
+        if ($data === false) {
+            if (!@file_exists($this->path)) {
+                throw new NotFoundException(sprintf('File %s does not exist.', $this->path));
+            }
+            throw new InvalidArgumentException(sprintf('Failed to read from file %s.', $this->path));
+        }
+
+        return $data;
     }
 
     /**
