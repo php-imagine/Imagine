@@ -505,7 +505,12 @@ final class Image extends AbstractImage implements InfoProvider
     private function prepareOutput(array $options, $path = null)
     {
         if (isset($options['animated']) && $options['animated'] === true) {
-            $format = isset($options['format']) ? $options['format'] : 'gif';
+            if (isset($options['format'])) {
+                $format = $options['format'];
+            } else {
+                // The library chooses the format from the file extension: let animate() refuse the unsupported WebP
+                $format = strtolower((string) pathinfo((string) $path, \PATHINFO_EXTENSION)) === 'webp' ? 'webp' : 'gif';
+            }
             $delay = isset($options['animated.delay']) ? $options['animated.delay'] : null;
             $loops = isset($options['animated.loops']) ? $options['animated.loops'] : 0;
 

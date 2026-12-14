@@ -129,8 +129,9 @@ class Layers extends AbstractLayers implements InfoProvider
     public function animate($format, $delay, $loops)
     {
         $formatInfo = Format::get($format);
-        if ($formatInfo === null || !in_array($formatInfo->getID(), array(Format::ID_GIF, Format::ID_WEBP))) {
-            throw new InvalidArgumentException('Animated picture is currently only supported on gif and webp');
+        // GraphicsMagick can't write animated WebP images: it would save only the first frame
+        if ($formatInfo === null || $formatInfo->getID() !== Format::ID_GIF) {
+            throw new InvalidArgumentException('Animated picture is currently only supported on gif');
         }
 
         if (!is_int($loops) || $loops < 0) {

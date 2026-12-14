@@ -84,20 +84,53 @@ class LayersTest extends AbstractLayersTest
         $this->assertCount(42, $layers);
     }
 
-    public function testWebpFormatIsAllowedAsAnimatedFormat()
+    /**
+     * GraphicsMagick can't write animated WebP images: it would save only the first frame.
+     *
+     * @dataProvider provideAnimatedWebpOperations
+     *
+     * @param string $operation
+     */
+    public function testWebpFormatIsNotAllowedAsAnimatedFormat($operation)
     {
-        $this->checkGmagickMockable();
-        $resource = $this->getMockBuilder('\Gmagick')->getMock();
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $filename = $this->getTemporaryFilename('.webp');
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        switch ($operation) {
+            case 'animate':
+                $image->layers()->animate('webp', 200, 0);
+                break;
+            case 'get':
+                $image->get('webp', array('animated' => true));
+                break;
+            case 'save with format':
+                $image->save($filename . '.tmp', array('animated' => true, 'format' => 'webp'));
+                break;
+            case 'save with extension':
+                $image->save($filename, array('animated' => true));
+                break;
+        }
+    }
 
-        $palette = new RGB();
+    public function provideAnimatedWebpOperations()
+    {
+        return array(
+            array('animate'),
+            array('get'),
+            array('save with format'),
+            array('save with extension'),
+        );
+    }
 
-        $resource->expects($this->atLeastOnce())
-            ->method('getNumberImages')
-            ->will($this->returnValue(42));
-
-        $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
-
-        $layers->animate('webp', 200, 0);
+    public function testWebpFormatIsAllowedForStillImages()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported('webp')) {
+            $this->markTestSkipped('The WebP format is not supported');
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $filename = $this->getTemporaryFilename('.webp');
+        $image->save($filename);
+        $this->assertCount(1, $this->getImagine()->open($filename)->layers());
     }
 
     public function testGetLayer()
