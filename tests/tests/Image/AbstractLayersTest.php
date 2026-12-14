@@ -220,6 +220,35 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $this->assertSame('364x126 px', (string) $layers[0]->getSize());
     }
 
+    public function testSaveAnimationWithModifiedFrames()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(array(Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS));
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $imagine = $this->getImagine();
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif';
+        $filename = $this->getTemporaryFilename('.gif');
+
+        $imagine->open($source)->save($filename, array('animated' => true));
+        $this->assertCount(3, $imagine->open($filename)->layers());
+
+        $image = $imagine->open($source);
+        $image->layers()->coalesce();
+        foreach ($image->layers() as $frame) {
+            $frame->resize(new Box(121, 124));
+        }
+        $image->save($filename, array('animated' => true));
+        $saved = array($imagine->open($filename), $imagine->load($image->get('gif', array('animated' => true))));
+        foreach ($saved as $animation) {
+            $this->assertCount(3, $animation->layers());
+            foreach ($animation->layers() as $frame) {
+                $this->assertSame('121x124 px', (string) $frame->getSize());
+            }
+        }
+    }
+
     public function testAnimateEmpty()
     {
         try {
