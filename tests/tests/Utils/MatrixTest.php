@@ -67,6 +67,39 @@ class MatrixTest extends ImagineTestCase
     }
 
     /**
+     * @dataProvider dataProviderForTestElementsOfNonSquareMatrices
+     *
+     * @param int $width
+     * @param int $height
+     */
+    public function testElementsOfNonSquareMatrices($width, $height)
+    {
+        $matrix = new Matrix($width, $height, range(1, $width * $height));
+        $rows = $matrix->getMatrix();
+        $this->assertCount($height, $rows);
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                $this->assertSame($rows[$y][$x], $matrix->getElementAt($x, $y), "Wrong element at {$x}, {$y}");
+            }
+        }
+
+        $matrix->setElementAt($width - 1, $height - 1, -1);
+        $expected = range(1, $width * $height);
+        $expected[$width * $height - 1] = -1;
+        $this->assertSame($expected, $matrix->getValueList());
+    }
+
+    public function dataProviderForTestElementsOfNonSquareMatrices()
+    {
+        return array(
+            array(3, 2),
+            array(2, 3),
+            array(5, 1),
+            array(1, 5),
+        );
+    }
+
+    /**
      * @dataProvider dataProviderForTestMatrixCorrectlyGivesOutOfBoundExceptions
      *
      * @param mixed $x
