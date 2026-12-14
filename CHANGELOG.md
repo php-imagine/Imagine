@@ -21,6 +21,7 @@
 - Fix `applyMask()` with the Imagick driver when the image already has partially transparent pixels: they became more opaque where the mask is darker than their transparency (#902, @mlocati)
 - Fix the Gmagick driver ignoring the alpha of the color when creating images: they were always opaque (#903, @mlocati)
 - Add the `max_colors` save option: it reduces the number of colors of PNG, GIF and BMP files, which are saved with a palette (for example, to create 8-bit PNG files) (#397, #904, @mlocati)
+- Make the GD driver throw a `RuntimeException` instead of letting PHP stop with a fatal error when the `memory_limit` PHP setting surely doesn't leave enough memory to create or load an image (#856, #905, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
