@@ -21,6 +21,7 @@ use Imagine\Factory\ClassFactoryInterface;
 use Imagine\Image\AbstractImage;
 use Imagine\Image\BoxInterface;
 use Imagine\Image\Fill\FillInterface;
+use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\Color\ColorInterface;
@@ -508,8 +509,9 @@ final class Image extends AbstractImage implements InfoProvider
             if (isset($options['format'])) {
                 $format = $options['format'];
             } else {
-                // The library chooses the format from the file extension: let animate() refuse the unsupported WebP
-                $format = strtolower((string) pathinfo((string) $path, \PATHINFO_EXTENSION)) === 'webp' ? 'webp' : 'gif';
+                // The library chooses the format from the file extension: let animate() refuse the formats that can't be animated
+                $extension = pathinfo((string) $path, \PATHINFO_EXTENSION);
+                $format = Format::get($extension) === null ? Format::ID_GIF : $extension;
             }
             $delay = isset($options['animated.delay']) ? $options['animated.delay'] : null;
             $loops = isset($options['animated.loops']) ? $options['animated.loops'] : 0;

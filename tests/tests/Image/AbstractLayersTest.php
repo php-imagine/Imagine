@@ -351,6 +351,66 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     }
 
     /**
+     * @dataProvider provideExtensionsOfFormatsThatCantBeAnimated
+     *
+     * @param string $extension
+     */
+    public function testAnimatedOptionIsRefusedForFormatsThatCantBeAnimated($extension)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_MULTIPLELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $filename = $this->getTemporaryFilename('.' . $extension);
+        // The libraries would save only the first frame, or one file for every frame
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $image->save($filename, array('animated' => true));
+    }
+
+    public function provideExtensionsOfFormatsThatCantBeAnimated()
+    {
+        return array(
+            array('png'),
+            array('PNG'),
+            array('jpg'),
+            array('jpeg'),
+            array('bmp'),
+        );
+    }
+
+    /**
+     * @dataProvider provideExtensionsOfAnimatedGifs
+     *
+     * @param string $suffix
+     */
+    public function testAnimatedOptionCreatesGif($suffix)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_MULTIPLELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $filename = $this->getTemporaryFilename($suffix);
+        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, array('animated' => true));
+        $data = file_get_contents($filename);
+        $this->assertSame('GIF89a', substr($data, 0, 6));
+        $this->assertCount(3, $this->getImagine()->load($data)->layers());
+    }
+
+    public function provideExtensionsOfAnimatedGifs()
+    {
+        return array(
+            array('.gif'),
+            array('.GIF'),
+            // The format is unknown: the libraries save the image in the format of its frames
+            array('.unknownextension'),
+            array(''),
+        );
+    }
+
+    /**
      * @dataProvider provideWrongAnimationParameters
      *
      * @param mixed $delay

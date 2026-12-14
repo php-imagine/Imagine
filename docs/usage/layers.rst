@@ -125,6 +125,10 @@ example :
         'animated.loops' => 0,   // number of loops, 0 means infinite
     ));
 
+Animations can be saved in the ``gif`` format and, only when using the Imagick
+driver, in the ``webp`` format: an exception is thrown if you ask for another
+format, with the ``format`` option or with the file extension.
+
 Animated gif frame manipulation
 -------------------------------
 
