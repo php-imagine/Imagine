@@ -1091,11 +1091,6 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testImageCreatedAlpha()
     {
-        try {
-            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
-        } catch (NotSupportedException $x) {
-            $this->markTestSkipped($x->getMessage());
-        }
         $palette = new RGB();
         $image = $this->getImagine()->create(new Box(1, 1), $palette->color('#7f7f7f', 10));
         $actualColor = $image->getColorAt(new Point(0, 0));

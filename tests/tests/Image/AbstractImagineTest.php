@@ -11,9 +11,7 @@
 
 namespace Imagine\Test\Image;
 
-use Imagine\Driver\Info;
 use Imagine\Driver\InfoProvider;
-use Imagine\Exception\NotSupportedException;
 use Imagine\Image\Box;
 use Imagine\Image\Format;
 use Imagine\Image\Palette\RGB;
@@ -247,11 +245,6 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testCreateAlphaPrecision()
     {
-        try {
-            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
-        } catch (NotSupportedException $x) {
-            $this->markTestSkipped($x->getMessage());
-        }
         $imagine = $this->getImagine();
         $palette = new RGB();
         $image = $imagine->create(new Box(1, 1), $palette->color('#f00', 17));
