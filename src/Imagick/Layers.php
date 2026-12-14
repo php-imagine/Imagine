@@ -118,6 +118,31 @@ class Layers extends AbstractLayers implements InfoProvider
     }
 
     /**
+     * Recent ImageMagick versions too save only one image in a WebP file if they are compiled without the WebP mux library: we can't detect it from the version.
+     *
+     * @return bool
+     */
+    private static function canCreateAnimatedWebp()
+    {
+        static $result;
+        if ($result === null) {
+            try {
+                $imagick = new \Imagick();
+                foreach (array('red', 'blue') as $color) {
+                    $imagick->newImage(1, 1, new \ImagickPixel($color), 'webp');
+                }
+                $imagick->setFormat('webp');
+                $result = substr_count($imagick->getImagesBlob(), 'ANMF') === 2;
+                $imagick->clear();
+            } catch (\ImagickException $e) {
+                $result = false;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * {@inheritdoc}
      *
      * @see \Imagine\Image\LayersInterface::animate()
@@ -132,6 +157,9 @@ class Layers extends AbstractLayers implements InfoProvider
             $engineVersion = static::getDriverInfo()->getEngineVersion(true);
             if (!self::isAnimatedWebpSupportedBy($engineVersion)) {
                 throw new NotSupportedException(sprintf('Animated webp pictures require ImageMagick version %s or higher (or %s or higher for ImageMagick 7), %s provided', self::ANIMATED_WEBP_MIN_VERSION_6, self::ANIMATED_WEBP_MIN_VERSION_7, $engineVersion));
+            }
+            if (!self::canCreateAnimatedWebp()) {
+                throw new NotSupportedException('ImageMagick can\'t create animated webp pictures (it may have been compiled without the WebP mux library)');
             }
         }
 
