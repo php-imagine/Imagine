@@ -84,6 +84,26 @@ class ImageTest extends AbstractImageTest
         $this->markTestSkipped('Temporarily skipped - see https://github.com/php-imagine/Imagine/issues/778');
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImageTest::testAlphaChannelNeverOnTransparentImage()
+     */
+    public function testAlphaChannelNeverOnTransparentImage()
+    {
+        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImageTest::testAlphaChannelOptionWithInvalidValue()
+     */
+    public function testAlphaChannelOptionWithInvalidValue()
+    {
+        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
+    }
+
     public function jpegSamplingFactorsProvider()
     {
         if (PHP_VERSION_ID < 50600 || (PHP_VERSION_ID >= 70300 && PHP_VERSION_ID < 70400)) {

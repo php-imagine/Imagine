@@ -328,7 +328,12 @@ final class Image extends AbstractImage implements InfoProvider
             ));
         }
         ob_start();
-        $this->saveOrOutput($formatInfo, $options);
+        try {
+            $this->saveOrOutput($formatInfo, $options);
+        } catch (\Throwable $x) {
+            ob_end_clean();
+            throw $x;
+        }
 
         return ob_get_clean();
     }
@@ -642,13 +647,99 @@ final class Image extends AbstractImage implements InfoProvider
                 $saveFunction = 'image' . $format->getID();
                 break;
         }
-        $args = array_merge(array(&$this->resource, $filename), $this->finalizeOptions($format, $options));
+        $finalizedOptions = $this->finalizeOptions($format, $options);
 
-        ErrorHandling::throwingRuntimeException(E_WARNING | E_NOTICE, function () use ($saveFunction, $args) {
-            if (call_user_func_array($saveFunction, $args) === false) {
-                throw new RuntimeException('Save operation failed');
+        $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
+        if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
+            throw new InvalidArgumentException('alpha_channel option should be one of the ImageInterface::ALPHACHANNEL_... constants');
+        }
+        // Only the PNG writer of GD saves the alpha channel of opaque images
+        $isPng = $format->getID() === Format::ID_PNG;
+        $dropAlpha = false;
+        $opaqueCopy = null;
+        if ($alphaChannel === ImageInterface::ALPHACHANNEL_NEVER || ($alphaChannel === ImageInterface::ALPHACHANNEL_AUTO && $isPng)) {
+            if (!$this->isOpaque()) {
+                if ($alphaChannel === ImageInterface::ALPHACHANNEL_NEVER) {
+                    $opaqueCopy = $this->createOpaqueCopy();
+                }
+            } elseif ($isPng) {
+                if (imagecolortransparent($this->resource) < 0) {
+                    $dropAlpha = true;
+                } else {
+                    // Without the alpha channel, GD would save the transparent color (its pixels would no
+                    // longer be opaque), and we can't unset it: let's use a copy, which doesn't have it.
+                    $opaqueCopy = $this->createOpaqueCopy();
+                }
             }
-        });
+        }
+        if ($dropAlpha) {
+            imagesavealpha($this->resource, false);
+        }
+        $resource = $opaqueCopy === null ? $this->resource : $opaqueCopy;
+        $args = array_merge(array(&$resource, $filename), $finalizedOptions);
+        try {
+            ErrorHandling::throwingRuntimeException(E_WARNING | E_NOTICE, function () use ($saveFunction, $args) {
+                if (call_user_func_array($saveFunction, $args) === false) {
+                    throw new RuntimeException('Save operation failed');
+                }
+            });
+        } finally {
+            if ($dropAlpha) {
+                imagesavealpha($this->resource, true);
+            }
+            if ($opaqueCopy !== null) {
+                self::destroyImage($opaqueCopy);
+            }
+        }
+    }
+
+    /**
+     * Creates a copy of the image without alpha channel, with the pixels merged over a white background.
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return resource|\GdImage
+     */
+    private function createOpaqueCopy()
+    {
+        $width = imagesx($this->resource);
+        $height = imagesy($this->resource);
+        $copy = imagecreatetruecolor($width, $height);
+        if ($copy === false) {
+            throw new RuntimeException('Save operation failed');
+        }
+        imagefill($copy, 0, 0, imagecolorallocate($copy, 255, 255, 255));
+        imagecopy($copy, $this->resource, 0, 0, 0, 0, $width, $height);
+        imageinterlace($copy, imageinterlace($this->resource));
+        if (function_exists('imageresolution')) {
+            $resolution = imageresolution($this->resource);
+            imageresolution($copy, $resolution[0], $resolution[1]);
+        }
+
+        return $copy;
+    }
+
+    /**
+     * Checks whether every pixel is opaque.
+     *
+     * @return bool
+     */
+    private function isOpaque()
+    {
+        if (!imageistruecolor($this->resource)) {
+            return false;
+        }
+        $width = imagesx($this->resource);
+        $height = imagesy($this->resource);
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                if (imagecolorat($this->resource, $x, $y) & 0x7F000000) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     /**
