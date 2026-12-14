@@ -17,6 +17,7 @@
 - The Imagick driver now refuses to create animated WebP images when ImageMagick can't create them (because its version is too old, or because it's compiled without the WebP mux library): one file for every frame was saved (#896, #898, @mlocati)
 - Fix the colors of the images pasted with the Imagick and Gmagick drivers when the two images use different color profiles: the profiles were ignored, so the pasted colors looked washed out or too saturated (#435, #899, @mlocati)
 - Fix `applyMask()` with the Gmagick driver: the image was replaced by the mask, instead of becoming transparent where the mask is white (#778, #900, @mlocati)
+- Fix the colors of the images created with the Gmagick driver when GraphicsMagick is compiled with a quantum depth of 16 bits (for example, `#808080` became black) (#901, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
