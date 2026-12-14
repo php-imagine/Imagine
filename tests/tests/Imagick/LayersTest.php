@@ -83,6 +83,18 @@ class LayersTest extends AbstractLayersTest
         $this->assertCount(42, $layers);
     }
 
+    public function testAnimatedWebpIsChosenFromTheFileExtension()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported('webp')) {
+            $this->markTestSkipped('The WebP format is not supported');
+        }
+        $filename = $this->getTemporaryFilename('.webp');
+        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, array('animated' => true));
+        $data = file_get_contents($filename);
+        $this->assertSame('RIFF', substr($data, 0, 4));
+        $this->assertSame(3, substr_count($data, 'ANMF'));
+    }
+
     public function testWebpFormatIsAllowedAsAnimatedFormat()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif');
