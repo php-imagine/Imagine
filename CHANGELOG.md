@@ -24,6 +24,7 @@
 - Make the GD driver throw a `RuntimeException` instead of letting PHP stop with a fatal error when the `memory_limit` PHP setting surely doesn't leave enough memory to create or load an image (#856, #905, @mlocati)
 - Fix `get()` of the Imagick and Gmagick drivers returning no data (`NULL` or an empty string) instead of throwing a `RuntimeException` when the library can't create images in the requested format, like HEIC with ImageMagick on Windows (#906, @mlocati)
 - Fix the GD driver not being able to open XBM images (#906, @mlocati)
+- Fix `show()` of the Gmagick driver refusing some supported formats (like AVIF, HEIC and JPEG XL): it used a fixed list of formats instead of the ones supported by the driver (#907, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
