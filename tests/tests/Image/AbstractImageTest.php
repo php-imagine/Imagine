@@ -29,6 +29,7 @@ use Imagine\Image\Point\Center;
 use Imagine\Image\PointSigned;
 use Imagine\Image\Profile;
 use Imagine\Test\ImagineTestCase;
+use Imagine\Test\Utils\MemoryStreamWrapper;
 
 abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 {
@@ -573,6 +574,28 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         if (isset($saved['ifd0.Orientation'])) {
             $this->assertSame(6, $saved['ifd0.Orientation']);
         }
+    }
+
+    public function testOpenAndSaveWithStreamWrapper()
+    {
+        $imagine = $this->getImagine();
+        MemoryStreamWrapper::register();
+        try {
+            MemoryStreamWrapper::$files['imaginetest://bucket/source.png'] = file_get_contents(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
+            $image = $imagine->open('imaginetest://bucket/source.png');
+            $this->assertSame('364x126 px', (string) $image->getSize());
+
+            $image->save('imaginetest://bucket/saved.jpg');
+            $image->save('imaginetest://bucket/saved', array('format' => 'gif'));
+            $files = MemoryStreamWrapper::$files;
+        } finally {
+            MemoryStreamWrapper::unregister();
+        }
+        $this->assertArrayHasKey('imaginetest://bucket/saved.jpg', $files);
+        $this->assertSame("\xFF\xD8\xFF", substr($files['imaginetest://bucket/saved.jpg'], 0, 3));
+        $this->assertSame('364x126 px', (string) $imagine->load($files['imaginetest://bucket/saved.jpg'])->getSize());
+        $this->assertArrayHasKey('imaginetest://bucket/saved', $files);
+        $this->assertSame('GIF8', substr($files['imaginetest://bucket/saved'], 0, 4));
     }
 
     public function testCreateAndSaveEmptyImage()
