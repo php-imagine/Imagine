@@ -16,6 +16,7 @@
 - The Gmagick and Imagick drivers now refuse to save animations when the file extension is the one of a format that can't be animated, as they already did when using the `format` option: only the first frame was saved, or one file for every frame (#895, @mlocati)
 - The Imagick driver now refuses to create animated WebP images when ImageMagick can't create them (because its version is too old, or because it's compiled without the WebP mux library): one file for every frame was saved (#896, #898, @mlocati)
 - Fix the colors of the images pasted with the Imagick and Gmagick drivers when the two images use different color profiles: the profiles were ignored, so the pasted colors looked washed out or too saturated (#435, #899, @mlocati)
+- Fix `applyMask()` with the Gmagick driver: the image was replaced by the mask, instead of becoming transparent where the mask is white (#778, #900, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

@@ -676,9 +676,27 @@ final class Image extends AbstractImage implements InfoProvider
             throw new InvalidArgumentException(sprintf('The given mask doesn\'t match current image\'s size, current mask\'s dimensions are %s, while image\'s dimensions are %s', $maskSize, $size));
         }
 
+        static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_NEGATEIMAGE);
+
         try {
-            $mask = $mask->copy();
-            $this->gmagick->compositeimage($mask->gmagick, \Gmagick::COMPOSITE_DEFAULT, 0, 0);
+            $mask = $mask->mask();
+            $alpha = $mask->gmagick;
+            $canSeparateChannels = method_exists($alpha, 'separateimagechannel');
+            if ($canSeparateChannels) {
+                // If the mask had an alpha channel, GraphicsMagick would use it instead of the colors
+                $alpha->separateimagechannel(\Gmagick::CHANNEL_RED);
+            }
+            // The black pixels of the composed image are the ones that become transparent
+            $alpha->negateimage(false, \Gmagick::CHANNEL_ALL);
+            if ($canSeparateChannels) {
+                // The pixels that are already transparent must remain transparent
+                $opacity = $this->gmagick->getimage();
+                $opacity->separateimagechannel(\Gmagick::CHANNEL_OPACITY);
+                $opacity->negateimage(false, \Gmagick::CHANNEL_ALL);
+                $alpha->compositeimage($opacity, \Gmagick::COMPOSITE_MULTIPLY, 0, 0);
+                $opacity->destroy();
+            }
+            $this->gmagick->compositeimage($alpha, \Gmagick::COMPOSITE_COPYOPACITY, 0, 0);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Apply mask operation failed', $e->getCode(), $e);
         }

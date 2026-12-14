@@ -683,6 +683,34 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(0, $px->getValue(ColorInterface::COLOR_BLUE));
     }
 
+    public function testMaskKeepsExistingTransparency()
+    {
+        $factory = $this->getImagine();
+        $palette = new RGB();
+        $box = new Box(3, 1);
+        $image = $factory->create($box, $palette->color('f00'));
+
+        $mask = $factory->create($box, $palette->color('000'));
+        $mask->draw()->dot(new Point(1, 0), $palette->color('fff'));
+        $image->applyMask($mask);
+
+        // The second pixel is now transparent: a black mask pixel must not make it visible again
+        $mask = $factory->create($box, $palette->color('000'));
+        $mask->draw()
+            ->dot(new Point(0, 0), $palette->color('808080'))
+            ->dot(new Point(2, 0), $palette->color('fff'));
+        $image->applyMask($mask);
+
+        foreach (array(50, 0, 0) as $x => $expectedAlpha) {
+            $px = $image->getColorAt(new Point($x, 0));
+            $this->assertGreaterThanOrEqual($expectedAlpha - 1, $px->getAlpha(), "Alpha at x = {$x}");
+            $this->assertLessThanOrEqual($expectedAlpha + 1, $px->getAlpha(), "Alpha at x = {$x}");
+            $this->assertEquals(255, $px->getValue(ColorInterface::COLOR_RED));
+            $this->assertEquals(0, $px->getValue(ColorInterface::COLOR_GREEN));
+            $this->assertEquals(0, $px->getValue(ColorInterface::COLOR_BLUE));
+        }
+    }
+
     public function testColorHistogram()
     {
         $factory = $this->getImagine();
