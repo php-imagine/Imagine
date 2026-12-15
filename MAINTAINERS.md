@@ -16,7 +16,7 @@ Follow these instructions when publishing a new Imagine release:
 5. Wait until the CI jobs complete succesfully
     - one of those jobs should automatically add a new commit to the `develop` branch, updating the API docs
 6. Create a new release on GitHub
-    - Go to https://github.com/avalanche123/Imagine/releases/new and enter this data:
+    - Go to https://github.com/php-imagine/Imagine/releases/new and enter this data:
         - Tag version: the new version (just the numbers/dots - for example `1.2.3`)
         - Release title: the new version (with a leating `v` - for example `v1.2.3`)
         - Release description: copy the relevant section from the `CHANGELOG.md` file
