@@ -1,5 +1,7 @@
 # CHANGELOG
 
+### NEXT (YYYY-MM-DD)
+
 ### 1.6.0 (2026-12-15)
 - Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, #884, @mlocati)
 - Fix the GD driver leaving an output buffer open when `get()` fails (#884, @mlocati)
