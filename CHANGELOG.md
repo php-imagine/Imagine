@@ -1,5 +1,7 @@
 # CHANGELOG
 
+### NEXT (YYYY-MM-DD)
+
 ### 1.6.1 (2026-12-16)
 - Add transparency support to the Gmagick driver: colors with alpha, `paste()` with alpha, the `alpha_channel` save option, and the `max_colors` save option for transparent GIF images (#913, @mlocati)
 - Fix the Imagick driver ignoring the alpha of the colors used to draw with some ImageMagick versions (#913, @mlocati)
