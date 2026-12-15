@@ -222,11 +222,18 @@ class Imagine extends AbstractImagine implements InfoProvider
     private function readImageBlob($data)
     {
         $imagick = new \Imagick();
-        // Old ImageMagick versions (like 6.8.9) can't detect the JPEG 2000 format from the data
+        $format = '';
         if (is_string($data) && strncmp($data, "\x00\x00\x00\x0CjP  \r\n\x87\n", 12) === 0) {
-            $imagick->readImageBlob($data, Format::ID_JP2 . ':');
-        } else {
-            $imagick->readImageBlob($data);
+            // Old ImageMagick versions (like 6.8.9) can't detect the JPEG 2000 format from the data
+            $format = Format::ID_JP2;
+        }
+        if ($format !== '') {
+            $imagick->setFormat($format);
+        }
+        $imagick->readImageBlob($data);
+        if ($format !== '') {
+            // Otherwise get() would always return the original format
+            $imagick->setFormat('');
         }
 
         return $imagick;
