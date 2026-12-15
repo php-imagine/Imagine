@@ -121,6 +121,36 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $this->assertEquals(realpath($source), $metadata['filepath']);
     }
 
+    public function provideTransparentCornerFixtures()
+    {
+        return array(
+            array(Format::ID_TIFF, 'tiff-image.tiff'),
+            array(Format::ID_JP2, 'jp2-image.jp2'),
+        );
+    }
+
+    /**
+     * @dataProvider provideTransparentCornerFixtures
+     *
+     * @param string $formatID
+     * @param string $filename
+     */
+    public function testShouldOpenATransparentCornerImage($formatID, $filename)
+    {
+        if (!$this->getDriverInfo()->isFormatSupported($formatID)) {
+            $this->markTestSkipped("This driver can't open {$formatID} images");
+        }
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/' . $filename;
+        $image = $this->getImagine()->open($source);
+        $this->assertSame('16x16 px', (string) $image->getSize());
+        $this->assertSame(0, $image->getColorAt(new Point(3, 3))->getAlpha());
+        $palette = new RGB();
+        $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(12, 12)));
+        $metadata = $image->metadata();
+        $this->assertEquals($source, $metadata['uri']);
+        $this->assertEquals(realpath($source), $metadata['filepath']);
+    }
+
     public function testShouldOpenAnSplFileResource()
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/google.png';
