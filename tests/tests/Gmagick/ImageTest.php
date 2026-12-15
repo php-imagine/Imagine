@@ -77,26 +77,6 @@ class ImageTest extends AbstractImageTest
     /**
      * {@inheritdoc}
      *
-     * @see \Imagine\Test\Image\AbstractImageTest::testAlphaChannelNeverOnTransparentImage()
-     */
-    public function testAlphaChannelNeverOnTransparentImage()
-    {
-        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
-    }
-
-    /**
-     * {@inheritdoc}
-     *
-     * @see \Imagine\Test\Image\AbstractImageTest::testAlphaChannelOptionWithInvalidValue()
-     */
-    public function testAlphaChannelOptionWithInvalidValue()
-    {
-        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
-    }
-
-    /**
-     * {@inheritdoc}
-     *
      * @see \Imagine\Test\Image\AbstractImageTest::testMaxColorsOnTransparentImage()
      */
     public function testMaxColorsOnTransparentImage()
@@ -106,21 +86,12 @@ class ImageTest extends AbstractImageTest
         $image->get('png', array('max_colors' => 16));
     }
 
-    /**
-     * {@inheritdoc}
-     *
-     * @see \Imagine\Test\Image\AbstractImageTest::testMaxColorsOnTransparentImageWithoutAlphaChannel()
-     */
-    public function testMaxColorsOnTransparentImageWithoutAlphaChannel()
-    {
-        $this->markTestSkipped('The Gmagick driver ignores the alpha_channel option');
-    }
-
     public function testMaxColorsOnTransparentAnimation()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
-        $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $this->assertColorsReduced(16, $gif);
+        $this->assertCount(count($image->layers()), $this->getImagine()->load($gif)->layers());
     }
 
     public function jpegSamplingFactorsProvider()

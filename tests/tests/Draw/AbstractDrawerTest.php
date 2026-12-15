@@ -190,6 +190,37 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         $this->assertImageEquals(IMAGINE_TEST_FIXTURESFOLDER . '/drawer/dot/dot.png', $filename, '', 0.9, $imagine);
     }
 
+    public function testDrawWithTransparentColor()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $color = $palette->color('f00', 50);
+        $points = array(new Point(1, 1), new Point(5, 5));
+        $cases = array(
+            // On opaque images the color is blended
+            array($palette->color('00f'), $palette->color(array(128, 0, 127))),
+            // On transparent images the color is kept
+            array($palette->color('00f', 0), $color),
+        );
+        foreach ($cases as $case) {
+            list($background, $expected) = $case;
+            $image = $imagine->create(new Box(10, 10), $background);
+            $image->draw()
+                ->dot($points[0], $color)
+                ->rectangle(new Point(3, 3), new Point(8, 8), $color, true)
+            ;
+            $reloaded = $imagine->load($image->get('png'));
+            foreach ($points as $point) {
+                $this->assertColorSimilar($expected, $reloaded->getColorAt($point), "Background: {$background}, alpha {$background->getAlpha()}, point {$point}", 3);
+            }
+        }
+    }
+
     /**
      * @dataProvider thicknessAndFillProvider
      *

@@ -21,6 +21,7 @@ use Imagine\Image\BoxInterface;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
+use Imagine\Utils\ErrorHandling;
 
 /**
  * Drawer implementation using the Imagick PHP extension.
@@ -68,18 +69,14 @@ final class Drawer implements DrawerInterface, InfoProvider
         $height = $size->getHeight();
 
         try {
-            $pixel = $this->getColor($color);
             $arc = new \ImagickDraw();
 
-            $arc->setStrokeColor($pixel);
+            $this->setStrokeColor($arc, $color);
             $arc->setStrokeWidth($thickness);
             $arc->setFillColor('transparent');
             $arc->arc($x - $width / 2, $y - $height / 2, $x + $width / 2, $y + $height / 2, $start, $end);
 
             $this->imagick->drawImage($arc);
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $arc->clear();
             $arc->destroy();
@@ -107,14 +104,13 @@ final class Drawer implements DrawerInterface, InfoProvider
         $height = $size->getHeight();
 
         try {
-            $pixel = $this->getColor($color);
             $chord = new \ImagickDraw();
 
-            $chord->setStrokeColor($pixel);
+            $this->setStrokeColor($chord, $color);
             $chord->setStrokeWidth($thickness);
 
             if ($fill) {
-                $chord->setFillColor($pixel);
+                $this->setFillColor($chord, $color);
             } else {
                 $from = new Point(round($x + $width / 2 * cos(deg2rad($start))), round($y + $height / 2 * sin(deg2rad($start))));
                 $to = new Point(round($x + $width / 2 * cos(deg2rad($end))), round($y + $height / 2 * sin(deg2rad($end))));
@@ -132,9 +128,6 @@ final class Drawer implements DrawerInterface, InfoProvider
             );
 
             $this->imagick->drawImage($chord);
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $chord->clear();
             $chord->destroy();
@@ -171,14 +164,13 @@ final class Drawer implements DrawerInterface, InfoProvider
         $width = $size->getWidth();
         $height = $size->getHeight();
         try {
-            $pixel = $this->getColor($color);
             $ellipse = new \ImagickDraw();
 
-            $ellipse->setStrokeColor($pixel);
+            $this->setStrokeColor($ellipse, $color);
             $ellipse->setStrokeWidth($thickness);
 
             if ($fill) {
-                $ellipse->setFillColor($pixel);
+                $this->setFillColor($ellipse, $color);
             } else {
                 $ellipse->setFillColor('transparent');
             }
@@ -195,9 +187,6 @@ final class Drawer implements DrawerInterface, InfoProvider
             if ($this->imagick->drawImage($ellipse) === false) {
                 throw new RuntimeException('Ellipse operation failed');
             }
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $ellipse->clear();
             $ellipse->destroy();
@@ -220,12 +209,11 @@ final class Drawer implements DrawerInterface, InfoProvider
             return $this;
         }
         try {
-            $pixel = $this->getColor($color);
             $line = new \ImagickDraw();
 
-            $line->setStrokeColor($pixel);
+            $this->setStrokeColor($line, $color);
             $line->setStrokeWidth($thickness);
-            $line->setFillColor($pixel);
+            $this->setFillColor($line, $color);
             $line->line(
                 $start->getX(),
                 $start->getY(),
@@ -234,9 +222,6 @@ final class Drawer implements DrawerInterface, InfoProvider
             );
 
             $this->imagick->drawImage($line);
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $line->clear();
             $line->destroy();
@@ -298,16 +283,28 @@ final class Drawer implements DrawerInterface, InfoProvider
         $y = $position->getY();
 
         try {
-            $pixel = $this->getColor($color);
-            $point = new \ImagickDraw();
-
-            $point->setFillColor($pixel);
-            $point->point($x, $y);
-
-            $this->imagick->drawimage($point);
-
-            $pixel->clear();
-            $pixel->destroy();
+            if ($color->isOpaque()) {
+                $point = new \ImagickDraw();
+                $this->setFillColor($point, $color);
+                $point->point($x, $y);
+                $this->imagick->drawimage($point);
+            } else {
+                // Some ImageMagick versions replace the pixel instead of blending it
+                $point = new \Imagick();
+                $pixel = $this->getColor($color);
+                $point->newImage(1, 1, $pixel);
+                $pixel->clear();
+                $pixel->destroy();
+                // setImageOpacity was replaced with setImageAlpha in php-imagick v3.4.3
+                if (method_exists($point, 'setImageAlpha')) {
+                    $point->setImageAlpha($color->getAlpha() / 100);
+                } else {
+                    ErrorHandling::ignoring(E_DEPRECATED, function () use ($point, $color) {
+                        $point->setImageOpacity($color->getAlpha() / 100);
+                    });
+                }
+                $this->imagick->compositeImage($point, \Imagick::COMPOSITE_OVER, $x, $y);
+            }
 
             $point->clear();
             $point->destroy();
@@ -335,22 +332,18 @@ final class Drawer implements DrawerInterface, InfoProvider
         $maxY = max($leftTop->getY(), $rightBottom->getY());
 
         try {
-            $pixel = $this->getColor($color);
             $rectangle = new \ImagickDraw();
-            $rectangle->setStrokeColor($pixel);
+            $this->setStrokeColor($rectangle, $color);
             $rectangle->setStrokeWidth($thickness);
 
             if ($fill) {
-                $rectangle->setFillColor($pixel);
+                $this->setFillColor($rectangle, $color);
             } else {
                 $rectangle->setFillColor('transparent');
             }
 
             $rectangle->rectangle($minX, $minY, $maxX, $maxY);
             $this->imagick->drawImage($rectangle);
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $rectangle->clear();
             $rectangle->destroy();
@@ -381,23 +374,19 @@ final class Drawer implements DrawerInterface, InfoProvider
         }, $coordinates);
 
         try {
-            $pixel = $this->getColor($color);
             $polygon = new \ImagickDraw();
 
-            $polygon->setStrokeColor($pixel);
+            $this->setStrokeColor($polygon, $color);
             $polygon->setStrokeWidth($thickness);
 
             if ($fill) {
-                $polygon->setFillColor($pixel);
+                $this->setFillColor($polygon, $color);
             } else {
                 $polygon->setFillColor('transparent');
             }
 
             $polygon->polygon($points);
             $this->imagick->drawImage($polygon);
-
-            $pixel->clear();
-            $pixel->destroy();
 
             $polygon->clear();
             $polygon->destroy();
@@ -416,7 +405,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     public function text($string, AbstractFont $font, PointInterface $position, $angle = 0, $width = null)
     {
         try {
-            $pixel = $this->getColor($font->getColor());
             $text = new \ImagickDraw();
 
             $text->setFont($font->getFile());
@@ -427,7 +415,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             } else {
                 $text->setFontSize((int) ($font->getSize() * (96 / 72)));
             }
-            $text->setFillColor($pixel);
+            $this->setFillColor($text, $font->getColor());
             $text->setTextAntialias(true);
 
             if ($width !== null) {
@@ -457,9 +445,6 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $string
             );
 
-            $pixel->clear();
-            $pixel->destroy();
-
             $text->clear();
             $text->destroy();
         } catch (\ImagickException $e) {
@@ -482,5 +467,31 @@ final class Drawer implements DrawerInterface, InfoProvider
         $pixel->setColorValue(\Imagick::COLOR_ALPHA, $color->getAlpha() / 100);
 
         return $pixel;
+    }
+
+    /**
+     * @param \ImagickDraw $draw
+     * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     */
+    private function setFillColor(\ImagickDraw $draw, ColorInterface $color)
+    {
+        // Some ImageMagick versions ignore the alpha of the fill color
+        $draw->setFillColor(new \ImagickPixel((string) $color));
+        if (!$color->isOpaque()) {
+            $draw->setFillOpacity($color->getAlpha() / 100);
+        }
+    }
+
+    /**
+     * @param \ImagickDraw $draw
+     * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     */
+    private function setStrokeColor(\ImagickDraw $draw, ColorInterface $color)
+    {
+        // Some ImageMagick versions ignore the alpha of the stroke color
+        $draw->setStrokeColor(new \ImagickPixel((string) $color));
+        if (!$color->isOpaque()) {
+            $draw->setStrokeOpacity($color->getAlpha() / 100);
+        }
     }
 }

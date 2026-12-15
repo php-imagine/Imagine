@@ -301,8 +301,7 @@ For example, a PNG file is smaller when an opaque image is saved without the alp
 
 .. NOTE::
    - ``ALPHACHANNEL_NEVER`` and ``ALPHACHANNEL_AUTO`` have to inspect the pixels of the image: with the GD driver this can be slow for big images.
-   - The Gmagick driver ignores the ``alpha_channel`` option.
-   - The Imagick driver ignores the ``alpha_channel`` option when saving animations.
+   - The Imagick and Gmagick drivers ignore the ``alpha_channel`` option when saving animations.
    - The GD driver saves the alpha channel of opaque images only in PNG files, even with ``ALPHACHANNEL_ALWAYS``.
 
 The ``max_colors`` option reduces the number of colors of the saved image (it accepts an integer from 2 to 256).
@@ -320,8 +319,8 @@ The colors of the image in memory are not changed.
 
 .. NOTE::
    - The ``max_colors`` option is applied only when saving PNG, GIF and BMP files: it's ignored for the other formats.
-   - The GD and Gmagick drivers can reduce the colors only of fully opaque images, and the Imagick driver has the same limit for BMP files: an ``Imagine\Exception\NotSupportedException`` is thrown otherwise.
-     With the GD and Imagick drivers you can remove the transparency by using ``ALPHACHANNEL_NEVER`` for the ``alpha_channel`` option.
+   - The GD driver can reduce the colors only of fully opaque images, the Gmagick driver has the same limit for PNG and BMP files, and the Imagick driver for BMP files: an ``Imagine\Exception\NotSupportedException`` is thrown otherwise.
+     You can remove the transparency by using ``ALPHACHANNEL_NEVER`` for the ``alpha_channel`` option.
 
 Of course, you can combine options :
 

@@ -12,7 +12,6 @@
 namespace Imagine\Gmagick;
 
 use Imagine\Draw\DrawerInterface;
-use Imagine\Driver\Info;
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\InvalidArgumentException;
 use Imagine\Exception\RuntimeException;
@@ -69,10 +68,9 @@ final class Drawer implements DrawerInterface, InfoProvider
         $height = $size->getHeight();
 
         try {
-            $pixel = $this->getColor($color);
             $arc = new \GmagickDraw();
 
-            $arc->setstrokecolor($pixel);
+            $arc->setstrokecolor(new \GmagickPixel((string) $color));
             $arc->setstrokewidth($thickness);
             $arc->setfillcolor('transparent');
             $arc->arc(
@@ -84,9 +82,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $end
             );
 
-            $this->gmagick->drawImage($arc);
-
-            $pixel = null;
+            $this->drawImage($arc, $color);
 
             $arc = null;
         } catch (\GmagickException $e) {
@@ -113,14 +109,13 @@ final class Drawer implements DrawerInterface, InfoProvider
         $height = $size->getHeight();
 
         try {
-            $pixel = $this->getColor($color);
             $chord = new \GmagickDraw();
 
-            $chord->setstrokecolor($pixel);
+            $chord->setstrokecolor(new \GmagickPixel((string) $color));
             $chord->setstrokewidth($thickness);
 
             if ($fill) {
-                $chord->setfillcolor($pixel);
+                $chord->setfillcolor(new \GmagickPixel((string) $color));
             } else {
                 $x1 = round($x + $width / 2 * cos(deg2rad($start)));
                 $y1 = round($y + $height / 2 * sin(deg2rad($start)));
@@ -134,9 +129,7 @@ final class Drawer implements DrawerInterface, InfoProvider
 
             $chord->arc($x - $width / 2, $y - $height / 2, $x + $width / 2, $y + $height / 2, $start, $end);
 
-            $this->gmagick->drawImage($chord);
-
-            $pixel = null;
+            $this->drawImage($chord, $color);
 
             $chord = null;
         } catch (\GmagickException $e) {
@@ -173,14 +166,13 @@ final class Drawer implements DrawerInterface, InfoProvider
         $height = $size->getHeight();
 
         try {
-            $pixel = $this->getColor($color);
             $ellipse = new \GmagickDraw();
 
-            $ellipse->setstrokecolor($pixel);
+            $ellipse->setstrokecolor(new \GmagickPixel((string) $color));
             $ellipse->setstrokewidth($thickness);
 
             if ($fill) {
-                $ellipse->setfillcolor($pixel);
+                $ellipse->setfillcolor(new \GmagickPixel((string) $color));
             } else {
                 $ellipse->setfillcolor('transparent');
             }
@@ -194,9 +186,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 360
             );
 
-            $this->gmagick->drawImage($ellipse);
-
-            $pixel = null;
+            $this->drawImage($ellipse, $color);
 
             $ellipse = null;
         } catch (\GmagickException $e) {
@@ -218,12 +208,11 @@ final class Drawer implements DrawerInterface, InfoProvider
             return $this;
         }
         try {
-            $pixel = $this->getColor($color);
             $line = new \GmagickDraw();
 
-            $line->setstrokecolor($pixel);
+            $line->setstrokecolor(new \GmagickPixel((string) $color));
             $line->setstrokewidth($thickness);
-            $line->setfillcolor($pixel);
+            $line->setfillcolor(new \GmagickPixel((string) $color));
             $line->line(
                 $start->getX(),
                 $start->getY(),
@@ -231,9 +220,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $end->getY()
             );
 
-            $this->gmagick->drawImage($line);
-
-            $pixel = null;
+            $this->drawImage($line, $color);
 
             $line = null;
         } catch (\GmagickException $e) {
@@ -294,15 +281,18 @@ final class Drawer implements DrawerInterface, InfoProvider
         $y = $position->getY();
 
         try {
-            $pixel = $this->getColor($color);
-            $point = new \GmagickDraw();
-
-            $point->setfillcolor($pixel);
-            $point->point($x, $y);
-
-            $this->gmagick->drawimage($point);
-
-            $pixel = null;
+            if ($color->isOpaque()) {
+                $point = new \GmagickDraw();
+                $point->setfillcolor(new \GmagickPixel((string) $color));
+                $point->point($x, $y);
+                $this->gmagick->drawimage($point);
+            } else {
+                // GraphicsMagick replaces the pixel instead of blending it
+                $point = new \Gmagick();
+                $point->newimage(1, 1, Image::getColorString($color));
+                $this->gmagick->compositeimage($point, \Gmagick::COMPOSITE_DEFAULT, $x, $y);
+                $point->destroy();
+            }
             $point = null;
         } catch (\GmagickException $e) {
             throw new RuntimeException('Draw point operation failed', $e->getCode(), $e);
@@ -328,19 +318,18 @@ final class Drawer implements DrawerInterface, InfoProvider
         $maxY = max($leftTop->getY(), $rightBottom->getY());
 
         try {
-            $pixel = $this->getColor($color);
             $rectangle = new \GmagickDraw();
 
-            $rectangle->setstrokecolor($pixel);
+            $rectangle->setstrokecolor(new \GmagickPixel((string) $color));
             $rectangle->setstrokewidth($thickness);
 
             if ($fill) {
-                $rectangle->setfillcolor($pixel);
+                $rectangle->setfillcolor(new \GmagickPixel((string) $color));
             } else {
                 $rectangle->setfillcolor('transparent');
             }
             $rectangle->rectangle($minX, $minY, $maxX, $maxY);
-            $this->gmagick->drawImage($rectangle);
+            $this->drawImage($rectangle, $color);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Draw polygon operation failed', $e->getCode(), $e);
         }
@@ -368,23 +357,22 @@ final class Drawer implements DrawerInterface, InfoProvider
         }, $coordinates);
 
         try {
-            $pixel = $this->getColor($color);
             $polygon = new \GmagickDraw();
 
-            $polygon->setstrokecolor($pixel);
+            $polygon->setstrokecolor(new \GmagickPixel((string) $color));
             $polygon->setstrokewidth($thickness);
 
             if ($fill) {
-                $polygon->setfillcolor($pixel);
+                $polygon->setfillcolor(new \GmagickPixel((string) $color));
             } else {
                 $polygon->setfillcolor('transparent');
             }
 
             $polygon->polygon($points);
 
-            $this->gmagick->drawImage($polygon);
+            $this->drawImage($polygon, $color);
 
-            unset($pixel, $polygon);
+            unset($polygon);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Draw polygon operation failed', $e->getCode(), $e);
         }
@@ -400,7 +388,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     public function text($string, AbstractFont $font, PointInterface $position, $angle = 0, $width = null)
     {
         try {
-            $pixel = $this->getColor($font->getColor());
             $text = new \GmagickDraw();
 
             $text->setfont($font->getFile());
@@ -410,7 +397,7 @@ final class Drawer implements DrawerInterface, InfoProvider
              * ensure font resolution is the same as GD's hard-coded 96
              */
             $text->setfontsize((int) ($font->getSize() * (96 / 72)));
-            $text->setfillcolor($pixel);
+            $text->setfillcolor(new \GmagickPixel((string) $font->getColor()));
 
             if ($width !== null) {
                 $string = $font->wrapText($string, $width, $angle);
@@ -429,9 +416,9 @@ final class Drawer implements DrawerInterface, InfoProvider
             $xdiff = 0 - min($x1, $x2);
             $ydiff = 0 - min($y1, $y2);
 
-            $this->gmagick->annotateimage($text, $position->getX() + $x1 + $xdiff, $position->getY() + $y2 + $ydiff, $angle, $string);
+            $this->drawImage($text, $font->getColor(), array($position->getX() + $x1 + $xdiff, $position->getY() + $y2 + $ydiff, $angle, $string));
 
-            unset($pixel, $text);
+            unset($text);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Draw text operation failed', $e->getCode(), $e);
         }
@@ -440,20 +427,32 @@ final class Drawer implements DrawerInterface, InfoProvider
     }
 
     /**
-     * Gets specifically formatted color string from Color instance.
+     * @param \GmagickDraw $draw
+     * @param \Imagine\Image\Palette\Color\ColorInterface $color the color used by $draw, which must be set without the alpha
+     * @param array|null $annotation the arguments of annotateimage() (except the first one), if $draw is used to draw text
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     *
-     * @throws \Imagine\Exception\InvalidArgumentException In case a non-opaque color is passed
-     *
-     * @return \GmagickPixel
+     * @throws \GmagickException
      */
-    private function getColor(ColorInterface $color)
+    private function drawImage(\GmagickDraw $draw, ColorInterface $color, ?array $annotation = null)
     {
-        if (!$color->isOpaque()) {
-            static::getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
+        if ($color->isOpaque()) {
+            $layer = $this->gmagick;
+        } else {
+            // Depending on its version, GraphicsMagick ignores the opacity of the colors, applies it twice, or makes the transparent pixels opaque:
+            // we draw with the opaque color, and we fade the result
+            $layer = new \Gmagick();
+            $layer->newimage($this->gmagick->getimagewidth(), $this->gmagick->getimageheight(), (string) $color . 'ff');
         }
-
-        return new \GmagickPixel((string) $color);
+        if ($annotation === null) {
+            $layer->drawimage($draw);
+        } else {
+            $layer->annotateimage($draw, $annotation[0], $annotation[1], $annotation[2], $annotation[3]);
+        }
+        if ($layer !== $this->gmagick) {
+            $faded = Image::createFaded($layer, $color->getAlpha());
+            $layer->destroy();
+            $this->gmagick->compositeimage($faded, \Gmagick::COMPOSITE_DEFAULT, 0, 0);
+            $faded->destroy();
+        }
     }
 }

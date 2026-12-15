@@ -90,7 +90,14 @@ class Effects implements EffectsInterface, InfoProvider
     public function grayscale()
     {
         try {
-            $this->gmagick->setimagetype(defined('Gmagick::IMGTYPE_GRAYSCALE') ? \Gmagick::IMGTYPE_GRAYSCALE : 2);
+            // IMGTYPE_GRAYSCALE would drop the transparency
+            if (defined('Gmagick::IMGTYPE_GRAYSCALEMATTE') && method_exists($this->gmagick, 'getimagechannelextrema')) {
+                $extrema = $this->gmagick->getimagechannelextrema(\Gmagick::CHANNEL_OPACITY);
+                $type = $extrema['maxima'] > 0 ? \Gmagick::IMGTYPE_GRAYSCALEMATTE : \Gmagick::IMGTYPE_GRAYSCALE;
+            } else {
+                $type = defined('Gmagick::IMGTYPE_GRAYSCALE') ? \Gmagick::IMGTYPE_GRAYSCALE : 2;
+            }
+            $this->gmagick->setimagetype($type);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Failed to grayscale the image', $e->getCode(), $e);
         }
