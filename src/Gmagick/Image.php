@@ -227,10 +227,7 @@ final class Image extends AbstractImage implements InfoProvider
         $faded = null;
         try {
             if ($alpha < 100) {
-                // The alpha must scale the opacity of every pixel, keeping the transparent areas
-                $faded = new \Gmagick();
-                $faded->newimage($pasteMe->getimagewidth(), $pasteMe->getimageheight(), sprintf('#000000%02x', (int) round((100 - $alpha) * 255 / 100)));
-                $faded->compositeimage($pasteMe, \Gmagick::COMPOSITE_IN, 0, 0);
+                $faded = self::createFaded($pasteMe, $alpha);
             }
             $this->gmagick->compositeimage($faded === null ? $pasteMe : $faded, \Gmagick::COMPOSITE_DEFAULT, $start->getX(), $start->getY());
             $error = null;
@@ -1350,65 +1347,24 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * Set the fill color of a GmagickDraw instance.
+     * Create a copy of an image, with the opacity of every pixel scaled.
      *
      * @internal
      *
-     * @param \GmagickDraw $draw
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     */
-    public static function setDrawFillColor(\GmagickDraw $draw, ColorInterface $color)
-    {
-        static $exponent;
-        if ($exponent === null) {
-            $exponent = self::detectFillOpacityExponent();
-        }
-        // GraphicsMagick ignores the opacity of the fill color
-        $draw->setfillcolor(new \GmagickPixel((string) $color));
-        $draw->setfillopacity($color->isOpaque() ? 1 : pow($color->getAlpha() / 100, 1 / $exponent));
-    }
-
-    /**
-     * Set the stroke color of a GmagickDraw instance.
+     * @param \Gmagick $gmagick
+     * @param int $alpha from 0 to 100
      *
-     * @internal
+     * @throws \GmagickException
      *
-     * @param \GmagickDraw $draw
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     * @return \Gmagick
      */
-    public static function setDrawStrokeColor(\GmagickDraw $draw, ColorInterface $color)
+    public static function createFaded(\Gmagick $gmagick, $alpha)
     {
-        // GraphicsMagick ignores the opacity of the stroke color
-        $draw->setstrokecolor(new \GmagickPixel((string) $color));
-        $draw->setstrokeopacity($color->isOpaque() ? 1 : $color->getAlpha() / 100);
-    }
+        $faded = new \Gmagick();
+        $faded->newimage($gmagick->getimagewidth(), $gmagick->getimageheight(), sprintf('#000000%02x', (int) round((100 - $alpha) * 255 / 100)));
+        $faded->compositeimage($gmagick, \Gmagick::COMPOSITE_IN, 0, 0);
 
-    /**
-     * GraphicsMagick (at least up to 1.3.46) applies the fill opacity twice, so the resulting alpha is its square.
-     *
-     * @return int
-     */
-    private static function detectFillOpacityExponent()
-    {
-        try {
-            $probe = new \Gmagick();
-            $probe->newimage(1, 1, '#000000ff');
-            $probe->setimagecolorspace(\Gmagick::COLORSPACE_TRANSPARENT);
-            $draw = new \GmagickDraw();
-            $draw->setfillcolor(new \GmagickPixel('#000000'));
-            $draw->setfillopacity(0.5);
-            $draw->point(0, 0);
-            $probe->drawimage($draw);
-            $histogram = $probe->getimagehistogram();
-            $alpha = 1 - $histogram[0]->getcolorvalue(\Gmagick::COLOR_OPACITY);
-            $probe->destroy();
-        } catch (\GmagickException $x) {
-            return 1;
-        } catch (\GmagickPixelException $x) {
-            return 1;
-        }
-
-        return $alpha < 0.375 ? 2 : 1;
+        return $faded;
     }
 
     /**
