@@ -11,6 +11,7 @@
 
 namespace Imagine\Test\Imagick;
 
+use Imagine\Image\Format;
 use Imagine\Imagick\DriverInfo;
 use Imagine\Imagick\Imagine;
 use Imagine\Test\Image\AbstractImagineTest;
@@ -38,5 +39,16 @@ class ImagineTest extends AbstractImagineTest
     protected function getImagine()
     {
         return new Imagine();
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\Image\AbstractImagineTest::canReadAlphaChannel()
+     */
+    protected function canReadAlphaChannel($formatID)
+    {
+        // Old ImageMagick versions (like 6.8.9) lose the alpha channel of JPEG 2000 images
+        return $formatID !== Format::ID_JP2 || version_compare(static::getDriverInfo()->getEngineVersion(), '7') >= 0;
     }
 }
