@@ -161,6 +161,8 @@ interface DrawerInterface
      *
      * The rotation is done CW
      *
+     * In a future major version, the type of the $font parameter will be \Imagine\Image\FontInterface instead of \Imagine\Image\AbstractFont.
+     *
      * @param string $string
      * @param \Imagine\Image\AbstractFont $font
      * @param \Imagine\Image\PointInterface $position
