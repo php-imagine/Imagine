@@ -182,7 +182,12 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $palette = new RGB();
         foreach ($images as $method => $image) {
             $this->assertSame('16x16 px', (string) $image->getSize(), $method);
-            $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(8, 8)), $method, 2);
+            $layers = $image->layers();
+            $this->assertCount(2, $layers, $method);
+            $this->assertSame('16x16 px', (string) $layers[0]->getSize(), $method);
+            $this->assertColorSimilar($palette->color('1e64c8'), $layers[0]->getColorAt(new Point(8, 8)), $method, 2);
+            $this->assertSame('20x10 px', (string) $layers[1]->getSize(), $method);
+            $this->assertColorSimilar($palette->color('c81e1e'), $layers[1]->getColorAt(new Point(10, 5)), $method, 2);
         }
     }
 
