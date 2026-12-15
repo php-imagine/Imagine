@@ -28,6 +28,7 @@
 - Add the TIFF format (`Format::ID_TIFF`, also known as `tif`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (#501, #908, @mlocati)
 - Add the JPEG 2000 format (`Format::ID_JP2`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (#501, #909, @mlocati)
 - Fix loading JPEG 2000 images from strings and streams with the Imagick driver and old ImageMagick versions (#909, @mlocati)
+- Add the PDF format (`Format::ID_PDF`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (reading PDF files requires Ghostscript) (#501, #910, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

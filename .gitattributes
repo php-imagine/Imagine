@@ -4,3 +4,5 @@
 /tests export-ignore
 /phpunit.xml.dist export-ignore
 /MAINTAINERS.md export-ignore
+# Converting line endings would break the offsets stored in PDF files
+/tests/fixtures/*.pdf -text

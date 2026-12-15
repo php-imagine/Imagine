@@ -167,6 +167,25 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $this->assertEquals(realpath($source), $metadata['filepath']);
     }
 
+    public function testShouldOpenAPdfFile()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_PDF)) {
+            $this->markTestSkipped("This driver can't handle PDF files");
+        }
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/pdf-image.pdf';
+        $imagine = $this->getImagine();
+        try {
+            $images = array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source)));
+        } catch (\Imagine\Exception\RuntimeException $x) {
+            $this->markTestSkipped('Reading PDF files requires Ghostscript, which is probably not available');
+        }
+        $palette = new RGB();
+        foreach ($images as $method => $image) {
+            $this->assertSame('16x16 px', (string) $image->getSize(), $method);
+            $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(8, 8)), $method, 2);
+        }
+    }
+
     public function testShouldOpenAnSplFileResource()
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/google.png';

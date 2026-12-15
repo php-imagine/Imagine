@@ -25,6 +25,7 @@ class FormatTest extends ImagineTestCase
             array(Format::ID_WEBP, 'image/webp'),
             array(Format::ID_TIFF, 'image/tiff'),
             array(Format::ID_JP2, 'image/jp2'),
+            array(Format::ID_PDF, 'application/pdf'),
         );
     }
 

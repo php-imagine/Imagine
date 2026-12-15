@@ -66,6 +66,11 @@ The ``ImagineInterface::open()`` method may throw one of the following exception
 .. TIP::
    Read more about exceptions_
 
+.. NOTE::
+   The Imagick and Gmagick drivers can save images as PDF files, but reading PDF files requires Ghostscript.
+   ImageMagick and GraphicsMagick list the PDF format among the supported ones even if Ghostscript is not installed, so ``getSupportedFormats()`` may include it even if ``open()`` and ``load()`` can't read PDF files.
+   Ghostscript has had many security vulnerabilities: you should avoid reading PDF files that come from untrusted sources (that's also why some systems configure ImageMagick to refuse reading them).
+
 Now that you've opened an image, you can perform manipulations on it:
 
 .. code-block:: php
