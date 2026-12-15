@@ -93,9 +93,15 @@ jobs:
           - "8.2"
           - "8.3"
           - "8.4"
+          - "8.5"
+          - "8.6"
         image-suffix:
           - gd-gmagick
           - gd-imagick
+        exclude:
+          # gmagick doesn't compile with PHP 8.6 yet
+          - php-version: "8.6"
+            image-suffix: gd-gmagick
     container: ghcr.io/php-imagine/test:${{ matrix.php-version }}-${{ matrix.image-suffix }}
     steps:
       - name: Inspect environment
