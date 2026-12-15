@@ -23,7 +23,14 @@ class FormatTest extends ImagineTestCase
             array(Format::ID_WBMP, 'image/vnd.wap.wbmp'),
             array(Format::ID_AVIF, 'image/avif'),
             array(Format::ID_WEBP, 'image/webp'),
+            array(Format::ID_TIFF, 'image/tiff'),
         );
+    }
+
+    public function testAlternativeIDs()
+    {
+        $this->assertSame(Format::ID_JPEG, Format::get('JPG')->getID());
+        $this->assertSame(Format::ID_TIFF, Format::get('tif')->getID());
     }
 
     /**

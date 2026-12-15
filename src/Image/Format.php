@@ -25,6 +25,8 @@ class Format
 
     const ID_PNG = 'png';
 
+    const ID_TIFF = 'tiff';
+
     const ID_WBMP = 'wbmp';
 
     const ID_WEBP = 'webp';
@@ -153,6 +155,8 @@ class Format
         switch ($formatID) {
             case static::ID_JPEG:
                 return new static($formatID, 'image/jpeg', 'jpg', array('jpg', 'pjpeg', 'jfif'));
+            case static::ID_TIFF:
+                return new static($formatID, 'image/tiff', $formatID, array('tif'));
             case static::ID_WBMP:
                 return new static($formatID, 'image/vnd.wap.wbmp', $formatID);
             default:

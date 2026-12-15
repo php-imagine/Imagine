@@ -1516,6 +1516,37 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->show('not-a-format');
     }
 
+    public function provideTiffFormatNames()
+    {
+        return array(
+            array('tiff'),
+            array('tif'),
+        );
+    }
+
+    /**
+     * @dataProvider provideTiffFormatNames
+     *
+     * @param string $format
+     */
+    public function testTiff($format)
+    {
+        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_TIFF)) {
+            $this->markTestSkipped('The TIFF format is not supported');
+        }
+        $palette = new RGB();
+        $imagine = $this->getImagine();
+        $color = $palette->color('c81e1e', 50);
+        $image = $imagine->create(new Box(40, 20), $color);
+
+        $filename = $this->getTemporaryFilename('.' . $format);
+        $image->save($filename);
+        foreach (array('get' => $imagine->load($image->get($format)), 'save' => $imagine->open($filename)) as $method => $loaded) {
+            $this->assertSame('40x20 px', (string) $loaded->getSize(), $method);
+            $this->assertColorSimilar($color, $loaded->getColorAt(new Point(5, 5)), $method, 2);
+        }
+    }
+
     public function testLoadXbm()
     {
         if (!$this->getDriverInfo()->isFormatSupported(Format::ID_XBM)) {
