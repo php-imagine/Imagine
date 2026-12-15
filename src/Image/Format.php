@@ -19,6 +19,8 @@ class Format
 
     const ID_HEIC = 'heic';
 
+    const ID_JP2 = 'jp2';
+
     const ID_JPEG = 'jpeg';
 
     const ID_JXL = 'jxl';

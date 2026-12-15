@@ -26,6 +26,8 @@
 - Fix the GD driver not being able to open XBM images (#906, @mlocati)
 - Fix `show()` of the Gmagick driver refusing some supported formats (like AVIF, HEIC and JPEG XL): it used a fixed list of formats instead of the ones supported by the driver (#907, @mlocati)
 - Add the TIFF format (`Format::ID_TIFF`, also known as `tif`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (#501, #908, @mlocati)
+- Add the JPEG 2000 format (`Format::ID_JP2`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (#501, #909, @mlocati)
+- Fix loading JPEG 2000 images from strings and streams with the Imagick driver and old ImageMagick versions (#909, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)

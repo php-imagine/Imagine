@@ -19,6 +19,7 @@ use Imagine\Factory\ClassFactoryInterface;
 use Imagine\File\LoaderInterface;
 use Imagine\Image\AbstractImagine;
 use Imagine\Image\BoxInterface;
+use Imagine\Image\Format;
 use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
@@ -72,8 +73,7 @@ class Imagine extends AbstractImagine implements InfoProvider
                     $imagick = new \Imagick($path);
                 }
             } else {
-                $imagick = new \Imagick();
-                $imagick->readImageBlob($loader->getData());
+                $imagick = $this->readImageBlob($loader->getData());
             }
             $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $imagick, $this->createPalette($imagick), $this->getMetadataReader()->readFile($loader));
         } catch (\ImagickException $e) {
@@ -134,9 +134,7 @@ class Imagine extends AbstractImagine implements InfoProvider
     public function load($string)
     {
         try {
-            $imagick = new \Imagick();
-
-            $imagick->readImageBlob($string);
+            $imagick = $this->readImageBlob($string);
             $imagick->setImageMatte(true);
 
             return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $imagick, $this->createPalette($imagick), $this->getMetadataReader()->readData($string));
@@ -159,8 +157,7 @@ class Imagine extends AbstractImagine implements InfoProvider
         $content = stream_get_contents($resource);
 
         try {
-            $imagick = new \Imagick();
-            $imagick->readImageBlob($content);
+            $imagick = $this->readImageBlob($content);
         } catch (\ImagickException $e) {
             throw new RuntimeException('Could not read image from resource', $e->getCode(), $e);
         }
@@ -215,5 +212,30 @@ class Imagine extends AbstractImagine implements InfoProvider
             default:
                 throw new NotSupportedException('Only RGB and CMYK colorspace are currently supported');
         }
+    }
+
+    /**
+     * @param string $data
+     *
+     * @return \Imagick
+     */
+    private function readImageBlob($data)
+    {
+        $imagick = new \Imagick();
+        $format = '';
+        if (is_string($data) && strncmp($data, "\x00\x00\x00\x0CjP  \r\n\x87\n", 12) === 0) {
+            // Old ImageMagick versions (like 6.8.9) can't detect the JPEG 2000 format from the data
+            $format = Format::ID_JP2;
+        }
+        if ($format !== '') {
+            $imagick->setFormat($format);
+        }
+        $imagick->readImageBlob($data);
+        if ($format !== '') {
+            // Otherwise get() would always return the original format
+            $imagick->setFormat('');
+        }
+
+        return $imagick;
     }
 }

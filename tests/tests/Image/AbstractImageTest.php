@@ -1516,23 +1516,25 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->show('not-a-format');
     }
 
-    public function provideTiffFormatNames()
+    public function provideSaveAndLoadFormats()
     {
         return array(
-            array('tiff'),
-            array('tif'),
+            array(Format::ID_TIFF, 'tiff'),
+            array(Format::ID_TIFF, 'tif'),
+            array(Format::ID_JP2, 'jp2'),
         );
     }
 
     /**
-     * @dataProvider provideTiffFormatNames
+     * @dataProvider provideSaveAndLoadFormats
      *
+     * @param string $formatID
      * @param string $format
      */
-    public function testTiff($format)
+    public function testSaveAndLoad($formatID, $format)
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_TIFF)) {
-            $this->markTestSkipped('The TIFF format is not supported');
+        if (!$this->getDriverInfo()->isFormatSupported($formatID)) {
+            $this->markTestSkipped("The {$formatID} format is not supported");
         }
         $palette = new RGB();
         $imagine = $this->getImagine();

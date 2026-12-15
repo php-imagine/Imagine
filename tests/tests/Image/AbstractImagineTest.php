@@ -121,6 +121,52 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $this->assertEquals(realpath($source), $metadata['filepath']);
     }
 
+    /**
+     * @param string $formatID
+     *
+     * @return bool
+     */
+    protected function canReadAlphaChannel($formatID)
+    {
+        return true;
+    }
+
+    public function provideTransparentCornerFixtures()
+    {
+        return array(
+            array(Format::ID_TIFF, 'tiff-image.tiff'),
+            array(Format::ID_JP2, 'jp2-image.jp2'),
+        );
+    }
+
+    /**
+     * @dataProvider provideTransparentCornerFixtures
+     *
+     * @param string $formatID
+     * @param string $filename
+     */
+    public function testShouldOpenATransparentCornerImage($formatID, $filename)
+    {
+        if (!$this->getDriverInfo()->isFormatSupported($formatID)) {
+            $this->markTestSkipped("This driver can't open {$formatID} images");
+        }
+        $source = IMAGINE_TEST_FIXTURESFOLDER . '/' . $filename;
+        $imagine = $this->getImagine();
+        $palette = new RGB();
+        $canReadAlphaChannel = $this->canReadAlphaChannel($formatID);
+        foreach (array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))) as $method => $image) {
+            $this->assertSame('16x16 px', (string) $image->getSize(), $method);
+            if ($canReadAlphaChannel) {
+                $this->assertSame(0, $image->getColorAt(new Point(3, 3))->getAlpha(), $method);
+            }
+            $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(12, 12)), $method, 0, $canReadAlphaChannel);
+            $this->assertStringStartsWith("\x89PNG", $image->get(Format::ID_PNG), $method);
+        }
+        $metadata = $imagine->open($source)->metadata();
+        $this->assertEquals($source, $metadata['uri']);
+        $this->assertEquals(realpath($source), $metadata['filepath']);
+    }
+
     public function testShouldOpenAnSplFileResource()
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/google.png';
