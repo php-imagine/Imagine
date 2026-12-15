@@ -30,6 +30,7 @@
 - Fix loading JPEG 2000 images from strings and streams with the Imagick driver and old ImageMagick versions (#909, @mlocati)
 - Add the PDF format (`Format::ID_PDF`): the Imagick and Gmagick drivers now list it among the supported formats when the library supports it, and `show()` accepts it (reading PDF files requires Ghostscript) (#501, #910, @mlocati)
 - Document that `ImagineInterface::font()` returns an `AbstractFont` (the type required by `DrawerInterface::text()`, which will accept any `FontInterface` in a future major version), and add examples about drawing text to the documentation (#493, #911, @mlocati)
+- Test with PHP 8.5 and 8.6 (#912, @mlocati)
 
 ### 1.5.4 (2026-06-04)
 - Fix imagick stale layers (#879, @nlemoine)
