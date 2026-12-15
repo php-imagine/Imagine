@@ -1549,6 +1549,19 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
+    public function testSavePdf()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_PDF)) {
+            $this->markTestSkipped('The PDF format is not supported');
+        }
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(16, 16), $palette->color('1e64c8'));
+        $filename = $this->getTemporaryFilename('.pdf');
+        $image->save($filename);
+        $this->assertStringStartsWith('%PDF-', file_get_contents($filename));
+        $this->assertStringStartsWith('%PDF-', $image->get(Format::ID_PDF));
+    }
+
     public function testLoadXbm()
     {
         if (!$this->getDriverInfo()->isFormatSupported(Format::ID_XBM)) {
