@@ -48,7 +48,7 @@ class ImagineTest extends AbstractImagineTest
      */
     protected function canReadAlphaChannel($formatID)
     {
-        // Old ImageMagick versions (like 6.8.9) lose the alpha channel of JPEG 2000 images
+        // Old ImageMagick versions (like 6.8.9) invert the alpha channel when reading JPEG 2000 images
         return $formatID !== Format::ID_JP2 || version_compare(static::getDriverInfo()->getEngineVersion(), '7') >= 0;
     }
 }

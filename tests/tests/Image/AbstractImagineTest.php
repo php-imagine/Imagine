@@ -153,12 +153,13 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/' . $filename;
         $imagine = $this->getImagine();
         $palette = new RGB();
+        $canReadAlphaChannel = $this->canReadAlphaChannel($formatID);
         foreach (array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))) as $method => $image) {
             $this->assertSame('16x16 px', (string) $image->getSize(), $method);
-            if ($this->canReadAlphaChannel($formatID)) {
+            if ($canReadAlphaChannel) {
                 $this->assertSame(0, $image->getColorAt(new Point(3, 3))->getAlpha(), $method);
             }
-            $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(12, 12)), $method);
+            $this->assertColorSimilar($palette->color('1e64c8'), $image->getColorAt(new Point(12, 12)), $method, 0, $canReadAlphaChannel);
             $this->assertStringStartsWith("\x89PNG", $image->get(Format::ID_PNG), $method);
         }
         $metadata = $imagine->open($source)->metadata();
