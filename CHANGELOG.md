@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Add transparency support to the Gmagick driver: colors with alpha, `paste()` with alpha, the `alpha_channel` save option, and the `max_colors` save option for transparent GIF images (@mlocati)
 
 ### 1.6.0 (2026-12-15)
 - Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, #884, @mlocati)

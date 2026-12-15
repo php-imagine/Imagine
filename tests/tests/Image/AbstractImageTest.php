@@ -1093,6 +1093,24 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(17, $actualColor->getAlpha());
     }
 
+    public function testFillOpaqueImageWithTransparentGradient()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $imagine = $this->getImagine();
+        $palette = new RGB();
+        $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg')->crop(new Point(0, 0), new Box(10, 10));
+        $image->fill(new Horizontal(10, $palette->color('#f00', 20), $palette->color('#0f0', 80)));
+
+        // The transparency must be kept when saving images loaded from formats without alpha channel
+        $reloaded = $imagine->load($image->get('png'));
+        $this->assertColorSimilar($palette->color('#f00', 20), $reloaded->getColorAt(new Point(0, 0)), '', 1);
+        $this->assertColorSimilar($palette->color('#19e600', 74), $reloaded->getColorAt(new Point(9, 0)), '', 1);
+    }
+
     public function testImageCreatedAlpha()
     {
         $palette = new RGB();
