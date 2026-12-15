@@ -1,8 +1,8 @@
 # CHANGELOG
 
-### NEXT (YYYY-MM-DD)
-- Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, @mlocati)
-- Fix the GD driver leaving an output buffer open when `get()` fails (@mlocati)
+### 1.6.0 (2026-12-15)
+- Add the `alpha_channel` save option to the GD and Imagick drivers: besides always saving the alpha channel (the default), it's now possible to never save it, or to save it only when the image isn't fully opaque (#882, #884, @mlocati)
+- Fix the GD driver leaving an output buffer open when `get()` fails (#884, @mlocati)
 - Fix the GD driver washing a transparent destination into an opaque block when pasting an image at an alpha lower than 100; the opacity now scales the overlay's per-pixel alpha and composites alpha-aware instead of routing through `imagecopymerge()` (#881, @nlemoine)
 - Fix the Imagick driver cropping the wrong area (in `crop()` and `thumbnail()`) of images that have a page offset, like PNG files with an `oFFs` chunk (#832, #885, @4rthem, @mlocati)
 - Fix `Matrix` reading and writing the wrong cells of non-square matrices: the `Neighborhood` and `BorderDetection` filters altered the wrong pixels of images wider than tall (#844, #886, @mlocati)
