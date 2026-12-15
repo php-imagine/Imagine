@@ -13,7 +13,7 @@ Follow these instructions when publishing a new Imagine release:
 3. Set the new version in the `Imagine\Image\ImagineInterface::VERSION` constant:
     - it's defined in the file `src/Image/ImagineInterface.php`
 4. Commit these changes and push to the `develop` branch
-5. Wait until TravisCI jobs complete succesfully
+5. Wait until the CI jobs complete succesfully
     - one of those jobs should automatically add a new commit to the `develop` branch, updating the API docs
 6. Create a new release on GitHub
     - Go to https://github.com/avalanche123/Imagine/releases/new and enter this data:
@@ -22,7 +22,7 @@ Follow these instructions when publishing a new Imagine release:
         - Release description: copy the relevant section from the `CHANGELOG.md` file
     - the new release should appear on https://imagine.readthedocs.io in a short time
 7. Fast forward the `master` branch to this new tag (for example `1.2.3`) 
-8. Wait until TravisCI jobs complete
+8. Wait until the CI jobs complete
 9. Update the `CHANGELOG.md` file:
     - add a new `### NEXT (YYYY-MM-DD)` line
 10. Set the new development version in the `Imagine\Image\ImagineInterface::VERSION` constant:
