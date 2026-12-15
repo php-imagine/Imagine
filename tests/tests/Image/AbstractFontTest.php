@@ -37,7 +37,8 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
         $this->assertBoxInRange(
             112,
             118,
-            45,
+            // The GD bundled with PHP 8.6 gives 44
+            44,
             55,
             $factory->font($path, 36, $black)->box('string')
         );

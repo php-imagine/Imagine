@@ -93,9 +93,15 @@ jobs:
           - "8.2"
           - "8.3"
           - "8.4"
+          - "8.5"
+          - "8.6"
         image-suffix:
           - gd-gmagick
           - gd-imagick
+        exclude:
+          # gmagick doesn't compile with PHP 8.6 yet
+          - php-version: "8.6"
+            image-suffix: gd-gmagick
     container: ghcr.io/php-imagine/test:${{ matrix.php-version }}-${{ matrix.image-suffix }}
     steps:
       - name: Inspect environment
@@ -117,6 +123,9 @@ jobs:
           echo 'opcache.enable_cli=1' >> "$PHP_INI_DIR/conf.d/docker-php-ext-opcache.ini"
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Trust the repository
+        # The container runs as root, but the checkout belongs to the runner user
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install composer dependencies
         run: composer update --ansi --no-interaction
       - name: Start test web server

@@ -222,7 +222,12 @@ class IsImageEqual extends Constraint
      */
     private function getOtherKey($other)
     {
-        return is_string($other) ? $other : spl_object_hash($other);
+        if (is_string($other)) {
+            return $other;
+        }
+
+        // spl_object_hash() is deprecated since PHP 8.6, spl_object_id() requires PHP 7.2
+        return function_exists('spl_object_id') ? '#' . spl_object_id($other) : spl_object_hash($other);
     }
 
     /**

@@ -751,6 +751,9 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->assertEquals(144, $info['x']);
             $this->assertEquals(144, $info['y']);
         }
+        if ($imagine instanceof \Imagine\Gd\Imagine) {
+            $this->assertSame(array(144, 144), imageresolution(imagecreatefromjpeg($outfile)));
+        }
     }
 
     public function inOutResultProvider()
