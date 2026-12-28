@@ -119,13 +119,15 @@ class CMYK implements PaletteInterface
         if (!$color1 instanceof CMYKColor || !$color2 instanceof CMYKColor) {
             throw new RuntimeException('CMYK palette can only blend CMYK colors');
         }
+        $amount = (float) $amount;
+        $amountComplement = 1 - $amount;
         $max = $this->getChannelsMaxValue();
 
         return $this->color(array(
-            min($max, $color1->getCyan() + $color2->getCyan() * $amount),
-            min($max, $color1->getMagenta() + $color2->getMagenta() * $amount),
-            min($max, $color1->getYellow() + $color2->getYellow() * $amount),
-            min($max, $color1->getKeyline() + $color2->getKeyline() * $amount),
+            min(max((int) round($color2->getCyan() * $amount + $color1->getCyan() * $amountComplement), 0), $max),
+            min(max((int) round($color2->getMagenta() * $amount + $color1->getMagenta() * $amountComplement), 0), $max),
+            min(max((int) round($color2->getYellow() * $amount + $color1->getYellow() * $amountComplement), 0), $max),
+            min(max((int) round($color2->getKeyline() * $amount + $color1->getKeyline() * $amountComplement), 0), $max),
         ));
     }
 

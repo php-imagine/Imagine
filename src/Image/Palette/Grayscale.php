@@ -139,13 +139,15 @@ class Grayscale implements PaletteInterface
         if (!$color1 instanceof GrayColor || !$color2 instanceof GrayColor) {
             throw new RuntimeException('Grayscale palette can only blend Grayscale colors');
         }
+        $amount = (float) $amount;
+        $amountComplement = 1 - $amount;
         $max = $this->getChannelsMaxValue();
 
         return $this->color(
             array(
-                (int) min($max, min($color1->getGray(), $color2->getGray()) + round(abs($color2->getGray() - $color1->getGray()) * $amount)),
+                min(max((int) round($color2->getGray() * $amount + $color1->getGray() * $amountComplement), 0), $max),
             ),
-            (int) min(100, min($color1->getAlpha(), $color2->getAlpha()) + round(abs($color2->getAlpha() - $color1->getAlpha()) * $amount))
+            min(max((int) round($color2->getAlpha() * $amount + $color1->getAlpha() * $amountComplement), 0), 100)
         );
     }
 }

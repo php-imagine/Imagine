@@ -54,6 +54,12 @@ class GrayscaleTest extends AbstractPaletteTest
                 new Gray($palette, array(50), 0),
                 0.4,
             ),
+            array(
+                new Gray($palette, array(204), 0),
+                new Gray($palette, array(255), 0),
+                new Gray($palette, array(0), 0),
+                0.2,
+            ),
         );
     }
 
