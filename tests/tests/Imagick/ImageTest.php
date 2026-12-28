@@ -143,6 +143,116 @@ class ImageTest extends AbstractImageTest
         );
     }
 
+    /**
+     * @dataProvider provideTransparentAnimationOperations
+     *
+     * @param string $method
+     * @param array $arguments
+     */
+    public function testTransparentAnimationKeepsUnchangedParts($method, array $arguments)
+    {
+        $imagine = $this->getImagine();
+        $image = call_user_func_array(array($imagine->load($this->createTransparentAnimation()), $method), $arguments);
+        $saved = $imagine->load($image->get('gif', array('animated' => true)));
+        $saved->layers()->coalesce();
+        $frames = array();
+        foreach ($saved->layers() as $frame) {
+            $frames[] = $this->describeTransparentAnimationFrame($frame);
+        }
+        $this->assertSame(array('RB--', 'R-B-', 'R--B'), $frames);
+    }
+
+    /**
+     * @return array
+     */
+    public function provideTransparentAnimationOperations()
+    {
+        return array(
+            array('resize', array(new Box(20, 20))),
+            array('crop', array(new Point(0, 0), new Box(40, 38))),
+            array('thumbnail', array(new Box(20, 20))),
+        );
+    }
+
+    public function testStillImageOfTransparentAnimationIsTheFirstFrame()
+    {
+        $imagine = $this->getImagine();
+        $image = $imagine->load($this->createTransparentAnimation());
+        $still = $imagine->load($image->get('png'));
+        $this->assertSame('RB--', $this->describeTransparentAnimationFrame($still));
+
+        $image = $imagine->load($this->createTransparentAnimation())->thumbnail(new Box(20, 20));
+        $image->paste($imagine->create(new Box(4, 20), $image->palette()->color('#0000ff')), new Point(0, 0));
+        $still = $imagine->load($image->get('png'));
+        $this->assertSame('BB--', $this->describeTransparentAnimationFrame($still));
+    }
+
+    public function testEditedTransparentAnimationIsSavedAsStillImage()
+    {
+        $imagine = $this->getImagine();
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->paste($imagine->create(new Box(10, 40), $image->palette()->color('#0000ff')), new Point(0, 0));
+        $this->assertSame('BB--', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->draw()->rectangle(new Point(0, 0), new Point(9, 39), $image->palette()->color('#0000ff'), true);
+        $this->assertSame('BB--', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation())->flipVertically();
+        $this->assertSame('R--B', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->effects()->negative();
+        $this->assertSame('B', substr($this->describeTransparentAnimationFrame($imagine->load($image->get('png'))), 0, 1));
+    }
+
+    /**
+     * Create a GIF with a red bar that never changes and a blue square that moves down.
+     *
+     * @return string
+     */
+    private function createTransparentAnimation()
+    {
+        $animation = new \Imagick();
+        foreach (array(0, 14, 28) as $top) {
+            $draw = new \ImagickDraw();
+            $draw->setStrokeAntialias(false);
+            $draw->setFillColor('#ff0000');
+            $draw->rectangle(0, 0, 9, 39);
+            $draw->setFillColor('#0000ff');
+            $draw->rectangle(20, $top, 31, $top + 11);
+            $animation->newImage(40, 40, new \ImagickPixel('transparent'), 'gif');
+            $animation->drawImage($draw);
+            $animation->setImageDispose(\Imagick::DISPOSE_BACKGROUND);
+        }
+
+        return $animation->getImagesBlob();
+    }
+
+    /**
+     * Get the colors of the bar and of the three positions of the square (R: red, B: blue, -: transparent).
+     *
+     * @param \Imagine\Image\ImageInterface $frame
+     *
+     * @return string
+     */
+    private function describeTransparentAnimationFrame(ImageInterface $frame)
+    {
+        $scale = $frame->getSize()->getWidth() / 40;
+        $result = '';
+        foreach (array(array(5, 20), array(26, 6), array(26, 20), array(26, 34)) as $position) {
+            $color = $frame->getColorAt(new Point((int) ($position[0] * $scale), (int) ($position[1] * $scale)));
+            if ($color->getAlpha() < 50) {
+                $result .= '-';
+            } else {
+                $result .= $color->getRed() > $color->getBlue() ? 'R' : 'B';
+            }
+        }
+
+        return $result;
+    }
+
     public function testLayersReflectResizedFramesAfterResize()
     {
         $imagine = $this->getImagine();
