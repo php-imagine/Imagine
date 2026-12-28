@@ -73,6 +73,10 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $this->metadata = $metadata;
         $this->imagick = $imagick;
+        if ($imagick->getNumberImages() > 1 && $this->isCanvasCleared($imagick)) {
+            // The still image of these animations is the first frame: that's the one to be edited
+            $imagick->setIteratorIndex(0);
+        }
         if (static::getDriverInfo()->hasFeature(DriverInfo::FEATURE_COLORSPACECONVERSION)) {
             $this->setColorspace($palette);
         }
@@ -962,15 +966,12 @@ final class Image extends AbstractImage implements InfoProvider
     {
         try {
             if ($this->isCanvasCleared($this->imagick)) {
+                // These frames are never visible together: merging them would show the cleared parts too
                 $frames = $this->imagick->coalesceImages();
-                // The coalesced frames tell if something is really cleared
-                if ($this->isCanvasCleared($frames)) {
-                    // These frames are never visible together: merging them would show the cleared parts too
-                    $frames->setIteratorIndex(0);
-                    $this->setImagick($frames->getImage());
+                $frames->setIteratorIndex(0);
+                $this->setImagick($frames->getImage());
 
-                    return;
-                }
+                return;
             }
             // @see https://github.com/mkoppanen/imagick/issues/45
             if (method_exists($this->imagick, 'mergeImageLayers') && defined('Imagick::LAYERMETHOD_UNDEFINED')) {

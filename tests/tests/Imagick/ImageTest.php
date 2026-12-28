@@ -187,6 +187,26 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('BB--', $this->describeTransparentAnimationFrame($still));
     }
 
+    public function testEditedTransparentAnimationIsSavedAsStillImage()
+    {
+        $imagine = $this->getImagine();
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->paste($imagine->create(new Box(10, 40), $image->palette()->color('#0000ff')), new Point(0, 0));
+        $this->assertSame('BB--', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->draw()->rectangle(new Point(0, 0), new Point(9, 39), $image->palette()->color('#0000ff'), true);
+        $this->assertSame('BB--', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation())->flipVertically();
+        $this->assertSame('R--B', $this->describeTransparentAnimationFrame($imagine->load($image->get('png'))));
+
+        $image = $imagine->load($this->createTransparentAnimation());
+        $image->effects()->negative();
+        $this->assertSame('B', substr($this->describeTransparentAnimationFrame($imagine->load($image->get('png'))), 0, 1));
+    }
+
     /**
      * Create a GIF with a red bar that never changes and a blue square that moves down.
      *
