@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix animated GIF images with transparent areas with the Imagick driver: parts of the frames were lost when resizing or cropping them, and all the frames were merged when saving them as a still image, which is now the first frame, as with the GD driver (#914, @Claniel)
 
 ### 1.6.1 (2026-12-16)
 - Add transparency support to the Gmagick driver: colors with alpha, `paste()` with alpha, the `alpha_channel` save option, and the `max_colors` save option for transparent GIF images (#913, @mlocati)

@@ -143,6 +143,55 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
+     * Reduce the frames of a coalesced animation to the area that changes from the previous frame, if it's possible.
+     *
+     * @param \Imagick $imagick
+     *
+     * @throws \ImagickException
+     *
+     * @return \Imagick
+     */
+    private function deconstructFrames(\Imagick $imagick)
+    {
+        // deconstructImages() doesn't consider that the canvas may be cleared before the next frame:
+        // it would remove from that frame the parts that don't change
+        if (!$this->isCanvasCleared($imagick)) {
+            return $imagick->deconstructImages();
+        }
+        // Complete frames don't need what the previous ones left on the canvas
+        foreach ($imagick as $frame) {
+            $frame->setImageDispose(\Imagick::DISPOSE_BACKGROUND);
+        }
+        $imagick->setIteratorIndex(0);
+
+        return $imagick;
+    }
+
+    /**
+     * Check if (a part of) the canvas is cleared between the frames of an animation.
+     *
+     * @param \Imagick $imagick
+     *
+     * @throws \ImagickException
+     *
+     * @return bool
+     */
+    private function isCanvasCleared(\Imagick $imagick)
+    {
+        $index = $imagick->getIteratorIndex();
+        $result = false;
+        foreach ($imagick as $frame) {
+            if (in_array($frame->getImageDispose(), array(\Imagick::DISPOSE_BACKGROUND, \Imagick::DISPOSE_PREVIOUS), true)) {
+                $result = true;
+                break;
+            }
+        }
+        $imagick->setIteratorIndex($index);
+
+        return $result;
+    }
+
+    /**
      * {@inheritdoc}
      *
      * @see \Imagine\Image\ManipulatorInterface::copy()
@@ -175,7 +224,7 @@ final class Image extends AbstractImage implements InfoProvider
                     // Reset canvas for gif format
                     $frame->setImagePage(0, 0, 0, 0);
                 }
-                $this->setImagick($this->imagick->deconstructImages());
+                $this->setImagick($this->deconstructFrames($this->imagick));
             } else {
                 // ImageMagick crops relative to the page: an image with a page offset would be cropped at the wrong position
                 $this->imagick->setImagePage(0, 0, 0, 0);
@@ -310,7 +359,7 @@ final class Image extends AbstractImage implements InfoProvider
                 foreach ($this->imagick as $frame) {
                     $frame->resizeImage($size->getWidth(), $size->getHeight(), $this->getFilter($filter), 1);
                 }
-                $this->setImagick($this->imagick->deconstructImages());
+                $this->setImagick($this->deconstructFrames($this->imagick));
             } else {
                 $this->imagick->resizeImage($size->getWidth(), $size->getHeight(), $this->getFilter($filter), 1);
             }
@@ -911,8 +960,19 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function flatten()
     {
-        // @see https://github.com/mkoppanen/imagick/issues/45
         try {
+            if ($this->isCanvasCleared($this->imagick)) {
+                $frames = $this->imagick->coalesceImages();
+                // The coalesced frames tell if something is really cleared
+                if ($this->isCanvasCleared($frames)) {
+                    // These frames are never visible together: merging them would show the cleared parts too
+                    $frames->setIteratorIndex(0);
+                    $this->setImagick($frames->getImage());
+
+                    return;
+                }
+            }
+            // @see https://github.com/mkoppanen/imagick/issues/45
             if (method_exists($this->imagick, 'mergeImageLayers') && defined('Imagick::LAYERMETHOD_UNDEFINED')) {
                 $this->setImagick($this->imagick->mergeImageLayers(\Imagick::LAYERMETHOD_UNDEFINED));
             } elseif (method_exists($this->imagick, 'flattenImages')) {
