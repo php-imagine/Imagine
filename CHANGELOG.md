@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix `blend()` of the Grayscale and CMYK palettes, and the gradients that use them: the Grayscale palette swapped the two colors when the first one was the lighter, and the CMYK palette added the two colors (#915, @EnzoLaurenceau)
 
 ### 1.6.2 (2026-12-28)
 - Fix animated GIF images with transparent areas with the Imagick driver: parts of the frames were lost when resizing or cropping them, and all the frames were merged when saving them as a still image, which is now the first frame, as with the GD driver (#914, @Claniel)
