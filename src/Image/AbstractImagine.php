@@ -93,7 +93,10 @@ abstract class AbstractImagine implements ImagineInterface
     protected function checkPath($path)
     {
         // provide compatibility with objects such as \SplFileInfo
-        if (is_object($path) && method_exists($path, '__toString')) {
+        if (is_object($path)) {
+            if (!method_exists($path, '__toString')) {
+                throw new InvalidArgumentException(sprintf('$path is an object of class %s which does not implement the __toString method', get_class($path)));
+            }
             $path = (string) $path;
         }
 

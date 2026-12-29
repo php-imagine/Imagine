@@ -241,6 +241,18 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $this->assertArrayNotHasKey('filepath', $metadata);
     }
 
+    public function testCheckPathWithObjects()
+    {
+        $imagine = $this->getImagine();
+        $method = new \ReflectionMethod($imagine, 'checkPath');
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
+        $this->assertSame(__FILE__, $method->invoke($imagine, new \SplFileInfo(__FILE__)));
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'which does not implement the __toString method');
+        $method->invoke($imagine, new \stdClass());
+    }
+
     public function testShouldCreateImageFromString()
     {
         $factory = $this->getImagine();
