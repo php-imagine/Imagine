@@ -33,8 +33,8 @@ class CenterTest extends ImagineTestCase
     {
         $point = new Center($box);
 
-        $this->assertEquals($expected->getX(), $point->getX());
-        $this->assertEquals($expected->getY(), $point->getY());
+        $this->assertSame($expected->getX(), $point->getX());
+        $this->assertSame($expected->getY(), $point->getY());
     }
 
     /**
