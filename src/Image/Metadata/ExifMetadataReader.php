@@ -140,8 +140,6 @@ class ExifMetadataReader extends AbstractMetadataReader
             $exifData = ErrorHandling::ignoring(-1, function () use ($path) {
                 return @exif_read_data($path, null, true, false);
             });
-        } catch (\Exception $e) {
-            $exifData = false;
         } catch (\Throwable $e) {
             $exifData = false;
         }
