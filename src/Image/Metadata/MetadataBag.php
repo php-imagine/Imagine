@@ -17,12 +17,12 @@ namespace Imagine\Image\Metadata;
 class MetadataBag implements \ArrayAccess, \IteratorAggregate, \Countable
 {
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     private $data;
 
     /**
-     * @param array $data
+     * @param array<string, mixed> $data
      */
     public function __construct(array $data = array())
     {
@@ -123,7 +123,7 @@ class MetadataBag implements \ArrayAccess, \IteratorAggregate, \Countable
     /**
      * Returns metadata as an associative array.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function toArray()
     {
