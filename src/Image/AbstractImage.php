@@ -85,8 +85,8 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
                 }
                 $thumbnail->crop(
                     new Point(
-                        max(0, round(($imageSize->getWidth() - $size->getWidth()) / 2)),
-                        max(0, round(($imageSize->getHeight() - $size->getHeight()) / 2))
+                        max(0, (int) round(($imageSize->getWidth() - $size->getWidth()) / 2)),
+                        max(0, (int) round(($imageSize->getHeight() - $size->getHeight()) / 2))
                     ),
                     $thumbnailSize
                 );

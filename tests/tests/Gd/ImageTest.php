@@ -11,6 +11,7 @@
 
 namespace Imagine\Test\Gd;
 
+use Imagine\Exception\NotSupportedException;
 use Imagine\Gd\DriverInfo;
 use Imagine\Gd\Imagine;
 use Imagine\Image\Box;
@@ -112,6 +113,24 @@ class ImageTest extends AbstractImageTest
         $image->__destruct();
         $image->__destruct();
         $this->assertInstanceOf('Imagine\Gd\Image', $image);
+    }
+
+    public function testResolutionInPixelsPerCentimeterIsRounded()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(DriverInfo::FEATURE_EXPORTWITHCUSTOMRESOLUTION);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $image = $this->getImagine()->create(new Box(10, 10));
+        $outfile = $this->getTemporaryFilename('.png');
+        // 59 pixels per centimeter are 149.86 pixels per inch
+        $image->save($outfile, array(
+            'resolution-units' => ImageInterface::RESOLUTION_PIXELSPERCENTIMETER,
+            'resolution-x' => 59,
+            'resolution-y' => 59,
+        ));
+        $this->assertSame(array(150, 150), imageresolution(imagecreatefrompng($outfile)));
     }
 
     /**

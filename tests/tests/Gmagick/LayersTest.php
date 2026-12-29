@@ -133,6 +133,13 @@ class LayersTest extends AbstractLayersTest
         $this->assertCount(1, $this->getImagine()->open($filename)->layers());
     }
 
+    public function testAnimateRoundsDelay()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $image->layers()->animate('gif', 15, 0);
+        $this->assertSame(2, $image->getGmagick()->getimagedelay());
+    }
+
     public function testGetLayer()
     {
         $this->checkGmagickMockable();

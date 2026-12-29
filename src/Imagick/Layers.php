@@ -177,7 +177,7 @@ class Layers extends AbstractLayers implements InfoProvider
                 $this->resource->setFormat($formatInfo->getID());
 
                 if ($delay !== null) {
-                    $layer->getImagick()->setImageDelay($delay / 10);
+                    $layer->getImagick()->setImageDelay((int) round($delay / 10));
                     $layer->getImagick()->setImageTicksPerSecond(100);
                 }
                 $layer->getImagick()->setImageIterations($loops);
