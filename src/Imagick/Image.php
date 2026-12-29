@@ -1008,7 +1008,8 @@ final class Image extends AbstractImage implements InfoProvider
     private function applyImageOptions(\Imagick $image, array $options, $path)
     {
         $formatInfo = $this->getOutputFormat($image, $options, $path);
-        switch ($formatInfo === null ? '' : $formatInfo->getID()) {
+        $formatID = $formatInfo === null ? '' : $formatInfo->getID();
+        switch ($formatID) {
             case Format::ID_JPEG:
                 if (!isset($options['jpeg_quality'])) {
                     if (isset($options['quality'])) {
@@ -1068,19 +1069,19 @@ final class Image extends AbstractImage implements InfoProvider
                 break;
             case Format::ID_AVIF:
             case Format::ID_HEIC:
-                if (!empty($options[$formatInfo->getID() . '_lossless'])) {
+                if (!empty($options[$formatID . '_lossless'])) {
                     $image->setimagecompressionquality(100);
                     $image->setcompressionquality(100);
                 } else {
-                    if (!isset($options[$formatInfo->getID() . '_quality'])) {
+                    if (!isset($options[$formatID . '_quality'])) {
                         if (isset($options['quality'])) {
-                            $options[$formatInfo->getID() . '_quality'] = $options['quality'];
+                            $options[$formatID . '_quality'] = $options['quality'];
                         }
                     }
-                    if (isset($options[$formatInfo->getID() . '_quality'])) {
-                        $options[$formatInfo->getID() . '_quality'] = max(1, min(99, $options[$formatInfo->getID() . '_quality']));
-                        $image->setimagecompressionquality($options[$formatInfo->getID() . '_quality']);
-                        $image->setcompressionquality($options[$formatInfo->getID() . '_quality']);
+                    if (isset($options[$formatID . '_quality'])) {
+                        $options[$formatID . '_quality'] = max(1, min(99, $options[$formatID . '_quality']));
+                        $image->setimagecompressionquality($options[$formatID . '_quality']);
+                        $image->setcompressionquality($options[$formatID . '_quality']);
                     }
                 }
                 break;
@@ -1177,7 +1178,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $format = $this->getOutputFormat($this->imagick, $options, $path);
         $maxColors = static::getMaxColorsOption($options, $format);
-        if ($maxColors === null) {
+        if ($maxColors === null || $format === null) {
             return $writer;
         }
         $formatID = $format->getID();
