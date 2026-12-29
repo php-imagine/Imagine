@@ -50,6 +50,17 @@ class MatrixTest extends ImagineTestCase
         new Matrix(1, 1, array(1, 1));
     }
 
+    public function testSizeIsRoundedBeforeCountingElements()
+    {
+        $matrix = new Matrix(2.6, 2, array(1, 2, 3, 4));
+        $this->assertSame(3, $matrix->getWidth());
+        $this->assertSame(2, $matrix->getHeight());
+        $this->assertSame(array(1, 2, 3, 4, 0, 0), $matrix->getValueList());
+
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'there are more provided elements than space in the matrix');
+        new Matrix(2.4, 2.4, array(1, 2, 3, 4, 5));
+    }
+
     public function testElementsGetCorrectlyArrangedAndFilledUp()
     {
         $matrix = new Matrix(3, 3, array(1, 2, 3, 4, 5, 6));

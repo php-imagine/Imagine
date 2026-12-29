@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the number of elements of the `Imagine\Utils\Matrix` instances created with a non-integer width or height (#959, @mlocati)
 - Fix the delay of animated images (Gmagick, Imagick) and the resolution in pixels per centimeter (GD): they were truncated instead of rounded, and PHP 8.1+ raised a deprecation (#956, @mlocati)
 - The GD driver now throws a RuntimeException instead of a misleading InvalidArgumentException when it can't determine the size of a text (#954, @mlocati)
 - Fix the colors created converting CMYK values to RGB and RGB values to CMYK: their components were floats, and the RGB ones were truncated instead of rounded (#952, @mlocati)

@@ -57,7 +57,7 @@ class Matrix
         if ($this->height < 1) {
             throw new InvalidArgumentException('height has to be > 0');
         }
-        $expectedElements = $width * $height;
+        $expectedElements = $this->width * $this->height;
         $providedElements = count($elements);
         if ($providedElements > $expectedElements) {
             throw new InvalidArgumentException('there are more provided elements than space in the matrix');
