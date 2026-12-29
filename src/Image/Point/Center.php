@@ -39,20 +39,24 @@ final class Center implements PointInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\PointInterface::getX()
+     *
+     * @return int<1, max>
      */
     public function getX()
     {
-        return (int) ceil($this->box->getWidth() / 2);
+        return ($this->box->getWidth() + 1) >> 1;
     }
 
     /**
      * {@inheritdoc}
      *
      * @see \Imagine\Image\PointInterface::getY()
+     *
+     * @return int<1, max>
      */
     public function getY()
     {
-        return (int) ceil($this->box->getHeight() / 2);
+        return ($this->box->getHeight() + 1) >> 1;
     }
 
     /**

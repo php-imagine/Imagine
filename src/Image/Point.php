@@ -19,12 +19,12 @@ use Imagine\Exception\InvalidArgumentException;
 final class Point implements PointInterface
 {
     /**
-     * @var int
+     * @var int<0, max>
      */
     private $x;
 
     /**
-     * @var int
+     * @var int<0, max>
      */
     private $y;
 
@@ -57,6 +57,8 @@ final class Point implements PointInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\PointInterface::getX()
+     *
+     * @return int<0, max>
      */
     public function getX()
     {
@@ -67,6 +69,8 @@ final class Point implements PointInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\PointInterface::getY()
+     *
+     * @return int<0, max>
      */
     public function getY()
     {

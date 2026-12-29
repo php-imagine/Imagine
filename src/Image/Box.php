@@ -19,12 +19,12 @@ use Imagine\Exception\InvalidArgumentException;
 final class Box implements BoxInterface
 {
     /**
-     * @var int
+     * @var int<1, max>
      */
     private $width;
 
     /**
-     * @var int
+     * @var int<1, max>
      */
     private $height;
 
@@ -44,11 +44,11 @@ final class Box implements BoxInterface
         if (!\is_int($height)) {
             $height = (int) round($height);
         }
-        $this->width = $width;
-        $this->height = $height;
-        if ($this->width < 1 || $this->height < 1) {
+        if ($width < 1 || $height < 1) {
             throw new InvalidArgumentException(sprintf('Length of either side cannot be 0 or negative, current size is %sx%s', $width, $height));
         }
+        $this->width = $width;
+        $this->height = $height;
     }
 
     /**
