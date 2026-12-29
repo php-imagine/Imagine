@@ -106,7 +106,7 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     /**
      * Check the settings argument in thumbnail() method.
      *
-     * @param int $settings
+     * @param int|string $settings
      *
      * @return int
      */

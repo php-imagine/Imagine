@@ -833,7 +833,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return array<string, mixed>
+     * @return mixed[]
      */
     private function finalizeOptions(Format $format, array $options)
     {
