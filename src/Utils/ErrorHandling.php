@@ -19,13 +19,15 @@ class ErrorHandling
     /**
      * Call a callback ignoring $flags warnings.
      *
+     * @template T
+     *
      * @param int $flags The flags to be ignored (eg E_WARNING | E_NOTICE)
-     * @param callable $callback The callable to be called
+     * @param callable(): T $callback The callable to be called
      *
      * @throws \Exception Throws an Exception if $callback throws an Exception
      * @throws \Throwable Throws an Throwable if $callback throws an Throwable
      *
-     * @return mixed Returns the result of $callback
+     * @return T Returns the result of $callback
      */
     public static function ignoring($flags, $callback)
     {
@@ -45,15 +47,17 @@ class ErrorHandling
     /**
      * Call a callback and throws a RuntimeException if a $flags warning is thrown.
      *
+     * @template T
+     *
      * @param int $flags The flags to be intercepted (eg E_WARNING | E_NOTICE)
-     * @param callable $callback The callable to be called
+     * @param callable(): T $callback The callable to be called
      *
      * @throws RuntimeException
      * @throws \Imagine\Exception\RuntimeException
      * @throws \Exception
      * @throws \Throwable
      *
-     * @return mixed Returns the result of $callback
+     * @return T Returns the result of $callback
      */
     public static function throwingRuntimeException($flags, $callback)
     {
