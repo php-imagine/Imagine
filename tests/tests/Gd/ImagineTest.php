@@ -13,6 +13,8 @@ namespace Imagine\Test\Gd;
 
 use Imagine\Gd\DriverInfo;
 use Imagine\Gd\Imagine;
+use Imagine\Image\Box;
+use Imagine\Image\Palette\RGB;
 use Imagine\Test\Image\AbstractImagineTest;
 
 /**
@@ -28,6 +30,18 @@ class ImagineTest extends AbstractImagineTest
     public static function getDriverInfo($required = true)
     {
         return DriverInfo::get($required);
+    }
+
+    public function testShouldNotCreateImagesWithColorsThatAreNotRGB()
+    {
+        $color = $this->getMockBuilder('Imagine\Image\Palette\Color\ColorInterface')->getMock();
+        $color
+            ->expects($this->any())
+            ->method('getPalette')
+            ->will($this->returnValue(new RGB()))
+        ;
+        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'GD driver only supports RGB colors');
+        $this->getImagine()->create(new Box(10, 10), $color);
     }
 
     /**

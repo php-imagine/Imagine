@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix creating images with the GD driver using colors that are not RGB: a PHP fatal error occurred instead of an exception being thrown (#924, @mlocati)
 - Fix the exception thrown by the `RelativeResize` filter for unsupported methods: its message did not contain the name of the method (#919, @mlocati)
 - Fix the colors created by the Grayscale palette without specifying the alpha: they were fully transparent instead of opaque (#918, @mlocati)
 - Add the `getLength()` method to the linear gradients (#917, @mlocati)
