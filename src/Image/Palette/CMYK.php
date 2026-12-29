@@ -92,6 +92,8 @@ class CMYK implements PaletteInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\Palette\PaletteInterface::color()
+     *
+     * @return \Imagine\Image\Palette\Color\CMYK
      */
     public function color($color, $alpha = null)
     {
