@@ -129,7 +129,7 @@ class Matrix
     /**
      * Return all the matrix values, as a bidimensional array (every array item contains the values of a row).
      *
-     * @return int[]|float[]
+     * @return int[][]|float[][]
      */
     public function getMatrix()
     {
