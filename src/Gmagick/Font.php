@@ -69,7 +69,7 @@ final class Font extends AbstractFont implements InfoProvider
 
         $info = $this->gmagick->queryfontmetrics($text, $string);
 
-        $box = $this->getClassFactory()->createBox($info['textWidth'], $info['textHeight']);
+        $box = $this->getClassFactory()->createBox((int) round($info['textWidth']), (int) round($info['textHeight']));
 
         return $box;
     }
