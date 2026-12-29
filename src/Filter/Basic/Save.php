@@ -20,7 +20,7 @@ use Imagine\Image\ImageInterface;
 class Save implements FilterInterface
 {
     /**
-     * @var string
+     * @var string|null
      */
     private $path;
 
@@ -32,7 +32,7 @@ class Save implements FilterInterface
     /**
      * Constructs Save filter with given path and options.
      *
-     * @param string $path
+     * @param string|null $path
      * @param array<string, mixed> $options
      */
     public function __construct($path = null, array $options = array())

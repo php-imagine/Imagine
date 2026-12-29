@@ -35,7 +35,7 @@ class Canvas implements FilterInterface
     private $placement;
 
     /**
-     * @var \Imagine\Image\Palette\Color\ColorInterface
+     * @var \Imagine\Image\Palette\Color\ColorInterface|null
      */
     private $background;
 
@@ -49,8 +49,8 @@ class Canvas implements FilterInterface
      *
      * @param \Imagine\Image\ImagineInterface $imagine
      * @param \Imagine\Image\BoxInterface $size
-     * @param \Imagine\Image\PointInterface $placement
-     * @param \Imagine\Image\Palette\Color\ColorInterface $background
+     * @param \Imagine\Image\PointInterface|null $placement
+     * @param \Imagine\Image\Palette\Color\ColorInterface|null $background
      */
     public function __construct(ImagineInterface $imagine, BoxInterface $size, ?PointInterface $placement = null, ?ColorInterface $background = null)
     {

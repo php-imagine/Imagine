@@ -167,7 +167,7 @@ interface DrawerInterface
      * @param \Imagine\Image\AbstractFont $font
      * @param \Imagine\Image\PointInterface $position
      * @param int $angle
-     * @param int $width
+     * @param int|null $width
      *
      * @throws \Imagine\Exception\RuntimeException
      *

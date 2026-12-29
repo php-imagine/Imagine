@@ -53,7 +53,7 @@ interface BoxInterface
      * start position defaults to top left corner xy(0,0).
      *
      * @param \Imagine\Image\BoxInterface $box
-     * @param \Imagine\Image\PointInterface $start
+     * @param \Imagine\Image\PointInterface|null $start
      *
      * @return bool
      */
