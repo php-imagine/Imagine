@@ -13,11 +13,6 @@ use Imagine\Image\Palette\PaletteInterface;
 abstract class AbstractInfo implements Info
 {
     /**
-     * @var static|\Imagine\Exception\NotSupportedException|null
-     */
-    private static $instance;
-
-    /**
      * @var string
      */
     private $driverRawVersion;
