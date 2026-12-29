@@ -13,6 +13,7 @@ namespace Imagine\Test\Gd;
 
 use Imagine\Gd\DriverInfo;
 use Imagine\Gd\Imagine;
+use Imagine\Image\Palette\RGB;
 use Imagine\Test\Image\AbstractFontTest;
 
 /**
@@ -38,5 +39,16 @@ class FontTest extends AbstractFontTest
     protected function getImagine()
     {
         return new Imagine();
+    }
+
+    public function testBoxWithUnreadableFont()
+    {
+        if (!$this->getDriverInfo()->hasFeature(DriverInfo::FEATURE_TEXTFUNCTIONS)) {
+            $this->markTestSkipped('The GD text functions are not available');
+        }
+        $palette = new RGB();
+        $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/google.png', 12, $palette->color('000'));
+        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', 'Unable to determine the size of the text');
+        @$font->box('Imagine');
     }
 }
