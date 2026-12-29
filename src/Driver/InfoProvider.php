@@ -14,7 +14,7 @@ interface InfoProvider
      *
      * @param bool $required when the driver is not available: if FALSE the function returns NULL, if TRUE the driver throws a \Imagine\Exception\NotSupportedException
      *
-     * @return \Imagine\Driver\Info|null
+     * @return ($required is true ? \Imagine\Driver\Info : \Imagine\Driver\Info|null)
      */
     public static function getDriverInfo($required = true);
 }

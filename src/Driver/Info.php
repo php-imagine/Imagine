@@ -169,7 +169,7 @@ interface Info
      *
      * @throws \Imagine\Exception\NotSupportedException if $required is TRUE and the driver is not available
      *
-     * @return static|null return NULL if the driver is not available and $required is FALSE
+     * @return ($required is true ? static : static|null) return NULL if the driver is not available and $required is FALSE
      */
     public static function get($required = true);
 
