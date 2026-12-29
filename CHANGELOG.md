@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- The images now throw an exception if the class factory creates layers that are not the ones of their driver (#930, @mlocati)
 - Fix `Point\Center`: `getX()` and `getY()` returned floats instead of integers (#928, @mlocati)
 - Fix `ClassFactory::createLayers()` when the image is not of the requested driver: a PHP fatal error occurred instead of an exception being thrown (#925, @mlocati)
 - Fix creating images with the GD driver using colors that are not RGB: a PHP fatal error occurred instead of an exception being thrown (#924, @mlocati)
