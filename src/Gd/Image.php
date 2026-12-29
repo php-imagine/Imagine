@@ -496,8 +496,8 @@ final class Image extends AbstractImage implements InfoProvider
             for ($y = 0, $height = $size->getHeight(); $y < $height; $y++) {
                 $position = new Point($x, $y);
                 $color = $this->getColorAt($position);
-                $maskColor = $mask->getColorAt($position);
-                $delta = (int) round($color->getAlpha() * $maskColor->getRed() / 255) * -1;
+                $maskColor = imagecolorsforindex($mask->resource, imagecolorat($mask->resource, $x, $y));
+                $delta = (int) round($color->getAlpha() * $maskColor['red'] / 255) * -1;
 
                 if (imagesetpixel($this->resource, $x, $y, $this->getColor($color->dissolve($delta))) === false) {
                     throw new RuntimeException('Apply mask operation failed');
