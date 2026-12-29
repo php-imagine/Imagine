@@ -53,7 +53,7 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
      * @see \Imagine\Driver\InfoProvider::getDriverInfo()
      * @since 1.3.0
      *
-     * @return \Imagine\Gd\DriverInfo|null
+     * @return ($required is true ? \Imagine\Gd\DriverInfo : \Imagine\Gd\DriverInfo|null)
      */
     public static function getDriverInfo($required = true)
     {
