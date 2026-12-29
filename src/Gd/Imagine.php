@@ -180,7 +180,13 @@ class Imagine extends AbstractImagine implements InfoProvider
 
                 // create transparent truecolor canvas
                 $truecolor = imagecreatetruecolor($width, $height);
+                if ($truecolor === false) {
+                    throw new RuntimeException('Could not convert a palette based image to true color');
+                }
                 $transparent = imagecolorallocatealpha($truecolor, 255, 255, 255, 127);
+                if ($transparent === false) {
+                    throw new RuntimeException('Could not convert a palette based image to true color');
+                }
 
                 imagealphablending($truecolor, false);
                 imagefilledrectangle($truecolor, 0, 0, $width, $height, $transparent);
