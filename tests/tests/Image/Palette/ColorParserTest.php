@@ -102,6 +102,9 @@ class ColorParserTest extends ImagineTestCase
             array(array(0, 1, 0, 1, 0)),
             array('1234'),
             array('#1234'),
+            array('cmyk(a, b, c, d)'),
+            array('cmyk(10x, 20, 30, 40)'),
+            array('cmyk(, 20, 30, 40)'),
         );
         if (function_exists('imagecreatetruecolor')) {
             $result[] = array(imagecreatetruecolor(10, 10));
@@ -117,6 +120,9 @@ class ColorParserTest extends ImagineTestCase
             array(array(0, 1, 0, 1, 0)),
             array('1234'),
             array('#1234'),
+            array('cmyk(a, b, c, d)'),
+            array('cmyk(10x, 20, 30, 40)'),
+            array('cmyk(, 20, 30, 40)'),
         );
         if (function_exists('imagecreatetruecolor')) {
             $result[] = array(imagecreatetruecolor(10, 10));

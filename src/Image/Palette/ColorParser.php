@@ -124,8 +124,13 @@ class ColorParser
             if (strpos($color, 'cmyk(') === 0) {
                 $substrColor = substr($color, 5, strlen($color) - 6);
 
-                $components = array_map(function ($component) {
-                    return (int) round(trim($component, ' %'));
+                $components = array_map(function ($component) use ($color) {
+                    $component = trim($component, ' %');
+                    if (!is_numeric($component)) {
+                        throw new InvalidArgumentException(sprintf('Unable to parse color %s', $color));
+                    }
+
+                    return (int) round((float) $component);
                 }, explode(',', $substrColor));
 
                 if (count($components) !== 4) {
