@@ -1116,16 +1116,18 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
      * @dataProvider provideOpaqueGradients
      *
      * @param \Imagine\Image\Fill\Gradient\Linear $fill
-     * @param \Imagine\Image\PointInterface $first
-     * @param \Imagine\Image\PointInterface $last
      */
-    public function testFillWithOpaqueGradient($fill, $first, $last)
+    public function testFillWithOpaqueGradient($fill)
     {
         $image = $this->getImagine()->create(new Box(40, 20))->fill($fill);
 
-        $this->assertColorSimilar($fill->getStart(), $image->getColorAt($first), '', 1);
-        // The last pixel may be one step before the end color
-        $this->assertColorSimilar($fill->getEnd(), $image->getColorAt($last), '', 20);
+        // The drivers may draw the gradient in their own way, but the colors must be the ones of the gradient
+        for ($y = 0; $y < 20; $y++) {
+            foreach (array($y * 2, $y * 2 + 1) as $x) {
+                $point = new Point($x, $y);
+                $this->assertColorSimilar($fill->getColor($point), $image->getColorAt($point), "Wrong color at {$x}, {$y}", 2);
+            }
+        }
     }
 
     /**
@@ -1138,8 +1140,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $end = $palette->color('#00f');
 
         return array(
-            array(new Horizontal(40, $start, $end), new Point(0, 10), new Point(39, 10)),
-            array(new Vertical(20, $start, $end), new Point(20, 0), new Point(20, 19)),
+            'horizontal, as long as the image' => array(new Horizontal(40, $start, $end)),
+            'horizontal, shorter than the image' => array(new Horizontal(10, $start, $end)),
+            'horizontal, longer than the image' => array(new Horizontal(100, $start, $end)),
+            'vertical, as long as the image' => array(new Vertical(20, $start, $end)),
+            'vertical, shorter than the image' => array(new Vertical(10, $start, $end)),
+            'vertical, longer than the image' => array(new Vertical(100, $start, $end)),
         );
     }
 
