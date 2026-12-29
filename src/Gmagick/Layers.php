@@ -170,7 +170,7 @@ class Layers extends AbstractLayers implements InfoProvider
      *
      * @see \Iterator::current()
      *
-     * @return mixed
+     * @return \Imagine\Gmagick\Image
      */
     #[\ReturnTypeWillChange]
     public function current()
@@ -286,9 +286,9 @@ class Layers extends AbstractLayers implements InfoProvider
     /**
      * {@inheritdoc}
      *
-     * @see \ArrayAccess::offsetGet()
+     * @see \Imagine\Image\LayersInterface::offsetGet()
      *
-     * @return mixed
+     * @return \Imagine\Gmagick\Image
      */
     #[\ReturnTypeWillChange]
     public function offsetGet($offset)

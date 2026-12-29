@@ -109,4 +109,19 @@ interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
      * @return bool
      */
     public function has($offset);
+
+    /**
+     * Returns the image at offset.
+     *
+     * @param int $offset
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return \Imagine\Image\ImageInterface
+     *
+     * @see \ArrayAccess::offsetGet()
+     */
+    #[\ReturnTypeWillChange]
+    public function offsetGet($offset);
 }
