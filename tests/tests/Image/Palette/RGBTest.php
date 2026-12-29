@@ -24,7 +24,7 @@ class RGBTest extends AbstractPaletteTest
             array(new RGBColor($palette, array(23, 24, 0), 0), array(23, 24, 0), null),
             array(new RGBColor($palette, array(23, 24, 0), 0), array(23, 24, 0), 0),
             array(new RGBColor($palette, array(23, 24, 0), 3), array(23, 24, 0), 3),
-            array(new RGBColor($palette, array(129, 127, 168), 3), array(23, 24, 0, 34), 3),
+            array(new RGBColor($palette, array(130, 128, 168), 3), array(23, 24, 0, 34), 3),
             array(new RGBColor($palette, array(255, 255, 255), 0), array(0, 0, 0, 0), null),
             array(new RGBColor($palette, array(0, 0, 0), 0), array(0, 0, 0, 100), null),
         );

@@ -228,7 +228,7 @@ final class RGB implements ColorInterface
      *
      * Performs checks for color validity (array of array(R, G, B))
      *
-     * @param array $color
+     * @param int[] $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
