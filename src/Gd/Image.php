@@ -633,6 +633,8 @@ final class Image extends AbstractImage implements InfoProvider
     public function profile(ProfileInterface $profile)
     {
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORPROFILES);
+
+        return $this;
     }
 
     /**
