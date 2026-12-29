@@ -42,12 +42,12 @@ class Autorotate implements FilterInterface
     const FLIP_HORIZONTALLY = 'H';
 
     /**
-     * @var string|array|\Imagine\Image\Palette\Color\ColorInterface
+     * @var string|int[]|\Imagine\Image\Palette\Color\ColorInterface
      */
     private $color;
 
     /**
-     * @param string|array|\Imagine\Image\Palette\Color\ColorInterface $color A color
+     * @param string|int[]|\Imagine\Image\Palette\Color\ColorInterface $color A color
      */
     public function __construct($color = '000000')
     {
@@ -84,7 +84,7 @@ class Autorotate implements FilterInterface
      *
      * @param \Imagine\Image\ImageInterface $image
      *
-     * @return array an array containing Autorotate::FLIP_VERTICALLY, Autorotate::FLIP_HORIZONTALLY, rotation degrees
+     * @return (int|string)[] an array containing Autorotate::FLIP_VERTICALLY, Autorotate::FLIP_HORIZONTALLY, rotation degrees
      */
     public function getTransformations(ImageInterface $image)
     {

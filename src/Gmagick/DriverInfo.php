@@ -19,6 +19,9 @@ class DriverInfo extends AbstractInfo
      */
     private static $instance;
 
+    /**
+     * @var array<string, bool>
+     */
     private $availableMethods = array();
 
     /**

@@ -429,7 +429,7 @@ final class Drawer implements DrawerInterface, InfoProvider
     /**
      * @param \GmagickDraw $draw
      * @param \Imagine\Image\Palette\Color\ColorInterface $color the color used by $draw, which must be set without the alpha
-     * @param array|null $annotation the arguments of annotateimage() (except the first one), if $draw is used to draw text
+     * @param mixed[]|null $annotation the arguments of annotateimage() (except the first one), if $draw is used to draw text
      *
      * @throws \GmagickException
      *

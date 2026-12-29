@@ -90,7 +90,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
     /**
      * Returns a list of filters sorted by their priority. Filters with same priority will be returned in the order they were added.
      *
-     * @return array
+     * @return \Imagine\Filter\FilterInterface[]
      */
     public function getFilters()
     {
