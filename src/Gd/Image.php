@@ -359,7 +359,7 @@ final class Image extends AbstractImage implements InfoProvider
             throw $x;
         }
 
-        return ob_get_clean();
+        return (string) ob_get_clean();
     }
 
     /**
@@ -793,7 +793,11 @@ final class Image extends AbstractImage implements InfoProvider
         if ($copy === false) {
             throw new RuntimeException('Save operation failed');
         }
-        imagefill($copy, 0, 0, imagecolorallocate($copy, 255, 255, 255));
+        $white = imagecolorallocate($copy, 255, 255, 255);
+        if ($white === false) {
+            throw new RuntimeException('Save operation failed');
+        }
+        imagefill($copy, 0, 0, $white);
         imagecopy($copy, $this->resource, 0, 0, 0, 0, $width, $height);
         imageinterlace($copy, imageinterlace($this->resource));
         if (function_exists('imageresolution')) {
@@ -969,6 +973,9 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         $transparent = imagecolorallocatealpha($resource, 255, 255, 255, 127);
+        if ($transparent === false) {
+            throw new RuntimeException('Image ' . $operation . ' failed');
+        }
         imagefill($resource, 0, 0, $transparent);
         imagecolortransparent($resource, $transparent);
 
