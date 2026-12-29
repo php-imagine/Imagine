@@ -533,7 +533,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         if (isset($options['format'])) {
             $format = $options['format'];
-        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
+        } elseif ('' !== $extension = pathinfo((string) $path, \PATHINFO_EXTENSION)) {
             $format = $extension;
         } else {
             $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);
@@ -634,6 +634,9 @@ final class Image extends AbstractImage implements InfoProvider
                     $result->addimage($flattened);
                     $flattened->destroy();
                 }
+            }
+            if ($result === null) {
+                return null;
             }
             // Some options are not stored in the frames
             $this->applyImageOptions($result, $options, $path);
@@ -1079,6 +1082,10 @@ final class Image extends AbstractImage implements InfoProvider
         $pixel = array_shift($histogram);
 
         unset($histogram, $cropped);
+
+        if ($pixel === null) {
+            throw new RuntimeException('Unable to get the pixel');
+        }
 
         return $this->pixelToColor($pixel);
     }

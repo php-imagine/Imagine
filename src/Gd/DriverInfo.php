@@ -141,8 +141,8 @@ class DriverInfo extends AbstractInfo
             'webp' => Format::ID_WEBP,
             'avif' => Format::ID_AVIF,
         ) as $suffix => $formatID) {
-            if (function_exists("image{$suffix}") && function_exists("imagecreatefrom{$suffix}")) {
-                $supportedFormats[] = Format::get($formatID);
+            if (function_exists("image{$suffix}") && function_exists("imagecreatefrom{$suffix}") && null !== $format = Format::get($formatID)) {
+                $supportedFormats[] = $format;
             }
         }
 
