@@ -60,14 +60,14 @@ class Neighborhood implements FilterInterface
     {
         // We reduce the usage of methods on the image to dramatically increase the performance of this algorithm.
         // Really... We need that performance...
-        // Therefore we first build a matrix, that holds the colors of the image.
+        // Therefore we first build an array, that holds the colors of the image.
         $width = $image->getSize()->getWidth();
         $height = $image->getSize()->getHeight();
-        $byteData = new Matrix($width, $height);
+        $colors = array();
 
         for ($y = 0; $y < $height; $y++) {
             for ($x = 0; $x < $width; $x++) {
-                $byteData->setElementAt($x, $y, $image->getColorAt(new Point($x, $y)));
+                $colors[$y][$x] = $image->getColorAt(new Point($x, $y));
             }
         }
 
@@ -84,7 +84,7 @@ class Neighborhood implements FilterInterface
                     for ($boxX = $x - $dWidth, $matrixX = 0; $boxX <= $x + $dWidth; $boxX++, $matrixX++) {
                         foreach ($image->palette()->pixelDefinition() as $index => $stream) {
                             $currentColor[$index] +=
-                                $byteData->getElementAt($boxX, $boxY)->getValue($stream) *
+                                $colors[$boxY][$boxX]->getValue($stream) *
                                 $this->matrix->getElementAt($matrixX, $matrixY)
                             ;
                         }
