@@ -55,7 +55,7 @@ final class Image extends AbstractImage implements InfoProvider
     private $palette;
 
     /**
-     * @var array
+     * @var array<string, int>
      */
     private static $colorspaceMapping = array(
         PaletteInterface::PALETTE_CMYK => \Imagick::COLORSPACE_CMYK,

@@ -14,6 +14,9 @@ class FormatList
      */
     private $formats;
 
+    /**
+     * @param \Imagine\Image\Format[] $formats
+     */
     public function __construct(array $formats)
     {
         $this->formats = $formats;

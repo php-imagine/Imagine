@@ -52,7 +52,7 @@ final class Image extends AbstractImage implements InfoProvider
     private $palette;
 
     /**
-     * @var array|null
+     * @var array<string, int>|null
      */
     private static $colorspaceMapping = null;
 
@@ -1398,7 +1398,7 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @return array
+     * @return array<string, int>
      */
     private static function getColorspaceMapping()
     {

@@ -19,7 +19,7 @@ use Imagine\Image\Palette\PaletteInterface;
 class ClassFactory implements ClassFactoryInterface
 {
     /**
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     private static $gdInfo;
 
@@ -184,7 +184,7 @@ class ClassFactory implements ClassFactoryInterface
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
     protected static function getGDInfo()
     {
