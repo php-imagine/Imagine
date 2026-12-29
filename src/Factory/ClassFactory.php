@@ -81,14 +81,25 @@ class ClassFactory implements ClassFactoryInterface
     {
         switch ($handle) {
             case self::HANDLE_GD:
-                return $this->finalize(new \Imagine\Gd\Layers($image, $image->palette(), $image->getGdResource(), (int) $initialKey));
+                if ($image instanceof \Imagine\Gd\Image) {
+                    return $this->finalize(new \Imagine\Gd\Layers($image, $image->palette(), $image->getGdResource(), (int) $initialKey));
+                }
+                break;
             case self::HANDLE_GMAGICK:
-                return $this->finalize(new \Imagine\Gmagick\Layers($image, $image->palette(), $image->getGmagick(), (int) $initialKey));
+                if ($image instanceof \Imagine\Gmagick\Image) {
+                    return $this->finalize(new \Imagine\Gmagick\Layers($image, $image->palette(), $image->getGmagick(), (int) $initialKey));
+                }
+                break;
             case self::HANDLE_IMAGICK:
-                return $this->finalize(new \Imagine\Imagick\Layers($image, $image->palette(), $image->getImagick(), (int) $initialKey));
+                if ($image instanceof \Imagine\Imagick\Image) {
+                    return $this->finalize(new \Imagine\Imagick\Layers($image, $image->palette(), $image->getImagick(), (int) $initialKey));
+                }
+                break;
             default:
                 throw new InvalidArgumentException(sprintf('Unrecognized handle %s in %s', $handle, __FUNCTION__));
         }
+
+        throw new InvalidArgumentException(sprintf('The handle %s does not support the image class %s in %s', $handle, get_class($image), __FUNCTION__));
     }
 
     /**
