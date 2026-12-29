@@ -33,7 +33,7 @@ class RGBTest extends AbstractPaletteTest
     public function provideColorAndAlpha()
     {
         return array(
-            array(array(23, 24, 0), 0.5),
+            array(array(23, 24, 0), 50),
         );
     }
 

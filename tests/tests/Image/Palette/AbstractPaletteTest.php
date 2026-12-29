@@ -53,6 +53,16 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     }
 
     /**
+     * @dataProvider provideColorAndAlpha
+     *
+     * @param mixed $color
+     */
+    public function testColorWithoutAlphaIsOpaque($color)
+    {
+        $this->assertTrue($this->getPalette()->color($color)->isOpaque());
+    }
+
+    /**
      * @dataProvider provideColorsForBlending
      *
      * @param mixed $expected

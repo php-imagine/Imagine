@@ -116,7 +116,7 @@ class Grayscale implements PaletteInterface
     public function color($color, $alpha = null)
     {
         if ($alpha === null) {
-            $alpha = 0;
+            $alpha = 100;
         }
 
         $color = $this->parser->parseToGrayscale($color);

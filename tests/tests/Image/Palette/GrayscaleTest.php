@@ -21,19 +21,19 @@ class GrayscaleTest extends AbstractPaletteTest
         $palette = $this->getPalette();
 
         return array(
-            array(new Gray($palette, array(23), 0), array(23, 23, 23), null),
+            array(new Gray($palette, array(23), 100), array(23, 23, 23), null),
             array(new Gray($palette, array(24), 3), array(24, 24, 24), 3),
-            array(new Gray($palette, array(23), 0), array(23), null),
+            array(new Gray($palette, array(23), 100), array(23), null),
             array(new Gray($palette, array(24), 3), array(24), 3),
-            array(new Gray($palette, array(255), 0), array(255), null),
-            array(new Gray($palette, array(0), 0), array(0), null),
+            array(new Gray($palette, array(255), 100), array(255), null),
+            array(new Gray($palette, array(0), 100), array(0), null),
         );
     }
 
     public function provideColorAndAlpha()
     {
         return array(
-            array(array(23, 23, 23), 0.5),
+            array(array(23, 23, 23), 50),
         );
     }
 
