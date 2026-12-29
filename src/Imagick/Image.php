@@ -1479,13 +1479,13 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * Returns the filter if it's supported.
+     * Returns the Imagick filter that corresponds to an Imagine filter.
      *
-     * @param string $filter
+     * @param string $filter One of the ImageInterface::FILTER_... constants
      *
      * @throws \Imagine\Exception\InvalidArgumentException if the filter is unsupported
      *
-     * @return string
+     * @return int One of the \Imagick::FILTER_... constants
      */
     private function getFilter($filter = ImageInterface::FILTER_UNDEFINED)
     {
