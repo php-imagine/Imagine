@@ -26,7 +26,7 @@ interface ImagineInterface extends ClassFactoryAwareInterface
      * Creates a new empty image with an optional background color.
      *
      * @param \Imagine\Image\BoxInterface $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     * @param \Imagine\Image\Palette\Color\ColorInterface|null $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\RuntimeException

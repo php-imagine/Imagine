@@ -661,7 +661,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @param \Imagine\Image\Format $format
      * @param array<string, mixed> $options
-     * @param string $filename
+     * @param string|null $filename
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\NotSupportedException

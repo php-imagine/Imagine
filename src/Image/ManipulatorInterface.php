@@ -88,7 +88,7 @@ interface ManipulatorInterface
      * area of rotated image.
      *
      * @param int $angle
-     * @param \Imagine\Image\Palette\Color\ColorInterface $background
+     * @param \Imagine\Image\Palette\Color\ColorInterface|null $background
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -120,7 +120,7 @@ interface ManipulatorInterface
      * supported.
      * Please remark that bmp is supported by the GD driver only since PHP 7.2.
      *
-     * @param string $path
+     * @param string|null $path
      * @param array<string, mixed> $options
      *
      * @throws \Imagine\Exception\RuntimeException

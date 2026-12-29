@@ -549,7 +549,7 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * @param array<string, mixed> $options
-     * @param string $path
+     * @param string|null $path
      *
      * @return void
      */
@@ -998,7 +998,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @param \Imagick $image
      * @param array<string, mixed> $options
-     * @param string $path
+     * @param string|null $path
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\RuntimeException

@@ -317,7 +317,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @param \Gmagick $image
      * @param array<string, mixed> $options
-     * @param string $path
+     * @param string|null $path
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
@@ -731,7 +731,7 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * @param array<string, mixed> $options
-     * @param string $path
+     * @param string|null $path
      *
      * @return void
      */
