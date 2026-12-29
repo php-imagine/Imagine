@@ -80,7 +80,7 @@ interface ImagineInterface extends ClassFactoryAwareInterface
      * @param int $size
      * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
-     * @return \Imagine\Image\AbstractFont
+     * @return \Imagine\Image\FontInterface
      */
     public function font($file, $size, ColorInterface $color);
 
