@@ -437,7 +437,7 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
      * @throws \Imagine\Exception\RuntimeException
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return resource
+     * @return int A color identifier
      */
     private function getColor(ColorInterface $color)
     {
