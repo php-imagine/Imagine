@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the exception thrown by the `RelativeResize` filter for unsupported methods: its message did not contain the name of the method (#919, @mlocati)
 - Fix the colors created by the Grayscale palette without specifying the alpha: they were fully transparent instead of opaque (#918, @mlocati)
 - Add the `getLength()` method to the linear gradients (#917, @mlocati)
 - Fix `fill()` with opaque gradients with the Imagick driver: the length of the gradients was ignored, and custom linear gradients were drawn as vertical ones (#917, @mlocati)

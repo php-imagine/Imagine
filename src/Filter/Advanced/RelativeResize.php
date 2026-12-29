@@ -39,7 +39,7 @@ class RelativeResize implements FilterInterface
     public function __construct($method, $parameter)
     {
         if (!in_array($method, array('heighten', 'increase', 'scale', 'widen'))) {
-            throw new InvalidArgumentException(sprintf('Unsupported method: ', $method));
+            throw new InvalidArgumentException(sprintf('Unsupported method: %s', $method));
         }
 
         $this->method = $method;
