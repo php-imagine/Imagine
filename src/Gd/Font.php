@@ -24,6 +24,8 @@ final class Font extends AbstractFont implements InfoProvider
      *
      * @see \Imagine\Driver\InfoProvider::getDriverInfo()
      * @since 1.3.0
+     *
+     * @return \Imagine\Gd\DriverInfo|null
      */
     public static function getDriverInfo($required = true)
     {
