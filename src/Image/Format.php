@@ -111,9 +111,9 @@ class Format
     /**
      * Get a format given its ID.
      *
-     * @param static|string $format the format (a Format instance of a format ID)
+     * @param \Imagine\Image\Format|string $format the format (a Format instance of a format ID)
      *
-     * @return static|null
+     * @return \Imagine\Image\Format|null
      */
     public static function get($format)
     {
@@ -121,7 +121,7 @@ class Format
     }
 
     /**
-     * @return static[]
+     * @return \Imagine\Image\Format[]
      */
     public static function getAll()
     {
