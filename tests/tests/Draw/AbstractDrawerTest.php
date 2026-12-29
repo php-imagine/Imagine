@@ -268,6 +268,22 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         $this->assertImageEquals(IMAGINE_TEST_FIXTURESFOLDER . "/drawer/polygon/thinkness{$thickness}-fill{$fill01}.png", $filename, '', 0.7, $imagine);
     }
 
+    public function testPolygonWithStringKeys()
+    {
+        $image = $this->getImagine()->create(new Box(25, 25), $this->getColor('fff'));
+        $image->draw()->polygon(
+            array(
+                'top' => new Point(12, 5),
+                'right' => new Point(20, 20),
+                'left' => new Point(5, 20),
+            ),
+            $this->getColor('f00'),
+            true
+        );
+        $this->assertSame('#ff0000', (string) $image->getColorAt(new Point(12, 15)));
+        $this->assertSame('#ffffff', (string) $image->getColorAt(new Point(2, 2)));
+    }
+
     public function testText()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
