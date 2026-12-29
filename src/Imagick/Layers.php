@@ -63,6 +63,12 @@ class Layers extends AbstractLayers implements InfoProvider
      */
     private $palette;
 
+    /**
+     * @param \Imagine\Imagick\Image $image
+     * @param \Imagine\Image\Palette\PaletteInterface $palette
+     * @param \Imagick $resource
+     * @param int $initialOffset
+     */
     public function __construct(Image $image, PaletteInterface $palette, \Imagick $resource, $initialOffset = 0)
     {
         $this->image = $image;
