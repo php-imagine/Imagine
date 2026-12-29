@@ -36,6 +36,20 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
 
     abstract protected function assertLayersEquals(ImageInterface $expected, ImageInterface $actual);
 
+    public function testImagesShouldBeTheOnesOfTheDriver()
+    {
+        $layers = $this->getImagine()->create(new Box(1, 1))->layers();
+        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory
+            ->expects($this->any())
+            ->method('createImage')
+            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\ImageInterface')->getMock()))
+        ;
+        $layers->setClassFactory($classFactory);
+        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $layers->get(0);
+    }
+
     public function testMerge()
     {
         $palette = new RGB();

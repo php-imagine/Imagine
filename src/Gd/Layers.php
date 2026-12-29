@@ -114,7 +114,7 @@ class Layers extends AbstractLayers implements InfoProvider
     #[\ReturnTypeWillChange]
     public function current()
     {
-        return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GD, $this->resource, $this->palette, new MetadataBag());
+        return $this->createImage();
     }
 
     /**
@@ -206,7 +206,7 @@ class Layers extends AbstractLayers implements InfoProvider
     public function offsetGet($offset)
     {
         if ($offset === 0) {
-            return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GD, $this->resource, $this->palette, new MetadataBag());
+            return $this->createImage();
         }
 
         throw new InvalidArgumentException('GD only supports one layer at offset 0');
@@ -236,5 +236,20 @@ class Layers extends AbstractLayers implements InfoProvider
     public function offsetUnset($offset)
     {
         throw new NotSupportedException('GD does not support layer unset');
+    }
+
+    /**
+     * @throws \Imagine\Exception\RuntimeException if the class factory does not create the images of this driver
+     *
+     * @return \Imagine\Gd\Image
+     */
+    private function createImage()
+    {
+        $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GD, $this->resource, $this->palette, new MetadataBag());
+        if (!$image instanceof Image) {
+            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Image', get_class($image)));
+        }
+
+        return $image;
     }
 }

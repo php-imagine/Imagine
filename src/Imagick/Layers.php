@@ -208,7 +208,7 @@ class Layers extends AbstractLayers implements InfoProvider
         for ($offset = 0; $offset < $count; $offset++) {
             try {
                 $coalescedResource->setIteratorIndex($offset);
-                $this->layers[$offset] = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $coalescedResource->getImage(), $this->palette, new MetadataBag());
+                $this->layers[$offset] = $this->createImage($coalescedResource->getImage());
             } catch (\ImagickException $e) {
                 throw new RuntimeException('Failed to retrieve layer', $e->getCode(), $e);
             }
@@ -244,7 +244,7 @@ class Layers extends AbstractLayers implements InfoProvider
         if (!isset($this->layers[$offset])) {
             try {
                 $this->resource->setIteratorIndex($offset);
-                $this->layers[$offset] = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $this->resource->getImage(), $this->palette, new MetadataBag());
+                $this->layers[$offset] = $this->createImage($this->resource->getImage());
             } catch (\ImagickException $e) {
                 throw new RuntimeException(sprintf('Failed to extract layer %d', $offset), $e->getCode(), $e);
             }
@@ -415,5 +415,22 @@ class Layers extends AbstractLayers implements InfoProvider
         } catch (\ImagickException $e) {
             throw new RuntimeException('Unable to remove layer', $e->getCode(), $e);
         }
+    }
+
+    /**
+     * @param \Imagick $resource
+     *
+     * @throws \Imagine\Exception\RuntimeException if the class factory does not create the images of this driver
+     *
+     * @return \Imagine\Imagick\Image
+     */
+    private function createImage(\Imagick $resource)
+    {
+        $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $resource, $this->palette, new MetadataBag());
+        if (!$image instanceof Image) {
+            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Image', get_class($image)));
+        }
+
+        return $image;
     }
 }
