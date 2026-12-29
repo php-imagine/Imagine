@@ -43,7 +43,7 @@ interface PaletteInterface
     /**
      * Returns a color given some values.
      *
-     * @param string|int[]|int $color A color
+     * @param string|int[]|float[]|int $color A color (the components specified in arrays are rounded)
      * @param int|null $alpha Set alpha to null to disable it
      *
      * @throws \Imagine\Exception\InvalidArgumentException In case you pass an alpha value to a Palette that does not support alpha
