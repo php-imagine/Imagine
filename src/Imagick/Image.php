@@ -1383,7 +1383,7 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * Performs optimized gradient fill for non-opaque linear gradients.
+     * Performs optimized gradient fill for opaque linear gradients.
      *
      * @param \Imagine\Image\Fill\Gradient\Linear $fill
      */
@@ -1395,7 +1395,8 @@ final class Image extends AbstractImage implements InfoProvider
 
         if ($fill instanceof Horizontal) {
             $gradient->newPseudoImage($size->getHeight(), $size->getWidth(), $color);
-            $gradient->rotateImage(new \ImagickPixel(), 90);
+            // The pseudo image goes from top to bottom: rotate it counterclockwise, so that it starts from the left
+            $gradient->rotateImage(new \ImagickPixel(), -90);
         } else {
             $gradient->newPseudoImage($size->getWidth(), $size->getHeight(), $color);
         }

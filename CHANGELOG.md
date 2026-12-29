@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix `fill()` with opaque horizontal gradients with the Imagick driver: the start and end colors were swapped (#916, @mlocati)
 - Fix `blend()` of the Grayscale and CMYK palettes, and the gradients that use them: the Grayscale palette swapped the two colors when the first one was the lighter, and the CMYK palette added the two colors (#915, @EnzoLaurenceau)
 
 ### 1.6.2 (2026-12-28)
