@@ -42,7 +42,7 @@ final class Center implements PointInterface
      */
     public function getX()
     {
-        return ceil($this->box->getWidth() / 2);
+        return (int) ceil($this->box->getWidth() / 2);
     }
 
     /**
@@ -52,7 +52,7 @@ final class Center implements PointInterface
      */
     public function getY()
     {
-        return ceil($this->box->getHeight() / 2);
+        return (int) ceil($this->box->getHeight() / 2);
     }
 
     /**
