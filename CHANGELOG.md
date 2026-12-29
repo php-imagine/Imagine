@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix parsing color strings like `cmyk(a, b, c, d)`: with PHP 8 a `TypeError` was thrown instead of an `InvalidArgumentException`, and with PHP 7 they were accepted (#945, @mlocati)
 - The layers now throw an exception if the class factory creates images that are not the ones of their driver (#932, @mlocati)
 - The images now throw an exception if the class factory creates layers that are not the ones of their driver (#930, @mlocati)
 - Fix `Point\Center`: `getX()` and `getY()` returned floats instead of integers (#928, @mlocati)
