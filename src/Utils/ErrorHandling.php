@@ -12,9 +12,7 @@
 namespace Imagine\Utils;
 
 use ErrorException;
-use Exception;
 use Imagine\Exception\RuntimeException;
-use Throwable;
 
 class ErrorHandling
 {
@@ -37,19 +35,10 @@ class ErrorHandling
             $flags
         );
         try {
-            $result = $callback();
-            $exception = null;
-        } catch (Exception $x) {
-            $exception = $x;
-        } catch (Throwable $x) {
-            $exception = $x;
+            return $callback();
+        } finally {
+            restore_error_handler();
         }
-        restore_error_handler();
-        if ($exception !== null) {
-            throw $exception;
-        }
-
-        return $result;
     }
 
     /**
@@ -76,18 +65,9 @@ class ErrorHandling
             $flags
         );
         try {
-            $result = $callback();
-            $exception = null;
-        } catch (Exception $x) {
-            $exception = $x;
-        } catch (Throwable $x) {
-            $exception = $x;
+            return $callback();
+        } finally {
+            restore_error_handler();
         }
-        restore_error_handler();
-        if ($exception !== null) {
-            throw $exception;
-        }
-
-        return $result;
     }
 }
