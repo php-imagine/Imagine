@@ -153,7 +153,7 @@ class Layers extends AbstractLayers implements InfoProvider
                 $this->resource->setimageformat($format);
 
                 if ($delay !== null) {
-                    $this->resource->setimagedelay($delay / 10);
+                    $this->resource->setimagedelay((int) round($delay / 10));
                 }
 
                 $this->resource->setimageiterations($loops);

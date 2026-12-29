@@ -78,8 +78,8 @@ final class Box implements BoxInterface
      */
     public function scale($ratio)
     {
-        $width = max(1, round($ratio * $this->width));
-        $height = max(1, round($ratio * $this->height));
+        $width = max(1, (int) round($ratio * $this->width));
+        $height = max(1, (int) round($ratio * $this->height));
 
         return new self($width, $height);
     }

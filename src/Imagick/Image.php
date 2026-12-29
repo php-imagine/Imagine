@@ -1031,7 +1031,7 @@ final class Image extends AbstractImage implements InfoProvider
             case Format::ID_PNG:
                 if (!isset($options['png_compression_level'])) {
                     if (isset($options['quality'])) {
-                        $options['png_compression_level'] = round((100 - $options['quality']) * 9 / 100);
+                        $options['png_compression_level'] = (int) round((100 - $options['quality']) * 9 / 100);
                     }
                 }
                 if (isset($options['png_compression_level'])) {

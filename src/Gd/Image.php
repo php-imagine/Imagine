@@ -877,7 +877,7 @@ final class Image extends AbstractImage implements InfoProvider
             case Format::ID_PNG:
                 if (!isset($options['png_compression_level'])) {
                     if (isset($options['quality'])) {
-                        $options['png_compression_level'] = round((100 - $options['quality']) * 9 / 100);
+                        $options['png_compression_level'] = (int) round((100 - $options['quality']) * 9 / 100);
                     }
                 }
                 if (isset($options['png_compression_level'])) {
@@ -928,7 +928,7 @@ final class Image extends AbstractImage implements InfoProvider
             $resolutionY = isset($options['resolution-y']) ? $options['resolution-y'] : $resolutionX;
             switch ($options['resolution-units']) {
                 case ImageInterface::RESOLUTION_PIXELSPERCENTIMETER:
-                    imageresolution($this->resource, $resolutionX * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER, $resolutionY * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER);
+                    imageresolution($this->resource, (int) round($resolutionX * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER), (int) round($resolutionY * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER));
                     break;
                 case ImageInterface::RESOLUTION_PIXELSPERINCH:
                     imageresolution($this->resource, $resolutionX, $resolutionY);

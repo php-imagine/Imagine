@@ -171,6 +171,13 @@ class LayersTest extends AbstractLayersTest
         $this->assertNotEquals($originalDelayInTicks, $newDelayInTicks);
     }
 
+    public function testAnimateRoundsDelay()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
+        $image->layers()->animate('gif', 15, 0);
+        $this->assertSame(2, $image->layers()->get(0)->getImagick()->getImageDelay());
+    }
+
     public function testGetLayer()
     {
         $palette = new RGB();

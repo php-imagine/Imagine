@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the delay of animated images (Gmagick, Imagick) and the resolution in pixels per centimeter (GD): they were truncated instead of rounded, and PHP 8.1+ raised a deprecation (#956, @mlocati)
 - The GD driver now throws a RuntimeException instead of a misleading InvalidArgumentException when it can't determine the size of a text (#954, @mlocati)
 - Fix the colors created converting CMYK values to RGB and RGB values to CMYK: their components were floats, and the RGB ones were truncated instead of rounded (#952, @mlocati)
 - Fix parsing color strings like `cmyk(a, b, c, d)`: with PHP 8 a `TypeError` was thrown instead of an `InvalidArgumentException`, and with PHP 7 they were accepted (#945, @mlocati)
