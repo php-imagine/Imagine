@@ -116,6 +116,8 @@ final class RGB implements ColorInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\Palette\Color\ColorInterface::getAlpha()
+     *
+     * @return int
      */
     public function getAlpha()
     {
