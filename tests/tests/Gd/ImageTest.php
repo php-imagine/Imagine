@@ -13,6 +13,7 @@ namespace Imagine\Test\Gd;
 
 use Imagine\Gd\DriverInfo;
 use Imagine\Gd\Imagine;
+use Imagine\Image\Box;
 use Imagine\Image\ImageInterface;
 use Imagine\Test\Image\AbstractImageTest;
 
@@ -103,6 +104,14 @@ class ImageTest extends AbstractImageTest
                 array(10, 10, 10),
             ),
         );
+    }
+
+    public function testDestructorCanRunMoreThanOnce()
+    {
+        $image = $this->getImagine()->create(new Box(1, 1));
+        $image->__destruct();
+        $image->__destruct();
+        $this->assertInstanceOf('Imagine\Gd\Image', $image);
     }
 
     /**

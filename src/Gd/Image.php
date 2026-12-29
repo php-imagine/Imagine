@@ -70,12 +70,11 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function __destruct()
     {
-        if ($this->resource) {
-            if (is_resource($this->resource) && get_resource_type($this->resource) === 'gd' || $this->resource instanceof \GdImage) {
-                self::destroyImage($this->resource);
-            }
-            $this->resource = null;
+        $resource = $this->resource ?? null;
+        if (is_resource($resource) && get_resource_type($resource) === 'gd' || $resource instanceof \GdImage) {
+            self::destroyImage($resource);
         }
+        unset($this->resource);
     }
 
     /**
