@@ -53,7 +53,7 @@ abstract class AbstractLayers implements LayersInterface, ClassFactoryAwareInter
      */
     public function remove($offset)
     {
-        unset($this[$offset]);
+        $this->offsetUnset($offset);
 
         return $this;
     }
