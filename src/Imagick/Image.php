@@ -1154,7 +1154,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         if (isset($options['format'])) {
             $format = $options['format'];
-        } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
+        } elseif ('' !== $extension = pathinfo((string) $path, \PATHINFO_EXTENSION)) {
             $format = $extension;
         } else {
             $format = pathinfo($image->getImageFilename(), \PATHINFO_EXTENSION);

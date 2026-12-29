@@ -117,12 +117,8 @@ class Loader implements LoaderInterface
      */
     public function getData()
     {
-        if (!$this->hasReadData()) {
-            if ($this->isLocalFile()) {
-                $this->data = $this->readLocalFile();
-            } else {
-                $this->data = $this->readRemoteFile();
-            }
+        if ($this->data === null) {
+            $this->data = $this->isLocalFile() ? $this->readLocalFile() : $this->readRemoteFile();
         }
 
         return $this->data;

@@ -437,7 +437,8 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function drawImage(\GmagickDraw $draw, ColorInterface $color, ?array $annotation = null)
     {
-        if ($color->isOpaque()) {
+        $alpha = $color->isOpaque() ? null : $color->getAlpha();
+        if ($alpha === null) {
             $layer = $this->gmagick;
         } else {
             // Depending on its version, GraphicsMagick ignores the opacity of the colors, applies it twice, or makes the transparent pixels opaque:
@@ -450,8 +451,8 @@ final class Drawer implements DrawerInterface, InfoProvider
         } else {
             $layer->annotateimage($draw, $annotation[0], $annotation[1], $annotation[2], $annotation[3]);
         }
-        if ($layer !== $this->gmagick) {
-            $faded = Image::createFaded($layer, $color->getAlpha());
+        if ($alpha !== null) {
+            $faded = Image::createFaded($layer, $alpha);
             $layer->destroy();
             $this->gmagick->compositeimage($faded, \Gmagick::COMPOSITE_DEFAULT, 0, 0);
             $faded->destroy();
