@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Add the `getLength()` method to the linear gradients (#917, @mlocati)
+- Fix `fill()` with opaque gradients with the Imagick driver: the length of the gradients was ignored, and custom linear gradients were drawn as vertical ones (#917, @mlocati)
 - Fix `fill()` with opaque horizontal gradients with the Imagick driver: the start and end colors were swapped (#916, @mlocati)
 - Fix `blend()` of the Grayscale and CMYK palettes, and the gradients that use them: the Grayscale palette swapped the two colors when the first one was the lighter, and the CMYK palette added the two colors (#915, @EnzoLaurenceau)
 

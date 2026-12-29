@@ -69,6 +69,14 @@ abstract class LinearTest extends ImagineTestCase
         $this->assertSame($this->end, $this->fill->getEnd());
     }
 
+    /**
+     * @covers \Imagine\Image\Fill\Gradient\Linear::getLength
+     */
+    public function testShouldReturnCorrectLength()
+    {
+        $this->assertSame(100, $this->fill->getLength());
+    }
+
     protected function getColor($color)
     {
         static $palette;

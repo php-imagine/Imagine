@@ -71,6 +71,18 @@ abstract class Linear implements FillInterface
     }
 
     /**
+     * Get the distance from the beginning of the gradient where the end color is reached.
+     *
+     * @return int
+     *
+     * @since 1.7.0
+     */
+    final public function getLength()
+    {
+        return $this->length;
+    }
+
+    /**
      * @return \Imagine\Image\Palette\Color\ColorInterface
      */
     final public function getStart()
