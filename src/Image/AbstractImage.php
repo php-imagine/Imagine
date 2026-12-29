@@ -29,6 +29,11 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     private $classFactory;
 
     /**
+     * @var string[]|null
+     */
+    private static $allFilterValues;
+
+    /**
      * {@inheritdoc}
      *
      * @see \Imagine\Image\ManipulatorInterface::thumbnail()
@@ -205,19 +210,18 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
      */
     protected static function getAllFilterValues()
     {
-        static $result;
-        if (!is_array($result)) {
+        if (self::$allFilterValues === null) {
             $values = array();
             $interface = new \ReflectionClass('Imagine\Image\ImageInterface');
             foreach ($interface->getConstants() as $name => $value) {
-                if (strpos($name, 'FILTER_') === 0) {
+                if (strpos($name, 'FILTER_') === 0 && is_string($value)) {
                     $values[] = $value;
                 }
             }
-            $result = $values;
+            self::$allFilterValues = $values;
         }
 
-        return $result;
+        return self::$allFilterValues;
     }
 
     /**
