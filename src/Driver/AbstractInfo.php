@@ -89,9 +89,6 @@ abstract class AbstractInfo implements Info
      */
     public function checkVersionIsSupported()
     {
-        if (!defined('PHP_VERSION_ID') || PHP_VERSION_ID < 70100) {
-            throw new NotSupportedException('Imagine requires PHP 7.1 or later');
-        }
     }
 
     /**
