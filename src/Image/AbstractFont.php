@@ -120,9 +120,7 @@ abstract class AbstractFont implements FontInterface, ClassFactoryAwareInterface
                 }
             }
         }
-        if ($currentLine !== null) {
-            $lines[] = $currentLine;
-        }
+        $lines[] = $currentLine;
 
         return implode("\n", $lines);
     }

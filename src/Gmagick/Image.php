@@ -1102,7 +1102,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         $alpha = null;
         if ($this->palette->supportsAlpha()) {
-            if ($alpha === null && defined('Gmagick::COLOR_ALPHA')) {
+            if (defined('Gmagick::COLOR_ALPHA')) {
                 try {
                     $alpha = (int) round($pixel->getcolorvalue(\Gmagick::COLOR_ALPHA) * 100);
                 } catch (\GmagickPixelException $e) {
