@@ -53,6 +53,6 @@ class RelativeResize implements FilterInterface
      */
     public function apply(ImageInterface $image)
     {
-        return $image->resize(call_user_func(array($image->getSize(), $this->method), $this->parameter));
+        return $image->resize($image->getSize()->{$this->method}($this->parameter));
     }
 }
