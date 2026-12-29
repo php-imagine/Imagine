@@ -172,6 +172,8 @@ class DriverInfo extends AbstractInfo
      * @param int $height
      *
      * @throws \Imagine\Exception\RuntimeException if the memory is surely not enough
+     *
+     * @return void
      */
     public function requireMemoryForImage($width, $height)
     {

@@ -161,6 +161,8 @@ class Loader implements LoaderInterface
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\NotFoundException
+     *
+     * @return void
      */
     protected function checkLocalFile()
     {
@@ -303,6 +305,8 @@ class Loader implements LoaderInterface
      * @param resource $curl
      *
      * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
      */
     protected function setCurlOptions($curl)
     {

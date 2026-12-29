@@ -30,6 +30,8 @@ abstract class ImagineAware implements FilterInterface
      * Set ImagineInterface instance.
      *
      * @param \Imagine\Image\ImagineInterface $imagine An ImagineInterface instance
+     *
+     * @return void
      */
     public function setImagine(ImagineInterface $imagine)
     {

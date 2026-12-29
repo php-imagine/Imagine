@@ -666,6 +666,8 @@ final class Image extends AbstractImage implements InfoProvider
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\NotSupportedException
      * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
      */
     private function saveOrOutput(Format $format, array $options, $filename = null)
     {

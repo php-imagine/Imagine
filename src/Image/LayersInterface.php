@@ -20,6 +20,8 @@ interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
      * Merge layers into the original objects.
      *
      * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
      */
     public function merge();
 
