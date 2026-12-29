@@ -25,7 +25,7 @@ class Save implements FilterInterface
     private $path;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     private $options;
 
@@ -33,7 +33,7 @@ class Save implements FilterInterface
      * Constructs Save filter with given path and options.
      *
      * @param string $path
-     * @param array $options
+     * @param array<string, mixed> $options
      */
     public function __construct($path = null, array $options = array())
     {

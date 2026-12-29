@@ -25,7 +25,7 @@ class Show implements FilterInterface
     private $format;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     private $options;
 
@@ -33,7 +33,7 @@ class Show implements FilterInterface
      * Constructs the Show filter with given format and options.
      *
      * @param string $format
-     * @param array $options
+     * @param array<string, mixed> $options
      */
     public function __construct($format, array $options = array())
     {

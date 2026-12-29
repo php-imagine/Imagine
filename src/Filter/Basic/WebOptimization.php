@@ -31,13 +31,13 @@ class WebOptimization implements FilterInterface
     private $path;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     private $options;
 
     /**
      * @param string|callable|null $path
-     * @param array $options
+     * @param array<string, mixed> $options
      */
     public function __construct($path = null, array $options = array())
     {
