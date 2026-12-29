@@ -648,6 +648,20 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(50, $size->getHeight());
     }
 
+    public function testLayersShouldBeTheOnesOfTheDriver()
+    {
+        $image = $this->getImagine()->create(new Box(1, 1));
+        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory
+            ->expects($this->any())
+            ->method('createLayers')
+            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\LayersInterface')->getMock()))
+        ;
+        $image->setClassFactory($classFactory);
+        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $image->layers();
+    }
+
     public function testMask()
     {
         $factory = $this->getImagine();

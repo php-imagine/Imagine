@@ -97,7 +97,7 @@ final class Image extends AbstractImage implements InfoProvider
         }
         $this->palette = clone $this->palette;
         if ($this->layers !== null) {
-            $this->layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_IMAGICK, $this, $this->layers->key());
+            $this->layers = $this->createLayers($this->layers->key());
         }
     }
 
@@ -833,7 +833,7 @@ final class Image extends AbstractImage implements InfoProvider
     public function layers()
     {
         if ($this->layers === null) {
-            $this->layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_IMAGICK, $this);
+            $this->layers = $this->createLayers();
         }
 
         return $this->layers;
@@ -1540,5 +1540,22 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $this->imagick->clone();
+    }
+
+    /**
+     * @param mixed|null $initialKey the key of the initially selected layer
+     *
+     * @throws \Imagine\Exception\RuntimeException if the class factory does not create the layers of this driver
+     *
+     * @return \Imagine\Imagick\Layers
+     */
+    private function createLayers($initialKey = null)
+    {
+        $layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_IMAGICK, $this, $initialKey);
+        if (!$layers instanceof Layers) {
+            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Layers', get_class($layers)));
+        }
+
+        return $layers;
     }
 }
