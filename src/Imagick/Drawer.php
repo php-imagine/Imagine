@@ -455,11 +455,11 @@ final class Drawer implements DrawerInterface, InfoProvider
     }
 
     /**
-     * Gets specifically formatted color string from ColorInterface instance.
+     * Creates an ImagickPixel instance from a ColorInterface instance.
      *
      * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
-     * @return string
+     * @return \ImagickPixel
      */
     private function getColor(ColorInterface $color)
     {

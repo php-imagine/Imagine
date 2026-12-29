@@ -64,10 +64,9 @@ class Format
 
     /**
      * @param string $id
-     * @param string $fileExtension
      * @param string $mimeType
+     * @param string $canonicalFileExtension
      * @param string[] $alternativeIDs
-     * @param mixed $canonicalFileExtension
      */
     private function __construct($id, $mimeType, $canonicalFileExtension, $alternativeIDs = array())
     {
