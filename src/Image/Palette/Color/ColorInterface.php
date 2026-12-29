@@ -76,7 +76,7 @@ interface ColorInterface
      *
      * @throws \Imagine\Exception\InvalidArgumentException if $component is not valid
      *
-     * @return int|null
+     * @return int
      */
     public function getValue($component);
 

@@ -31,8 +31,6 @@ final class PointSigned implements PointInterface
      *
      * @param int $x
      * @param int $y
-     *
-     * @throws \Imagine\Exception\InvalidArgumentException
      */
     public function __construct($x, $y)
     {

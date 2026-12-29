@@ -82,6 +82,8 @@ final class Gray implements ColorInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\Palette\Color\ColorInterface::getAlpha()
+     *
+     * @return int
      */
     public function getAlpha()
     {
