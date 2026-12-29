@@ -18,11 +18,11 @@ class ColorParser
     /**
      * Parses a color to a RGB tuple.
      *
-     * @param string|array|int $color
+     * @param string|int[]|float[]|int $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return array
+     * @return int[]
      */
     public function parseToRGB($color)
     {
@@ -30,9 +30,9 @@ class ColorParser
 
         if (count($color) === 4) {
             $color = array(
-                255 * (1 - $color[0] / 100) * (1 - $color[3] / 100),
-                255 * (1 - $color[1] / 100) * (1 - $color[3] / 100),
-                255 * (1 - $color[2] / 100) * (1 - $color[3] / 100),
+                (int) round(255 * (1 - $color[0] / 100) * (1 - $color[3] / 100)),
+                (int) round(255 * (1 - $color[1] / 100) * (1 - $color[3] / 100)),
+                (int) round(255 * (1 - $color[2] / 100) * (1 - $color[3] / 100)),
             );
         }
 
@@ -42,11 +42,11 @@ class ColorParser
     /**
      * Parses a color to a CMYK tuple.
      *
-     * @param string|array|int $color
+     * @param string|int[]|float[]|int $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return array
+     * @return int[]
      */
     public function parseToCMYK($color)
     {
@@ -60,10 +60,10 @@ class ColorParser
             $k = 1 - max($r, $g, $b);
 
             $color = array(
-                $k === 1 ? 0 : round((1 - $r - $k) / (1 - $k) * 100),
-                $k === 1 ? 0 : round((1 - $g - $k) / (1 - $k) * 100),
-                $k === 1 ? 0 : round((1 - $b - $k) / (1 - $k) * 100),
-                round($k * 100),
+                $k === 1 ? 0 : (int) round((1 - $r - $k) / (1 - $k) * 100),
+                $k === 1 ? 0 : (int) round((1 - $g - $k) / (1 - $k) * 100),
+                $k === 1 ? 0 : (int) round((1 - $b - $k) / (1 - $k) * 100),
+                (int) round($k * 100),
             );
         }
 
@@ -73,7 +73,7 @@ class ColorParser
     /**
      * Parses a color to a grayscale value.
      *
-     * @param string|array|int $color
+     * @param string|int[]|float[]|int $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
@@ -97,7 +97,7 @@ class ColorParser
     /**
      * Parses a color.
      *
-     * @param string|array|int $color
+     * @param string|int[]|float[]|int $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *

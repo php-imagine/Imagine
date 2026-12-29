@@ -26,7 +26,7 @@ class ColorParserTest extends ImagineTestCase
     {
         $parser = new ColorParser();
 
-        $this->assertEquals($expected, $parser->parseToRGB($value));
+        $this->assertSame($expected, $parser->parseToRGB($value));
     }
 
     /**
@@ -51,7 +51,7 @@ class ColorParserTest extends ImagineTestCase
     {
         $parser = new ColorParser();
 
-        $this->assertEquals($expected, $parser->parseToCMYK($value));
+        $this->assertSame($expected, $parser->parseToCMYK($value));
     }
 
     /**
@@ -75,6 +75,8 @@ class ColorParserTest extends ImagineTestCase
             array(array(205, 162, 52), '#CDA234'),
             array(array(205, 162, 52), 13476404),
             array(array(124, 32, 125), array(124, 32, 125)),
+            array(array(138, 122, 107), array(10, 20, 30, 40)),
+            array(array(138, 122, 107), 'cmyk(10, 20, 30, 40)'),
         );
     }
 

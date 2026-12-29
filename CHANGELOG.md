@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the colors created converting CMYK values to RGB and RGB values to CMYK: their components were floats, and the RGB ones were truncated instead of rounded (#952, @mlocati)
 - Fix parsing color strings like `cmyk(a, b, c, d)`: with PHP 8 a `TypeError` was thrown instead of an `InvalidArgumentException`, and with PHP 7 they were accepted (#945, @mlocati)
 - The layers now throw an exception if the class factory creates images that are not the ones of their driver (#932, @mlocati)
 - The images now throw an exception if the class factory creates layers that are not the ones of their driver (#930, @mlocati)
