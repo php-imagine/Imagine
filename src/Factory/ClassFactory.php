@@ -170,9 +170,11 @@ class ClassFactory implements ClassFactoryInterface
     /**
      * Finalize the newly created object.
      *
-     * @param object $object
+     * @template T of object
      *
-     * @return object
+     * @param T $object
+     *
+     * @return T
      */
     protected function finalize($object)
     {
