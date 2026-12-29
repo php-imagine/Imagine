@@ -112,6 +112,8 @@ class Grayscale implements PaletteInterface
      * {@inheritdoc}
      *
      * @see \Imagine\Image\Palette\PaletteInterface::color()
+     *
+     * @return \Imagine\Image\Palette\Color\Gray
      */
     public function color($color, $alpha = null)
     {
