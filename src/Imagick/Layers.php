@@ -172,7 +172,8 @@ class Layers extends AbstractLayers implements InfoProvider
         }
 
         try {
-            foreach ($this as $offset => $layer) {
+            for ($offset = 0, $count = $this->count(); $offset < $count; $offset++) {
+                $layer = $this->extractAt($offset);
                 $this->resource->setIteratorIndex($offset);
                 $this->resource->setFormat($formatInfo->getID());
 

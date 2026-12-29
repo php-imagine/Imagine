@@ -13,6 +13,9 @@ namespace Imagine\Image\Metadata;
 
 /**
  * The container of the data extracted from metadata.
+ *
+ * @implements \ArrayAccess<string, mixed>
+ * @implements \IteratorAggregate<string, mixed>
  */
 class MetadataBag implements \ArrayAccess, \IteratorAggregate, \Countable
 {
@@ -60,7 +63,7 @@ class MetadataBag implements \ArrayAccess, \IteratorAggregate, \Countable
      *
      * @see \IteratorAggregate::getIterator()
      *
-     * @return \ArrayIterator
+     * @return \ArrayIterator<string, mixed>
      */
     #[\ReturnTypeWillChange]
     public function getIterator()

@@ -13,6 +13,9 @@ namespace Imagine\Image;
 
 /**
  * The layers interface.
+ *
+ * @extends \Iterator<int, \Imagine\Image\ImageInterface>
+ * @extends \ArrayAccess<int, \Imagine\Image\ImageInterface>
  */
 interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
 {
