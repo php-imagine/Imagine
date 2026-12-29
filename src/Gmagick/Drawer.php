@@ -117,10 +117,10 @@ final class Drawer implements DrawerInterface, InfoProvider
             if ($fill) {
                 $chord->setfillcolor(new \GmagickPixel((string) $color));
             } else {
-                $x1 = round($x + $width / 2 * cos(deg2rad($start)));
-                $y1 = round($y + $height / 2 * sin(deg2rad($start)));
-                $x2 = round($x + $width / 2 * cos(deg2rad($end)));
-                $y2 = round($y + $height / 2 * sin(deg2rad($end)));
+                $x1 = (int) round($x + $width / 2 * cos(deg2rad($start)));
+                $y1 = (int) round($y + $height / 2 * sin(deg2rad($start)));
+                $x2 = (int) round($x + $width / 2 * cos(deg2rad($end)));
+                $y2 = (int) round($y + $height / 2 * sin(deg2rad($end)));
 
                 $this->line(new Point($x1, $y1), new Point($x2, $y2), $color, $thickness);
 
@@ -244,10 +244,10 @@ final class Drawer implements DrawerInterface, InfoProvider
         $width = $size->getWidth();
         $height = $size->getHeight();
 
-        $x1 = round($center->getX() + $width / 2 * cos(deg2rad($start)));
-        $y1 = round($center->getY() + $height / 2 * sin(deg2rad($start)));
-        $x2 = round($center->getX() + $width / 2 * cos(deg2rad($end)));
-        $y2 = round($center->getY() + $height / 2 * sin(deg2rad($end)));
+        $x1 = (int) round($center->getX() + $width / 2 * cos(deg2rad($start)));
+        $y1 = (int) round($center->getY() + $height / 2 * sin(deg2rad($start)));
+        $x2 = (int) round($center->getX() + $width / 2 * cos(deg2rad($end)));
+        $y2 = (int) round($center->getY() + $height / 2 * sin(deg2rad($end)));
 
         if ($fill) {
             $this->chord($center, $size, $start, $end, $color, true, $thickness);

@@ -112,8 +112,8 @@ final class Drawer implements DrawerInterface, InfoProvider
             if ($fill) {
                 $this->setFillColor($chord, $color);
             } else {
-                $from = new Point(round($x + $width / 2 * cos(deg2rad($start))), round($y + $height / 2 * sin(deg2rad($start))));
-                $to = new Point(round($x + $width / 2 * cos(deg2rad($end))), round($y + $height / 2 * sin(deg2rad($end))));
+                $from = new Point((int) round($x + $width / 2 * cos(deg2rad($start))), (int) round($y + $height / 2 * sin(deg2rad($start))));
+                $to = new Point((int) round($x + $width / 2 * cos(deg2rad($end))), (int) round($y + $height / 2 * sin(deg2rad($end))));
                 $this->line($from, $to, $color, $thickness);
                 $chord->setFillColor('transparent');
             }
@@ -246,10 +246,10 @@ final class Drawer implements DrawerInterface, InfoProvider
         $width = $size->getWidth();
         $height = $size->getHeight();
 
-        $x1 = round($center->getX() + $width / 2 * cos(deg2rad($start)));
-        $y1 = round($center->getY() + $height / 2 * sin(deg2rad($start)));
-        $x2 = round($center->getX() + $width / 2 * cos(deg2rad($end)));
-        $y2 = round($center->getY() + $height / 2 * sin(deg2rad($end)));
+        $x1 = (int) round($center->getX() + $width / 2 * cos(deg2rad($start)));
+        $y1 = (int) round($center->getY() + $height / 2 * sin(deg2rad($start)));
+        $x2 = (int) round($center->getX() + $width / 2 * cos(deg2rad($end)));
+        $y2 = (int) round($center->getY() + $height / 2 * sin(deg2rad($end)));
 
         if ($fill) {
             $this->chord($center, $size, $start, $end, $color, true, $thickness);
