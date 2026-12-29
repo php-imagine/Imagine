@@ -31,6 +31,7 @@ class ErrorHandling
     {
         set_error_handler(
             function () {
+                return true;
             },
             $flags
         );
@@ -61,6 +62,8 @@ class ErrorHandling
                 if (error_reporting() !== 0) {
                     throw new RuntimeException($errstr, $errno, new ErrorException($errstr, 0, $errno, $errfile, $errline));
                 }
+
+                return true;
             },
             $flags
         );
