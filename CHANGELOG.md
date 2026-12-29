@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the colors created by the Grayscale palette without specifying the alpha: they were fully transparent instead of opaque (#918, @mlocati)
 - Add the `getLength()` method to the linear gradients (#917, @mlocati)
 - Fix `fill()` with opaque gradients with the Imagick driver: the length of the gradients was ignored, and custom linear gradients were drawn as vertical ones (#917, @mlocati)
 - Fix `fill()` with opaque horizontal gradients with the Imagick driver: the start and end colors were swapped (#916, @mlocati)
