@@ -33,7 +33,7 @@ class DriverInfo extends AbstractInfo
         $m = null;
         $driverRawVersion = PHP_VERSION;
         $driverSemverVersion = defined('PHP_MAJOR_VERSION') ? implode('.', array(PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_RELEASE_VERSION)) : '';
-        $engineRawVersion = is_string(GD_VERSION) ? GD_VERSION : '';
+        $engineRawVersion = GD_VERSION;
         $engineSemverVersion = preg_match('/^.*?(\d+\.\d+\.\d+)/', $engineRawVersion, $m) ? $m[1] : '';
         parent::__construct($driverRawVersion, $driverSemverVersion, $engineRawVersion, $engineSemverVersion);
     }
