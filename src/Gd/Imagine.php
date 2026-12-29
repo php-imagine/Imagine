@@ -81,7 +81,7 @@ class Imagine extends AbstractImagine implements InfoProvider
             throw new InvalidArgumentException('GD driver only supports RGB colors');
         }
 
-        $index = imagecolorallocatealpha($resource, $color->getRed(), $color->getGreen(), $color->getBlue(), round(127 * (100 - $color->getAlpha()) / 100));
+        $index = imagecolorallocatealpha($resource, $color->getRed(), $color->getGreen(), $color->getBlue(), (int) round(127 * (100 - $color->getAlpha()) / 100));
 
         if ($index === false) {
             throw new RuntimeException('Unable to allocate color');
