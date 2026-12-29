@@ -660,7 +660,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Performs save or show operation using one of GD's image... functions.
      *
      * @param \Imagine\Image\Format $format
-     * @param array $options
+     * @param array<string, mixed> $options
      * @param string $filename
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -829,11 +829,11 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * @param \Imagine\Image\Format $format
-     * @param array $options
+     * @param array<string, mixed> $options
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function finalizeOptions(Format $format, array $options)
     {

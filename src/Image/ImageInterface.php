@@ -211,7 +211,7 @@ interface ImageInterface extends ManipulatorInterface
      * Returns the image content as a binary string.
      *
      * @param string $format
-     * @param array $options
+     * @param array<string, mixed> $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *

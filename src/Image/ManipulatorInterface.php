@@ -121,7 +121,7 @@ interface ManipulatorInterface
      * Please remark that bmp is supported by the GD driver only since PHP 7.2.
      *
      * @param string $path
-     * @param array $options
+     * @param array<string, mixed> $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -133,7 +133,7 @@ interface ManipulatorInterface
      * Outputs the image content.
      *
      * @param string $format
-     * @param array $options
+     * @param array<string, mixed> $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *
