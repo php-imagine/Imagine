@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- `AbstractImagine::checkPath()` now throws an InvalidArgumentException when it receives an object without a `__toString` method (#965, @mlocati)
 - Color strings that aren't 3 or 6 hexadecimal digits, optionally preceded by a single `#`, are now rejected with an InvalidArgumentException: invalid characters were ignored, and multiple leading `#` were accepted (#962, @mlocati)
 - Fix the number of elements of the `Imagine\Utils\Matrix` instances created with a non-integer width or height (#959, @mlocati)
 - Fix the delay of animated images (Gmagick, Imagick) and the resolution in pixels per centimeter (GD): they were truncated instead of rounded, and PHP 8.1+ raised a deprecation (#956, @mlocati)
