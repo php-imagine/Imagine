@@ -139,12 +139,10 @@ class ColorParser
 
                 return $components;
             } else {
-                $color = ltrim($color, '#');
-
-                if (strlen($color) !== 3 && strlen($color) !== 6) {
+                if (!preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6})$/Di', $color, $matches)) {
                     throw new InvalidArgumentException(sprintf('Color must be a hex value in regular (6 characters) or short (3 characters) notation, "%s" given', $color));
                 }
-
+                $color = $matches[1];
                 if (strlen($color) === 3) {
                     $color = $color[0] . $color[0] . $color[1] . $color[1] . $color[2] . $color[2];
                 }

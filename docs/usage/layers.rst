@@ -176,7 +176,7 @@ This one adds some text on frames :
     $i = 0;
     foreach ($image->layers() as $layer) {
         $layer->draw()
-              ->text($i, new Font('coolfont.ttf', 12, $image->palette()->color('white')), new Point(10, 10));
+              ->text($i, new Font('coolfont.ttf', 12, $image->palette()->color('fff')), new Point(10, 10));
         $i++;
     }
 

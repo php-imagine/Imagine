@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Color strings that aren't 3 or 6 hexadecimal digits, optionally preceded by a single `#`, are now rejected with an InvalidArgumentException: invalid characters were ignored, and multiple leading `#` were accepted (#962, @mlocati)
 - Fix the number of elements of the `Imagine\Utils\Matrix` instances created with a non-integer width or height (#959, @mlocati)
 - Fix the delay of animated images (Gmagick, Imagick) and the resolution in pixels per centimeter (GD): they were truncated instead of rounded, and PHP 8.1+ raised a deprecation (#956, @mlocati)
 - The GD driver now throws a RuntimeException instead of a misleading InvalidArgumentException when it can't determine the size of a text (#954, @mlocati)
