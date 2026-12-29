@@ -106,7 +106,7 @@ class ExifMetadataReader extends AbstractMetadataReader
      *
      * @param string $data
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function doReadData($data)
     {
@@ -132,7 +132,7 @@ class ExifMetadataReader extends AbstractMetadataReader
      *
      * @param string|resource $path the path to the file, the data-URI representation or a stream
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function extract($path)
     {

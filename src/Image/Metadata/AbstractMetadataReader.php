@@ -65,7 +65,7 @@ abstract class AbstractMetadataReader implements MetadataReaderInterface
      *
      * @param resource|\Imagine\File\LoaderInterface $resource
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function getStreamMetadata($resource)
     {
@@ -93,7 +93,7 @@ abstract class AbstractMetadataReader implements MetadataReaderInterface
      *
      * @param string|\Imagine\File\LoaderInterface $file
      *
-     * @return array An associative array of metadata
+     * @return array<string, mixed> An associative array of metadata
      */
     abstract protected function extractFromFile($file);
 
@@ -102,7 +102,7 @@ abstract class AbstractMetadataReader implements MetadataReaderInterface
      *
      * @param string $data
      *
-     * @return array An associative array of metadata
+     * @return array<string, mixed> An associative array of metadata
      */
     abstract protected function extractFromData($data);
 
@@ -111,7 +111,7 @@ abstract class AbstractMetadataReader implements MetadataReaderInterface
      *
      * @param resource $resource
      *
-     * @return array An associative array of metadata
+     * @return array<string, mixed> An associative array of metadata
      */
     abstract protected function extractFromStream($resource);
 }
