@@ -17,22 +17,22 @@ use Imagine\Image\Palette\RGB as RGBPalette;
 final class RGB implements ColorInterface
 {
     /**
-     * @var int
+     * @var int<0, 255>
      */
     private $r;
 
     /**
-     * @var int
+     * @var int<0, 255>
      */
     private $g;
 
     /**
-     * @var int
+     * @var int<0, 255>
      */
     private $b;
 
     /**
-     * @var int
+     * @var int<0, 100>
      */
     private $alpha;
 
@@ -75,7 +75,7 @@ final class RGB implements ColorInterface
     /**
      * Returns RED value of the color (from 0 to 255).
      *
-     * @return int
+     * @return int<0, 255>
      */
     public function getRed()
     {
@@ -85,7 +85,7 @@ final class RGB implements ColorInterface
     /**
      * Returns GREEN value of the color (from 0 to 255).
      *
-     * @return int
+     * @return int<0, 255>
      */
     public function getGreen()
     {
@@ -95,7 +95,7 @@ final class RGB implements ColorInterface
     /**
      * Returns BLUE value of the color (from 0 to 255).
      *
-     * @return int
+     * @return int<0, 255>
      */
     public function getBlue()
     {
@@ -117,7 +117,7 @@ final class RGB implements ColorInterface
      *
      * @see \Imagine\Image\Palette\Color\ColorInterface::getAlpha()
      *
-     * @return int
+     * @return int<0, 100>
      */
     public function getAlpha()
     {

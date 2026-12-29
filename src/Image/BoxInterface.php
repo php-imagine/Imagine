@@ -19,14 +19,14 @@ interface BoxInterface
     /**
      * Gets box height.
      *
-     * @return int
+     * @return int<1, max>
      */
     public function getHeight();
 
     /**
      * Gets box width.
      *
-     * @return int
+     * @return int<1, max>
      */
     public function getWidth();
 

@@ -26,14 +26,14 @@ class Matrix
     /**
      * The matrix width.
      *
-     * @var int
+     * @var int<1, max>
      */
     protected $width;
 
     /**
      * The matrix height.
      *
-     * @var int
+     * @var int<1, max>
      */
     protected $height;
 
@@ -49,14 +49,16 @@ class Matrix
      */
     public function __construct($width, $height, $elements = array())
     {
-        $this->width = (int) round($width);
-        if ($this->width < 1) {
+        $width = (int) round($width);
+        if ($width < 1) {
             throw new InvalidArgumentException('width has to be > 0');
         }
-        $this->height = (int) round($height);
-        if ($this->height < 1) {
+        $height = (int) round($height);
+        if ($height < 1) {
             throw new InvalidArgumentException('height has to be > 0');
         }
+        $this->width = $width;
+        $this->height = $height;
         $expectedElements = $this->width * $this->height;
         $providedElements = count($elements);
         if ($providedElements > $expectedElements) {
@@ -74,7 +76,7 @@ class Matrix
     /**
      * Get the matrix width.
      *
-     * @return int
+     * @return int<1, max>
      */
     public function getWidth()
     {
@@ -84,7 +86,7 @@ class Matrix
     /**
      * Get the matrix height.
      *
-     * @return int
+     * @return int<1, max>
      */
     public function getHeight()
     {
