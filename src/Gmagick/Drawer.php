@@ -432,6 +432,8 @@ final class Drawer implements DrawerInterface, InfoProvider
      * @param array|null $annotation the arguments of annotateimage() (except the first one), if $draw is used to draw text
      *
      * @throws \GmagickException
+     *
+     * @return void
      */
     private function drawImage(\GmagickDraw $draw, ColorInterface $color, ?array $annotation = null)
     {

@@ -472,6 +472,8 @@ final class Drawer implements DrawerInterface, InfoProvider
     /**
      * @param \ImagickDraw $draw
      * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     *
+     * @return void
      */
     private function setFillColor(\ImagickDraw $draw, ColorInterface $color)
     {
@@ -485,6 +487,8 @@ final class Drawer implements DrawerInterface, InfoProvider
     /**
      * @param \ImagickDraw $draw
      * @param \Imagine\Image\Palette\Color\ColorInterface $color
+     *
+     * @return void
      */
     private function setStrokeColor(\ImagickDraw $draw, ColorInterface $color)
     {

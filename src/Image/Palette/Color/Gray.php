@@ -159,6 +159,8 @@ final class Gray implements ColorInterface
      * @param int $alpha
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setAlpha($alpha)
     {
@@ -175,6 +177,8 @@ final class Gray implements ColorInterface
      * @param int[] $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setColor(array $color)
     {

@@ -77,6 +77,8 @@ abstract class AbstractInfo implements Info
      * @param int $feature The feature to be checked (see the Info::FEATURE_... constants)
      *
      * @throws \Imagine\Exception\NotSupportedException if any of the requested features is not supported
+     *
+     * @return void
      */
     abstract protected function checkFeature($feature);
 

@@ -138,6 +138,8 @@ final class Image extends AbstractImage implements InfoProvider
      * layers (if any) since they wrap the replaced instance.
      *
      * @param \Imagick $imagick
+     *
+     * @return void
      */
     private function setImagick(\Imagick $imagick)
     {
@@ -548,6 +550,8 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * @param array $options
      * @param string $path
+     *
+     * @return void
      */
     private function prepareOutput(array $options, $path = null)
     {
@@ -585,6 +589,8 @@ final class Image extends AbstractImage implements InfoProvider
      * Mark the image as having the normal orientation, if its metadata say so (see the Autorotate filter).
      *
      * The orientation read from the source file would otherwise be saved.
+     *
+     * @return void
      */
     private function applyNormalOrientation()
     {
@@ -962,6 +968,8 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * Flatten the image.
+     *
+     * @return void
      */
     private function flatten()
     {
@@ -1393,6 +1401,8 @@ final class Image extends AbstractImage implements InfoProvider
      * Performs optimized gradient fill for opaque horizontal and vertical gradients.
      *
      * @param \Imagine\Image\Fill\Gradient\Linear $fill
+     *
+     * @return void
      */
     private function applyFastLinear(Linear $fill)
     {
@@ -1424,6 +1434,8 @@ final class Image extends AbstractImage implements InfoProvider
      * @param int $rotation the degrees to rotate the generated image by
      *
      * @throws \ImagickException
+     *
+     * @return void
      */
     private function compositePseudoImage($columns, $rows, $pseudoImage, $rotation = 0)
     {
@@ -1444,6 +1456,8 @@ final class Image extends AbstractImage implements InfoProvider
      * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setColorspace(PaletteInterface $palette)
     {

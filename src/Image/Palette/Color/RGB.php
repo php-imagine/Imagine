@@ -211,6 +211,8 @@ final class RGB implements ColorInterface
      * @param int $alpha
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setAlpha($alpha)
     {
@@ -229,6 +231,8 @@ final class RGB implements ColorInterface
      * @param array $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setColor(array $color)
     {

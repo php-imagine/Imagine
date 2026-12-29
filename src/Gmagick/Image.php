@@ -320,6 +320,8 @@ final class Image extends AbstractImage implements InfoProvider
      * @param string $path
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function applyImageOptions(\Gmagick $image, array $options, $path)
     {
@@ -730,6 +732,8 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * @param array $options
      * @param string $path
+     *
+     * @return void
      */
     private function prepareOutput(array $options, $path = null)
     {
@@ -766,6 +770,8 @@ final class Image extends AbstractImage implements InfoProvider
      * Mark the image as having the normal orientation, if its metadata say so (see the Autorotate filter).
      *
      * The orientation read from the source file would otherwise be saved.
+     *
+     * @return void
      */
     private function applyNormalOrientation()
     {
@@ -1014,6 +1020,8 @@ final class Image extends AbstractImage implements InfoProvider
      * Make sure that GraphicsMagick stores the transparency that we are going to add to the current frame.
      *
      * @throws \GmagickException
+     *
+     * @return void
      */
     private function activateAlphaChannel()
     {
@@ -1289,6 +1297,8 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * Flatten the image.
+     *
+     * @return void
      */
     private function flatten()
     {
@@ -1373,6 +1383,8 @@ final class Image extends AbstractImage implements InfoProvider
      * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setColorspace(PaletteInterface $palette)
     {

@@ -177,6 +177,8 @@ interface Info
      * Check if the current driver/engine version combination is supported.
      *
      * @throws \Imagine\Exception\NotSupportedException if the version combination is not supported
+     *
+     * @return void
      */
     public function checkVersionIsSupported();
 
@@ -188,6 +190,8 @@ interface Info
      * - for imagick: it's the version of the imagick PHP extension.
      *
      * @param bool $raw if false the result will be in the format <major>.<minor>.<patch>, if TRUE the result will be the raw version
+     *
+     * @return string
      */
     public function getDriverVersion($raw = false);
 
@@ -199,6 +203,8 @@ interface Info
      * - for imagick: it's the version of the ImageMagick.
      *
      * @param bool $raw if false the result will be in the format <major>.<minor>.<patch>, if TRUE the result will be the raw version
+     *
+     * @return string
      */
     public function getEngineVersion($raw = false);
 
@@ -217,6 +223,8 @@ interface Info
      * @param int|int[] $features The features to be checked (see the Info::FEATURE_... constants)
      *
      * @throws \Imagine\Exception\NotSupportedException if any of the requested features is not supported
+     *
+     * @return void
      */
     public function requireFeature($features);
 
@@ -242,6 +250,8 @@ interface Info
      * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\NotSupportedException if the palette is not supported
+     *
+     * @return void
      */
     public function requirePaletteSupport(PaletteInterface $palette);
 

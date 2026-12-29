@@ -221,6 +221,8 @@ final class CMYK implements ColorInterface
      * @param int[] $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
+     *
+     * @return void
      */
     private function setColor(array $color)
     {

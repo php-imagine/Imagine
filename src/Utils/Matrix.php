@@ -97,6 +97,8 @@ class Matrix
      * @param int $x
      * @param int $y
      * @param int|float $value
+     *
+     * @return void
      */
     public function setElementAt($x, $y, $value)
     {

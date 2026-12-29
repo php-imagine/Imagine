@@ -107,6 +107,8 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
      * Check the settings argument in thumbnail() method.
      *
      * @param int $settings
+     *
+     * @return int
      */
     private function checkThumbnailSettings($settings)
     {
