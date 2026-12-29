@@ -324,9 +324,11 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
             throw new InvalidArgumentException(sprintf('A polygon must consist of at least 3 points, %d given', count($coordinates)));
         }
 
-        $points = call_user_func_array('array_merge', array_map(function (PointInterface $p) {
-            return array($p->getX(), $p->getY());
-        }, $coordinates));
+        $points = array();
+        foreach ($coordinates as $coordinate) {
+            $points[] = $coordinate->getX();
+            $points[] = $coordinate->getY();
+        }
 
         if ($fill) {
             $callback = 'imagefilledpolygon';
