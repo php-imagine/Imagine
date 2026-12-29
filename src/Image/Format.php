@@ -139,7 +139,7 @@ class Format
         $class = new ReflectionClass(get_called_class());
         $formats = array();
         foreach ($class->getConstants() as $constantName => $constantValue) {
-            if (strpos($constantName, 'ID_') === 0) {
+            if (strpos($constantName, 'ID_') === 0 && is_string($constantValue)) {
                 $formats[] = static::create($constantValue);
             }
         }

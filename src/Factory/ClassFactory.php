@@ -62,14 +62,25 @@ class ClassFactory implements ClassFactoryInterface
     {
         switch ($handle) {
             case self::HANDLE_GD:
-                return $this->finalize(new \Imagine\Gd\Drawer($resource));
+                if (is_resource($resource) || $resource instanceof \GdImage) {
+                    return $this->finalize(new \Imagine\Gd\Drawer($resource));
+                }
+                break;
             case self::HANDLE_GMAGICK:
-                return $this->finalize(new \Imagine\Gmagick\Drawer($resource));
+                if ($resource instanceof \Gmagick) {
+                    return $this->finalize(new \Imagine\Gmagick\Drawer($resource));
+                }
+                break;
             case self::HANDLE_IMAGICK:
-                return $this->finalize(new \Imagine\Imagick\Drawer($resource));
+                if ($resource instanceof \Imagick) {
+                    return $this->finalize(new \Imagine\Imagick\Drawer($resource));
+                }
+                break;
             default:
                 throw new InvalidArgumentException(sprintf('Unrecognized handle %s in %s', $handle, __FUNCTION__));
         }
+
+        throw new InvalidArgumentException(sprintf('The handle %s does not support the resource type %s in %s', $handle, is_object($resource) ? get_class($resource) : gettype($resource), __FUNCTION__));
     }
 
     /**
@@ -111,14 +122,25 @@ class ClassFactory implements ClassFactoryInterface
     {
         switch ($handle) {
             case self::HANDLE_GD:
-                return $this->finalize(new \Imagine\Gd\Effects($resource));
+                if (is_resource($resource) || $resource instanceof \GdImage) {
+                    return $this->finalize(new \Imagine\Gd\Effects($resource));
+                }
+                break;
             case self::HANDLE_GMAGICK:
-                return $this->finalize(new \Imagine\Gmagick\Effects($resource));
+                if ($resource instanceof \Gmagick) {
+                    return $this->finalize(new \Imagine\Gmagick\Effects($resource));
+                }
+                break;
             case self::HANDLE_IMAGICK:
-                return $this->finalize(new \Imagine\Imagick\Effects($resource));
+                if ($resource instanceof \Imagick) {
+                    return $this->finalize(new \Imagine\Imagick\Effects($resource));
+                }
+                break;
             default:
                 throw new InvalidArgumentException(sprintf('Unrecognized handle %s in %s', $handle, __FUNCTION__));
         }
+
+        throw new InvalidArgumentException(sprintf('The handle %s does not support the resource type %s in %s', $handle, is_object($resource) ? get_class($resource) : gettype($resource), __FUNCTION__));
     }
 
     /**
@@ -130,14 +152,25 @@ class ClassFactory implements ClassFactoryInterface
     {
         switch ($handle) {
             case self::HANDLE_GD:
-                return $this->finalize(new \Imagine\Gd\Image($resource, $palette, $metadata));
+                if (is_resource($resource) || $resource instanceof \GdImage) {
+                    return $this->finalize(new \Imagine\Gd\Image($resource, $palette, $metadata));
+                }
+                break;
             case self::HANDLE_GMAGICK:
-                return $this->finalize(new \Imagine\Gmagick\Image($resource, $palette, $metadata));
+                if ($resource instanceof \Gmagick) {
+                    return $this->finalize(new \Imagine\Gmagick\Image($resource, $palette, $metadata));
+                }
+                break;
             case self::HANDLE_IMAGICK:
-                return $this->finalize(new \Imagine\Imagick\Image($resource, $palette, $metadata));
+                if ($resource instanceof \Imagick) {
+                    return $this->finalize(new \Imagine\Imagick\Image($resource, $palette, $metadata));
+                }
+                break;
             default:
                 throw new InvalidArgumentException(sprintf('Unrecognized handle %s in %s', $handle, __FUNCTION__));
         }
+
+        throw new InvalidArgumentException(sprintf('The handle %s does not support the resource type %s in %s', $handle, is_object($resource) ? get_class($resource) : gettype($resource), __FUNCTION__));
     }
 
     /**
