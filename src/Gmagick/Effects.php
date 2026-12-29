@@ -113,6 +113,8 @@ class Effects implements EffectsInterface, InfoProvider
     public function colorize(ColorInterface $color)
     {
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORIZEIMAGE);
+
+        return $this;
     }
 
     /**
@@ -123,6 +125,8 @@ class Effects implements EffectsInterface, InfoProvider
     public function sharpen()
     {
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_SHARPENIMAGE);
+
+        return $this;
     }
 
     /**
