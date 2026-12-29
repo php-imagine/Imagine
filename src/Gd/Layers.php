@@ -122,7 +122,7 @@ class Layers extends AbstractLayers implements InfoProvider
      *
      * @see \Iterator::key()
      *
-     * @return mixed
+     * @return int
      */
     #[\ReturnTypeWillChange]
     public function key()

@@ -38,7 +38,7 @@ interface ImagineInterface extends ClassFactoryAwareInterface
     /**
      * Opens an existing image from $path.
      *
-     * @param string|\Imagine\File\LoaderInterface|mixed $path the file path, a LoaderInterface instance, or an object whose string representation is the image path
+     * @param string|\Imagine\File\LoaderInterface|object $path the file path, a LoaderInterface instance, or an object whose string representation is the image path
      *
      * @throws \Imagine\Exception\NotFoundException if the file does not exist
      * @throws \Imagine\Exception\InvalidArgumentException if $path is not valid, or if the file can not be read

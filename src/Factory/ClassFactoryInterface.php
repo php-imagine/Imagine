@@ -62,7 +62,7 @@ interface ClassFactoryInterface
     /**
      * Create a new instance of a file loader.
      *
-     * @param string|mixed $path
+     * @param string|object $path
      *
      * @return \Imagine\File\LoaderInterface
      */
@@ -73,7 +73,7 @@ interface ClassFactoryInterface
      *
      * @param string $handle The handle that identifies the manipulation library (one of the HANDLE_... constants, or your own implementation).
      * @param \Imagine\Image\ImageInterface $image
-     * @param mixed|null $initialKey the key of the initially selected layer
+     * @param int|null $initialKey the key of the initially selected layer
      *
      * @return \Imagine\Image\LayersInterface
      */

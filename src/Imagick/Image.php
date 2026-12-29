@@ -1558,7 +1558,7 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param mixed|null $initialKey the key of the initially selected layer
+     * @param int|null $initialKey the key of the initially selected layer
      *
      * @throws \Imagine\Exception\RuntimeException if the class factory does not create the layers of this driver
      *
