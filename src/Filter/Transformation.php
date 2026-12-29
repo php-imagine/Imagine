@@ -39,26 +39,26 @@ use Imagine\Image\PointInterface;
 final class Transformation implements FilterInterface, ManipulatorInterface
 {
     /**
-     * @var array[\Imagine\Filter\FilterInterface[]]
+     * @var \Imagine\Filter\FilterInterface[][] the filters, grouped by priority
      */
     private $filters = array();
 
     /**
-     * @var array[\Imagine\Filter\FilterInterface[]]|null
+     * @var \Imagine\Filter\FilterInterface[]|null
      */
     private $sorted;
 
     /**
      * An ImagineInterface instance.
      *
-     * @var \Imagine\Image\ImageInterface|null
+     * @var \Imagine\Image\ImagineInterface|null
      */
     private $imagine;
 
     /**
      * Class constructor.
      *
-     * @param \Imagine\Image\ImageInterface|null $imagine An ImagineInterface instance
+     * @param \Imagine\Image\ImagineInterface|null $imagine An ImagineInterface instance
      */
     public function __construct(?ImagineInterface $imagine = null)
     {
