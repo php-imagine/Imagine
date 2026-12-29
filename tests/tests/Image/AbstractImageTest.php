@@ -17,6 +17,7 @@ use Imagine\Exception\NotSupportedException;
 use Imagine\Filter\Basic\Autorotate;
 use Imagine\Image\Box;
 use Imagine\Image\Fill\Gradient\Horizontal;
+use Imagine\Image\Fill\Gradient\Vertical;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\ExifMetadataReader;
@@ -1109,6 +1110,37 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $reloaded = $imagine->load($image->get('png'));
         $this->assertColorSimilar($palette->color('#f00', 20), $reloaded->getColorAt(new Point(0, 0)), '', 1);
         $this->assertColorSimilar($palette->color('#19e600', 74), $reloaded->getColorAt(new Point(9, 0)), '', 1);
+    }
+
+    /**
+     * @dataProvider provideOpaqueGradients
+     *
+     * @param \Imagine\Image\Fill\Gradient\Linear $fill
+     * @param \Imagine\Image\PointInterface $first
+     * @param \Imagine\Image\PointInterface $last
+     */
+    public function testFillWithOpaqueGradient($fill, $first, $last)
+    {
+        $image = $this->getImagine()->create(new Box(40, 20))->fill($fill);
+
+        $this->assertColorSimilar($fill->getStart(), $image->getColorAt($first), '', 1);
+        // The last pixel may be one step before the end color
+        $this->assertColorSimilar($fill->getEnd(), $image->getColorAt($last), '', 20);
+    }
+
+    /**
+     * @return array[]
+     */
+    public function provideOpaqueGradients()
+    {
+        $palette = new RGB();
+        $start = $palette->color('#f00');
+        $end = $palette->color('#00f');
+
+        return array(
+            array(new Horizontal(40, $start, $end), new Point(0, 10), new Point(39, 10)),
+            array(new Vertical(20, $start, $end), new Point(20, 0), new Point(20, 19)),
+        );
     }
 
     public function testImageCreatedAlpha()
