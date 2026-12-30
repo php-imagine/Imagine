@@ -11,6 +11,7 @@
 
 namespace Imagine\Test\Gd;
 
+use Imagine\Exception\InvalidArgumentException;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Gd\DriverInfo;
 use Imagine\Gd\Imagine;
@@ -131,6 +132,28 @@ class ImageTest extends AbstractImageTest
             'resolution-y' => 59,
         ));
         $this->assertSame(array(150, 150), imageresolution(imagecreatefrompng($outfile)));
+    }
+
+    public function testSaveWithoutExtensionFromImageCreationShouldFail()
+    {
+        $image = $this->getImagine()->create(new Box(20, 20));
+        $path = $this->getTemporaryFilename('');
+        $errors = array();
+        $exception = null;
+        set_error_handler(function ($level, $message) use (&$errors) {
+            $errors[] = $message;
+
+            return true;
+        });
+        try {
+            $image->save($path);
+        } catch (InvalidArgumentException $x) {
+            $exception = $x;
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertNotNull($exception);
+        $this->assertSame(array(), $errors);
     }
 
     /**

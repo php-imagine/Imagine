@@ -3,6 +3,7 @@
 ### NEXT (YYYY-MM-DD)
 - Fix saving WebP images with the Imagick driver when the `webp_lossless` option is `false` (#978, @mlocati)
 - Fix drawing polygons with the GD driver in PHP 8+ when the array of the coordinates has string keys (#971, @mlocati)
+- Fix a PHP 8.1+ deprecation when the GD driver saves a new image to a path without extension and without the `format` option (#979, @mlocati)
 - `AbstractImagine::checkPath()` now throws an InvalidArgumentException when it receives an object without a `__toString` method (#965, @mlocati)
 - Color strings that aren't 3 or 6 hexadecimal digits, optionally preceded by a single `#`, are now rejected with an InvalidArgumentException: invalid characters were ignored, and multiple leading `#` were accepted (#962, @mlocati)
 - Fix the number of elements of the `Imagine\Utils\Matrix` instances created with a non-integer width or height (#959, @mlocati)
