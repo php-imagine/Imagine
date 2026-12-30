@@ -73,7 +73,7 @@ class AnimatedGif
     }
 
     /**
-     * @param callable $read a function that receives an offset and a length, and returns the bytes found there
+     * @param callable(int, int<1, max>): string $read a function that receives an offset and a length, and returns the bytes found there
      *
      * @return int|null NULL if the data is not a GIF that contains the loop count
      */
