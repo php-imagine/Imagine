@@ -51,6 +51,7 @@ final class Font extends AbstractFont implements InfoProvider
         }
 
         $angle = -1 * $angle;
+        /** @var int[]|false $info */
         $info = imageftbbox($this->size, $angle, $fontfile, $string);
         if ($info === false) {
             throw new RuntimeException('Unable to determine the size of the text');
