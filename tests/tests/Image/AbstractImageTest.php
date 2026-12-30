@@ -199,6 +199,17 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->save();
     }
 
+    public function testWebpLosslessCanBeDisabled()
+    {
+        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_WEBP)) {
+            $this->markTestSkipped('The WebP format is not supported');
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
+        $lossy = $image->get(Format::ID_WEBP, array('webp_lossless' => false));
+        $lossless = $image->get(Format::ID_WEBP, array('webp_lossless' => true));
+        $this->assertLessThan(strlen($lossless), strlen($lossy));
+    }
+
     public function provideFromAndToPalettes()
     {
         return array(
