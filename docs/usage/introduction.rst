@@ -13,22 +13,13 @@ Installation
 The recommended way to install Imagine is through `Composer`_.
 Composer is a dependency management library for PHP.
 
-Here is an example of composer project configuration that requires imagine
-version 0.5.
-
-.. code-block:: json
-
-    {
-        "require": {
-            "imagine/imagine": "~0.5.0"
-        }
-    }
-
-Install the dependencies using composer.phar and use Imagine :
+Install Imagine using Composer:
 
 .. code-block:: none
 
-    php composer.phar install
+    composer require imagine/imagine
+
+Then load the Composer autoloader and use Imagine:
 
 .. code-block:: php
 
@@ -210,7 +201,7 @@ Five options groups are currently supported : quality, resolution, flatten, alph
    Default values are 75 for Jpeg quality, 7 for Png compression level, 75 for webp quality and 72 dpi for x/y-resolution.
 
 .. NOTE::
-   GD does support resolution options group only with PHP 7 >= 7.2, PHP 8
+   With the GD driver, the resolution options require PHP 7.2 or later.
 
 The following example demonstrates the basic quality settings.
 

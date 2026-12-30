@@ -6,7 +6,7 @@
 Welcome to Imagine's documentation!
 ===================================
 
-Imagine is a OOP library for image manipulation built in PHP 5.3 using the latest best practices and thoughtful design that should allow for decoupled and unit-testable code.
+Imagine is an OOP library for image manipulation using the latest best practices and thoughtful design that should allow for decoupled and unit-testable code.
 
 .. code-block:: php
 
