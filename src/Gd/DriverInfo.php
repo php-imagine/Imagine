@@ -14,6 +14,8 @@ use Imagine\Image\Palette\RGB;
  * Provide information and features supported by the GD graphics driver.
  *
  * @since 1.3.0
+ *
+ * @phpstan-consistent-constructor
  */
 class DriverInfo extends AbstractInfo
 {

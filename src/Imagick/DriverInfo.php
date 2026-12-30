@@ -11,6 +11,8 @@ use Imagine\Image\FormatList;
  * Provide information and features supported by the Imagick graphics driver.
  *
  * @since 1.3.0
+ *
+ * @phpstan-consistent-constructor
  */
 class DriverInfo extends AbstractInfo
 {

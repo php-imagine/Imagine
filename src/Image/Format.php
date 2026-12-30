@@ -68,7 +68,7 @@ class Format
      * @param string $canonicalFileExtension
      * @param string[] $alternativeIDs
      */
-    private function __construct($id, $mimeType, $canonicalFileExtension, $alternativeIDs = array())
+    final private function __construct($id, $mimeType, $canonicalFileExtension, $alternativeIDs = array())
     {
         $this->id = $id;
         $this->mimeType = $mimeType;
