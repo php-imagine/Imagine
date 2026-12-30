@@ -15,6 +15,20 @@ use Imagine\Image\Metadata\ExifMetadataReader;
 
 class ExifMetadataReaderTest extends MetadataReaderTestCase
 {
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Test\ImagineTestCaseBase::setUpBase()
+     */
+    protected function setUpBase()
+    {
+        parent::setUpBase();
+        $whyNot = ExifMetadataReader::getUnsupportedReason();
+        if ($whyNot !== '') {
+            $this->markTestSkipped($whyNot);
+        }
+    }
+
     protected function getReader()
     {
         return new ExifMetadataReader();

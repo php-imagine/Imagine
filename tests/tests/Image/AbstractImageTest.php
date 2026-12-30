@@ -1095,7 +1095,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $result = array(
             array(IMAGINE_TEST_FIXTURESFOLDER . '/100-percent-black.png'),
         );
-        if ($this->getImagine() instanceof \Imagine\Imagick\Imagine) {
+        // Data providers run before the tests of a missing driver are skipped: do not create the driver here
+        if (static::getDriverInfo(false) instanceof \Imagine\Imagick\DriverInfo) {
             $result[] = array(IMAGINE_TEST_FIXTURESFOLDER . '/example.svg');
         }
 
