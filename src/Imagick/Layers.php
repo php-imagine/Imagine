@@ -130,6 +130,7 @@ class Layers extends AbstractLayers implements InfoProvider
      */
     private static function canCreateAnimatedWebp()
     {
+        /** @var bool|null $result */
         static $result;
         if ($result === null) {
             try {

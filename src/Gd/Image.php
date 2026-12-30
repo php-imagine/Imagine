@@ -603,6 +603,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function interlace($scheme)
     {
+        /** @var array<string, int> $supportedInterlaceSchemes */
         static $supportedInterlaceSchemes = array(
             ImageInterface::INTERLACE_NONE => 0,
             ImageInterface::INTERLACE_LINE => 1,

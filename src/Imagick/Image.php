@@ -521,6 +521,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function interlace($scheme)
     {
+        /** @var array<string, int> $supportedInterlaceSchemes */
         static $supportedInterlaceSchemes = array(
             ImageInterface::INTERLACE_NONE => \Imagick::INTERLACE_NO,
             ImageInterface::INTERLACE_LINE => \Imagick::INTERLACE_LINE,
@@ -805,6 +806,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function pixelToColor(\ImagickPixel $pixel)
     {
+        /** @var array<string, int> $colorMapping */
         static $colorMapping = array(
             ColorInterface::COLOR_RED => \Imagick::COLOR_RED,
             ColorInterface::COLOR_GREEN => \Imagick::COLOR_GREEN,
@@ -1283,6 +1285,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function writeApplyingAlphaChannelOption(array $options, $writer)
     {
+        /** @var array<string, \Imagick::IMGTYPE_*> $typesWithoutAlpha */
         static $typesWithoutAlpha = array(
             PaletteInterface::PALETTE_RGB => \Imagick::IMGTYPE_TRUECOLOR,
             PaletteInterface::PALETTE_GRAYSCALE => \Imagick::IMGTYPE_GRAYSCALE,
@@ -1506,6 +1509,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getFilter($filter = ImageInterface::FILTER_UNDEFINED)
     {
+        /** @var array<string, int>|null $supportedFilters */
         static $supportedFilters = null;
         if ($supportedFilters === null) {
             $supportedFilters = array(
