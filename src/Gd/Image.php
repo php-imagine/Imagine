@@ -774,6 +774,7 @@ final class Image extends AbstractImage implements InfoProvider
         }
         imageinterlace($copy, imageinterlace($this->resource));
         if (function_exists('imageresolution')) {
+            /** @var array{int, int} $resolution */
             $resolution = imageresolution($this->resource);
             imageresolution($copy, $resolution[0], $resolution[1]);
         }
@@ -805,6 +806,7 @@ final class Image extends AbstractImage implements InfoProvider
         imagecopy($copy, $this->resource, 0, 0, 0, 0, $width, $height);
         imageinterlace($copy, imageinterlace($this->resource));
         if (function_exists('imageresolution')) {
+            /** @var array{int, int} $resolution */
             $resolution = imageresolution($this->resource);
             imageresolution($copy, $resolution[0], $resolution[1]);
         }

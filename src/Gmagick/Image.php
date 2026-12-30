@@ -819,11 +819,13 @@ final class Image extends AbstractImage implements InfoProvider
         if (strlen($exif) < $start + 8) {
             return null;
         }
+        /** @var array{1: int} $data */
         $data = unpack($long, substr($exif, $start + 4, 4));
         $ifd = $start + $data[1];
         if (strlen($exif) < $ifd + 2) {
             return null;
         }
+        /** @var array{1: int} $data */
         $data = unpack($short, substr($exif, $ifd, 2));
         for ($entry = $ifd + 2, $end = $entry + 12 * $data[1]; $entry < $end && $entry + 12 <= strlen($exif); $entry += 12) {
             $field = unpack($short . 'tag/' . $short . 'type/' . $long . 'count/' . $short . 'value', substr($exif, $entry, 10));

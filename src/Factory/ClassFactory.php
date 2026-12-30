@@ -227,7 +227,9 @@ class ClassFactory implements ClassFactoryInterface
             if (!function_exists('gd_info')) {
                 throw new RuntimeException('GD is not installed');
             }
-            self::$gdInfo = gd_info();
+            /** @var array<string, mixed> $gdInfo */
+            $gdInfo = gd_info();
+            self::$gdInfo = $gdInfo;
         }
 
         return self::$gdInfo;
