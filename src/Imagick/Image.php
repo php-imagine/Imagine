@@ -1066,7 +1066,7 @@ final class Image extends AbstractImage implements InfoProvider
                     $image->setImageCompressionQuality($options['webp_quality']);
                 }
                 if (isset($options['webp_lossless'])) {
-                    $image->setOption('webp:lossless', $options['webp_lossless']);
+                    $image->setOption('webp:lossless', $options['webp_lossless'] ? 'true' : 'false');
                 }
                 break;
             case Format::ID_AVIF:
