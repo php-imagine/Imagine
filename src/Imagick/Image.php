@@ -36,6 +36,8 @@ use Imagine\Utils\StreamWrapper;
 
 /**
  * Image implementation using the Imagick PHP extension.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 final class Image extends AbstractImage implements InfoProvider
 {
@@ -437,7 +439,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Save the image to a path that only PHP can write to (the underlying library does not support PHP stream wrappers).
      *
      * @param string $path
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -538,7 +540,7 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Get the number of loops of the animation to be generated.
      *
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @return int 0 if we are not generating an animation
      */
@@ -548,7 +550,7 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param string|null $path
      *
      * @return void
@@ -997,7 +999,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Applies options before save or output.
      *
      * @param \Imagick $image
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param string|null $path
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -1145,7 +1147,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Gets the format of the image to be saved or output.
      *
      * @param \Imagick $image
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param string|null $path
      *
      * @return \Imagine\Image\Format|null
@@ -1166,7 +1168,7 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Wraps a writer so that it applies the max_colors option.
      *
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param string|null $path
      * @param callable $writer receives the \Imagick instance to be written; its result is returned
      *
@@ -1270,7 +1272,7 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Writes the image, applying the alpha_channel option.
      *
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param callable $writer receives the \Imagick instance to be written; its result is returned
      *
      * @throws \Imagine\Exception\InvalidArgumentException

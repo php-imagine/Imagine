@@ -17,6 +17,8 @@ use Imagine\Image\Palette\RGB;
 
 /**
  * A filter to render web-optimized images.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 class WebOptimization implements FilterInterface
 {
@@ -31,13 +33,13 @@ class WebOptimization implements FilterInterface
     private $path;
 
     /**
-     * @var array<string, mixed>
+     * @var SaveOptions
      */
     private $options;
 
     /**
      * @param string|callable|null $path
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      */
     public function __construct($path = null, array $options = array())
     {

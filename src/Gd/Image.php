@@ -33,6 +33,8 @@ use Imagine\Utils\ErrorHandling;
 
 /**
  * Image implementation using the GD library.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 final class Image extends AbstractImage implements InfoProvider
 {
@@ -660,7 +662,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Performs save or show operation using one of GD's image... functions.
      *
      * @param \Imagine\Image\Format $format
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param string|null $filename
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -833,7 +835,7 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * @param \Imagine\Image\Format $format
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *

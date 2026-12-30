@@ -32,7 +32,7 @@ interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
      * Animates layers.
      *
      * @param string $format The output output format
-     * @param int $delay The delay in milliseconds between two frames
+     * @param int|null $delay The delay in milliseconds between two frames (NULL to keep the delays of the frames)
      * @param int $loops The number of loops, 0 means infinite
      *
      * @throws \Imagine\Exception\InvalidArgumentException In case an invalid argument is provided

@@ -15,6 +15,8 @@ use Imagine\Image\Palette\PaletteInterface;
 
 /**
  * The image interface.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 interface ImageInterface extends ManipulatorInterface
 {
@@ -211,7 +213,7 @@ interface ImageInterface extends ManipulatorInterface
      * Returns the image content as a binary string.
      *
      * @param string $format
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *
