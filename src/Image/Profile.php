@@ -73,6 +73,11 @@ class Profile implements ProfileInterface
             throw new InvalidArgumentException(sprintf('Path %s is an invalid profile file or is not readable', $path));
         }
 
-        return new static(basename($path), file_get_contents($path));
+        $data = @file_get_contents($path);
+        if ($data === false) {
+            throw new InvalidArgumentException(sprintf('Failed to read from file %s.', $path));
+        }
+
+        return new static(basename($path), $data);
     }
 }
