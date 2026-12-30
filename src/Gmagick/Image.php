@@ -259,6 +259,7 @@ final class Image extends AbstractImage implements InfoProvider
         if (!in_array($filter, static::getAllFilterValues(), true)) {
             throw new InvalidArgumentException('Unsupported filter type');
         }
+        /** @var array<string, int> $supportedFilters */
         static $supportedFilters = array(
             ImageInterface::FILTER_UNDEFINED => \Gmagick::FILTER_UNDEFINED,
             ImageInterface::FILTER_BESSEL => \Gmagick::FILTER_BESSEL,
@@ -1105,6 +1106,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function pixelToColor(\GmagickPixel $pixel)
     {
+        /** @var array<string, int> $colorMapping */
         static $colorMapping = array(
             ColorInterface::COLOR_RED => \Gmagick::COLOR_RED,
             ColorInterface::COLOR_GREEN => \Gmagick::COLOR_GREEN,
@@ -1165,6 +1167,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function interlace($scheme)
     {
+        /** @var array<string, int> $supportedInterlaceSchemes */
         static $supportedInterlaceSchemes = array(
             ImageInterface::INTERLACE_NONE => \Gmagick::INTERLACE_NO,
             ImageInterface::INTERLACE_LINE => \Gmagick::INTERLACE_LINE,
