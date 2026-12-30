@@ -290,8 +290,10 @@ final class Image extends AbstractImage implements InfoProvider
      */
     final public function save($path = null, array $options = array())
     {
-        $path = $path === null ? (isset($this->metadata['filepath']) ? $this->metadata['filepath'] : $path) : $path;
-
+        $originalPath = isset($this->metadata['filepath']) && is_string($this->metadata['filepath']) ? $this->metadata['filepath'] : null;
+        if ($path === null) {
+            $path = $originalPath;
+        }
         if ($path === null) {
             throw new RuntimeException('You can omit save path only if image has been open from a file');
         }
@@ -301,8 +303,7 @@ final class Image extends AbstractImage implements InfoProvider
         } elseif ('' !== $extension = pathinfo($path, \PATHINFO_EXTENSION)) {
             $format = $extension;
         } else {
-            $originalPath = isset($this->metadata['filepath']) ? $this->metadata['filepath'] : null;
-            $format = pathinfo($originalPath, \PATHINFO_EXTENSION);
+            $format = $originalPath === null ? '' : pathinfo($originalPath, \PATHINFO_EXTENSION);
         }
         $formatInfo = static::getDriverInfo()->getSupportedFormats()->find($format);
         if ($formatInfo === null) {
