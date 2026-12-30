@@ -13,7 +13,6 @@ namespace Imagine\Test\Constraint;
 
 use Imagine\Driver\InfoProvider;
 use Imagine\Image\Box;
-use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Test\ImagineTestCase;
 
@@ -84,55 +83,57 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
 
     public function sameImagesProvider()
     {
-        $imagine = $this->getImagine();
-        $palette = new RGB();
-
         return array(
-            array(
-                $imagine->create(new Box(3, 3), $palette->color('#000')),
-                $imagine->create(new Box(3, 3), $palette->color('#000')),
-            ),
+            array('#000', '#000'),
         );
     }
 
     /**
      * @dataProvider sameImagesProvider
      *
-     * @param \Imagine\Image\ImageInterface $image1
-     * @param \Imagine\Image\ImageInterface $image2
+     * @param string $color1
+     * @param string $color2
      */
-    public function testSameImages(ImageInterface $image1, ImageInterface $image2)
+    public function testSameImages($color1, $color2)
     {
-        $this->assertImageEquals($image1, $image2);
+        $this->assertImageEquals($this->createImage($color1), $this->createImage($color2));
     }
 
     public function differentImagesProvider()
     {
-        $imagine = $this->getImagine();
-        $palette = new RGB();
-
         return array(
-            array(
-                $imagine->create(new Box(3, 3), $palette->color('#000')),
-                $imagine->create(new Box(3, 3), $palette->color('#fff')),
-            ),
+            array('#000', '#fff'),
         );
     }
 
     /**
      * @dataProvider differentImagesProvider
      *
-     * @param \Imagine\Image\ImageInterface $image1
-     * @param \Imagine\Image\ImageInterface $image2
+     * @param string $color1
+     * @param string $color2
      */
-    public function testDifferentImages(ImageInterface $image1, ImageInterface $image2)
+    public function testDifferentImages($color1, $color2)
     {
         try {
-            $this->assertImageEquals($image1, $image2);
+            $this->assertImageEquals($this->createImage($color1), $this->createImage($color2));
             $error = null;
         } catch (\Exception $x) {
             $error = $x;
         }
         $this->assertInstanceOf('PHPUnit\Framework\ExpectationFailedException', $error, 'different images should be detected as different');
+    }
+
+    /**
+     * Data providers run before the tests of a missing driver are skipped, so they can not create the images.
+     *
+     * @param string $color
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function createImage($color)
+    {
+        $palette = new RGB();
+
+        return $this->getImagine()->create(new Box(3, 3), $palette->color($color));
     }
 }
