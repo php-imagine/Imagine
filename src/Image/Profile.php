@@ -15,6 +15,8 @@ use Imagine\Exception\InvalidArgumentException;
 
 /**
  * The default implementation of ProfileInterface.
+ *
+ * @phpstan-consistent-constructor
  */
 class Profile implements ProfileInterface
 {

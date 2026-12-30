@@ -14,6 +14,9 @@ namespace Imagine\Utils;
 use Imagine\Exception\InvalidArgumentException;
 use Imagine\Exception\OutOfBoundsException;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class Matrix
 {
     /**
