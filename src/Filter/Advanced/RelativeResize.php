@@ -53,6 +53,9 @@ class RelativeResize implements FilterInterface
      */
     public function apply(ImageInterface $image)
     {
-        return $image->resize($image->getSize()->{$this->method}($this->parameter));
+        /** @var \Imagine\Image\BoxInterface $size */
+        $size = $image->getSize()->{$this->method}($this->parameter);
+
+        return $image->resize($size);
     }
 }

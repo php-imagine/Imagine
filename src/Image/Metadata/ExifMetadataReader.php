@@ -111,6 +111,7 @@ class ExifMetadataReader extends AbstractMetadataReader
     private function doReadData($data)
     {
         if (PHP_VERSION_ID >= 70200) {
+            /** @var resource $stream */
             $stream = fopen('php://memory', 'r+');
             fwrite($stream, $data);
             rewind($stream);

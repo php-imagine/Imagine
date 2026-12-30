@@ -67,13 +67,7 @@ class Matrix
         if ($providedElements > $expectedElements) {
             throw new InvalidArgumentException('there are more provided elements than space in the matrix');
         }
-        $this->elements = array_values($elements);
-        if ($providedElements < $expectedElements) {
-            $this->elements = array_merge(
-                $this->elements,
-                array_fill($providedElements, $expectedElements - $providedElements, 0)
-            );
-        }
+        $this->elements = array_pad(array_values($elements), $expectedElements, 0);
     }
 
     /**

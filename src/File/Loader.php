@@ -235,7 +235,7 @@ class Loader implements LoaderInterface
             $isCurlSupported = false;
             if (function_exists('curl_init') && function_exists('curl_version')) {
                 $curlVersion = curl_version();
-                if (is_array($curlVersion) && !empty($curlVersion['version'])) {
+                if (is_array($curlVersion) && is_string($curlVersion['version'] ?? null)) {
                     if (version_compare($curlVersion['version'], static::MINIMUM_CURL_VERSION) >= 0) {
                         $isCurlSupported = true;
                     }
@@ -267,7 +267,7 @@ class Loader implements LoaderInterface
         $this->setCurlOptions($curl);
 
         $response = @curl_exec($curl);
-        if ($response === false) {
+        if (!is_string($response)) {
             $errorMessage = curl_error($curl);
             if ($errorMessage === '') {
                 $errorMessage = 'curl_exec() failed.';
@@ -327,7 +327,7 @@ class Loader implements LoaderInterface
         $data = @file_get_contents($this->path);
         if ($data === false) {
             $matches = null;
-            if (is_array($http_response_header) && isset($http_response_header[0]) && preg_match('/^HTTP\/\d+(?:\.\d+)*\s+(\d+\s+\w.*)/i', $http_response_header[0], $matches)) {
+            if (isset($http_response_header[0]) && preg_match('/^HTTP\/\d+(?:\.\d+)*\s+(\d+\s+\w.*)/i', $http_response_header[0], $matches)) {
                 throw new InvalidArgumentException(sprintf('Failed to read from URL %s: %s', $this->path, $matches[1]));
             }
             throw new InvalidArgumentException(sprintf('Failed to read from URL %s', $this->path));

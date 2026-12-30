@@ -64,6 +64,7 @@ class WebOptimization implements FilterInterface
             ->strip();
 
         if (is_callable($this->path)) {
+            /** @var string $path */
             $path = call_user_func($this->path, $image);
         } elseif ($this->path !== null) {
             $path = $this->path;
