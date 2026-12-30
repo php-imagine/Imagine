@@ -498,7 +498,9 @@ final class Image extends AbstractImage implements InfoProvider
             for ($y = 0, $height = $size->getHeight(); $y < $height; $y++) {
                 $position = new Point($x, $y);
                 $color = $this->getColorAt($position);
-                $maskColor = imagecolorsforindex($mask->resource, imagecolorat($mask->resource, $x, $y));
+                /** @var int<0, max> $maskIndex */
+                $maskIndex = imagecolorat($mask->resource, $x, $y);
+                $maskColor = imagecolorsforindex($mask->resource, $maskIndex);
                 $delta = (int) round($color->getAlpha() * $maskColor['red'] / 255) * -1;
 
                 if (imagesetpixel($this->resource, $x, $y, $this->getColor($color->dissolve($delta))) === false) {
@@ -576,6 +578,7 @@ final class Image extends AbstractImage implements InfoProvider
             throw new RuntimeException(sprintf('Error getting color at point [%s,%s]. The point must be inside the image of size [%s,%s]', $point->getX(), $point->getY(), $this->getSize()->getWidth(), $this->getSize()->getHeight()));
         }
 
+        /** @var int<0, max> $index */
         $index = imagecolorat($this->resource, $point->getX(), $point->getY());
         $info = imagecolorsforindex($this->resource, $index);
 
@@ -841,7 +844,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
-     * @return mixed[]
+     * @return array<int, mixed>
      */
     private function finalizeOptions(Format $format, array $options)
     {

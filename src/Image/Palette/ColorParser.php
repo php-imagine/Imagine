@@ -147,7 +147,9 @@ class ColorParser
                     $color = $color[0] . $color[0] . $color[1] . $color[1] . $color[2] . $color[2];
                 }
 
-                $color = array_map('hexdec', str_split($color, 2));
+                $color = array_map(function ($hex) {
+                    return (int) hexdec($hex);
+                }, str_split($color, 2));
             }
         }
 
