@@ -16,6 +16,8 @@ use Imagine\Image\ImageInterface;
 
 /**
  * A show filter.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 class Show implements FilterInterface
 {
@@ -25,7 +27,7 @@ class Show implements FilterInterface
     private $format;
 
     /**
-     * @var array<string, mixed>
+     * @var SaveOptions
      */
     private $options;
 
@@ -33,7 +35,7 @@ class Show implements FilterInterface
      * Constructs the Show filter with given format and options.
      *
      * @param string $format
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      */
     public function __construct($format, array $options = array())
     {

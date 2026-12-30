@@ -16,6 +16,37 @@ use Imagine\Image\Palette\Color\ColorInterface;
 
 /**
  * The manipulator interface.
+ *
+ * @phpstan-type SaveOptions array{
+ *     format?: string,
+ *     quality?: int,
+ *     jpeg_quality?: int,
+ *     jpeg_sampling_factors?: int[],
+ *     png_compression_level?: int,
+ *     png_compression_filter?: int,
+ *     filters?: int,
+ *     webp_quality?: int,
+ *     webp_lossless?: bool,
+ *     avif_quality?: int,
+ *     avif_lossless?: bool,
+ *     heic_quality?: int,
+ *     heic_lossless?: bool,
+ *     jxl_quality?: int,
+ *     jxl_lossless?: bool,
+ *     compressed?: bool,
+ *     foreground?: int,
+ *     'resolution-units'?: string,
+ *     'resolution-x'?: float|int,
+ *     'resolution-y'?: float|int,
+ *     'resampling-filter'?: string,
+ *     flatten?: bool,
+ *     animated?: bool,
+ *     'animated.delay'?: int,
+ *     'animated.loops'?: int,
+ *     optimize?: bool,
+ *     max_colors?: int,
+ *     alpha_channel?: string,
+ * }
  */
 interface ManipulatorInterface
 {
@@ -120,8 +151,14 @@ interface ManipulatorInterface
      * supported.
      * Please remark that bmp is supported by the GD driver only since PHP 7.2.
      *
+     * Ranges of the numeric options:
+     * - quality, jpeg_quality, webp_quality, avif_quality, heic_quality, jxl_quality: from 0 to 100
+     * - png_compression_level: from 0 to 9
+     * - max_colors: from 2 to 256
+     * - animated.delay, animated.loops: 0 or more
+     *
      * @param string|null $path
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -133,7 +170,7 @@ interface ManipulatorInterface
      * Outputs the image content.
      *
      * @param string $format
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\RuntimeException
      *

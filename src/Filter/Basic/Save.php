@@ -16,6 +16,8 @@ use Imagine\Image\ImageInterface;
 
 /**
  * A save filter.
+ *
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
  */
 class Save implements FilterInterface
 {
@@ -25,7 +27,7 @@ class Save implements FilterInterface
     private $path;
 
     /**
-     * @var array<string, mixed>
+     * @var SaveOptions
      */
     private $options;
 
@@ -33,7 +35,7 @@ class Save implements FilterInterface
      * Constructs Save filter with given path and options.
      *
      * @param string|null $path
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      */
     public function __construct($path = null, array $options = array())
     {

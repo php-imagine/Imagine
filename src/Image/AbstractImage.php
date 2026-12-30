@@ -16,6 +16,9 @@ use Imagine\Factory\ClassFactory;
 use Imagine\Factory\ClassFactoryAwareInterface;
 use Imagine\Factory\ClassFactoryInterface;
 
+/**
+ * @phpstan-import-type SaveOptions from \Imagine\Image\ManipulatorInterface
+ */
 abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterface
 {
     /**
@@ -161,9 +164,9 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     /**
      * Updates a given array of save options for backward compatibility with legacy names.
      *
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      *
-     * @return array<string, mixed>
+     * @return SaveOptions
      */
     protected function updateSaveOptions(array $options)
     {
@@ -178,7 +181,7 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     /**
      * Get the value of the max_colors save option, if it has to be applied.
      *
-     * @param array<string, mixed> $options
+     * @param SaveOptions $options
      * @param \Imagine\Image\Format|string|null $format the output format
      *
      * @throws \Imagine\Exception\InvalidArgumentException
