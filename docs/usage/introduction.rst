@@ -195,6 +195,10 @@ The following example opens a Jpg image and saves it as Png format :
    $imagine->open('/path/to/image.jpg')
       ->save('/path/to/image.png');
 
+.. NOTE::
+   The graphics library may be able to read a format without being able to write it (for example, AVIF or HEIC with the Imagick and Gmagick drivers).
+   You can check it with the ``isFormatWritable()`` method of the driver info, for example ``Imagine\Imagick\DriverInfo::get()->isFormatWritable('avif')``.
+
 Five options groups are currently supported : quality, resolution, flatten, alpha channel and number of colors.
 
 .. TIP::

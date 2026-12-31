@@ -155,6 +155,26 @@ class DriverInfo extends AbstractInfo
     }
 
     /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\AbstractInfo::canWriteFormat()
+     */
+    protected function canWriteFormat(Format $format)
+    {
+        try {
+            $imagick = new \Imagick();
+            $imagick->newImage(1, 1, new \ImagickPixel('#fff'));
+            $imagick->setImageFormat($format->getID());
+            $data = $imagick->getImageBlob();
+        } catch (\ImagickException $x) {
+            return false;
+        }
+
+        // ImageMagick may return no data instead of reporting an error when it lacks the encoder of a format
+        return is_string($data) && $data !== '';
+    }
+
+    /**
      * ImageMagick without the lcms delegate cannot handle profiles well.
      * This detection is needed because there is no way to directly check for lcms.
      *

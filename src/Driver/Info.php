@@ -229,20 +229,33 @@ interface Info
     public function requireFeature($features);
 
     /**
-     * Get the list of supported file formats.
+     * Get the list of the file formats that the driver may be able to read and write.
+     * To be sure that a format can be written, use isFormatWritable().
      *
      * @return \Imagine\Image\FormatList
      */
     public function getSupportedFormats();
 
     /**
-     * Check if a format is supported.
+     * Check if a format is among the ones that the driver may be able to read and write.
+     * To be sure that the format can be written, use isFormatWritable().
      *
      * @param \Imagine\Image\Format|string $format
      *
      * @return bool
      */
     public function isFormatSupported($format);
+
+    /**
+     * Check if the driver can write a format (some of the supported formats may be read-only).
+     *
+     * @param \Imagine\Image\Format|string $format
+     *
+     * @return bool
+     *
+     * @since 1.7.0
+     */
+    public function isFormatWritable($format);
 
     /**
      * Check if a palette is supported.

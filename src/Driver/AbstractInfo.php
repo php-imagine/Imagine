@@ -3,6 +3,7 @@
 namespace Imagine\Driver;
 
 use Imagine\Exception\NotSupportedException;
+use Imagine\Image\Format;
 use Imagine\Image\Palette\PaletteInterface;
 
 /**
@@ -36,6 +37,11 @@ abstract class AbstractInfo implements Info
      * @var \Imagine\Image\FormatList|null
      */
     private $supportedFormats = null;
+
+    /**
+     * @var array<string, bool>
+     */
+    private $writableFormats = [];
 
     /**
      * @param string $driverRawVersion
@@ -149,6 +155,37 @@ abstract class AbstractInfo implements Info
     public function isFormatSupported($format)
     {
         return $this->getSupportedFormats()->find($format) !== null;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\Info::isFormatWritable()
+     */
+    public function isFormatWritable($format)
+    {
+        $format = $this->getSupportedFormats()->find($format);
+        if ($format === null) {
+            return false;
+        }
+        $id = $format->getID();
+        if (!isset($this->writableFormats[$id])) {
+            $this->writableFormats[$id] = $this->canWriteFormat($format);
+        }
+
+        return $this->writableFormats[$id];
+    }
+
+    /**
+     * Check if the driver can write a supported format.
+     *
+     * @return bool
+     *
+     * @since 1.7.0
+     */
+    protected function canWriteFormat(Format $format)
+    {
+        return true;
     }
 
     /**

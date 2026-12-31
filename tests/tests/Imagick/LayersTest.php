@@ -85,7 +85,7 @@ class LayersTest extends AbstractLayersTest
 
     public function testAnimatedWebpIsChosenFromTheFileExtension()
     {
-        if (!$this->getDriverInfo()->isFormatSupported('webp')) {
+        if (!$this->getDriverInfo()->isFormatWritable('webp')) {
             $this->markTestSkipped('The WebP format is not supported');
         }
         if (!self::canCreateAnimatedWebp()) {

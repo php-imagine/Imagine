@@ -136,6 +136,26 @@ class DriverInfo extends AbstractInfo
     }
 
     /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\AbstractInfo::canWriteFormat()
+     */
+    protected function canWriteFormat(Format $format)
+    {
+        try {
+            $gmagick = new \Gmagick();
+            $gmagick->newimage(1, 1, '#fff');
+            $gmagick->setimageformat(strtoupper($format->getID()));
+            $data = $gmagick->getimageblob();
+        } catch (\GmagickException $x) {
+            return false;
+        }
+
+        // GraphicsMagick doesn't report an error when it lacks the encoder of some formats: it returns an empty string
+        return is_string($data) && $data !== '';
+    }
+
+    /**
      * @param string $methodName
      *
      * @return bool
