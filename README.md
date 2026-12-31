@@ -70,7 +70,7 @@ Some PHPUnit test is marked as skipped (for example, tests that require a driver
 In addition, if you don't have installed gmagick, the gmagick tests will be marked as skipped.
 
 If you don't want to run tests that are marked as "always skipped" you can tell PHPUnit to exclude the `always-skipped` group.
-The same for the tests that require a specific driver (`gd`, `imagick`, `imagick`).
+The same for the tests that require a specific driver (`gd`, `imagick`, `gmagick`).
 
 So, for example, to exclude the `always-skipped` and the `gmagick` tests, you can launch phpunit with this command options:
 
