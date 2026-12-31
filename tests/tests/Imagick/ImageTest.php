@@ -13,6 +13,7 @@ namespace Imagine\Test\Imagick;
 
 use Imagine\Image\Box;
 use Imagine\Image\ImageInterface;
+use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Imagick\DriverInfo;
@@ -345,5 +346,22 @@ class ImageTest extends AbstractImageTest
         $reloaded = $imagine->load($gif);
         $this->assertCount(count($image->layers()), $reloaded->layers());
         $this->assertSame(0, $reloaded->getColorAt($transparentPoint)->getAlpha());
+    }
+
+    public function testRotateWithCMYKBackgroundKeepsTheImageProperties()
+    {
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(20, 20), $palette->color([0, 100, 100, 0]));
+        $profile = file_get_contents(IMAGINE_TEST_SRCFOLDER . '/resources/Adobe/CMYK/USWebUncoated.icc');
+        $imagick = $image->getImagick();
+        $imagick->setImageProfile('icc', $profile);
+        $imagick->setImageResolution(300, 300);
+
+        $image->rotate(45, $palette->color([20, 40, 60, 80]));
+
+        $this->assertSame($imagick, $image->getImagick());
+        $profiles = $imagick->getImageProfiles('icc', true);
+        $this->assertSame($profile, $profiles['icc']);
+        $this->assertEquals(['x' => 300, 'y' => 300], $imagick->getImageResolution());
     }
 }
