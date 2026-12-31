@@ -1,0 +1,18 @@
+{
+    "description": "Dependencies for running PHPStan on the Imagine code base (see phpstan.neon.dist)",
+    "require": {
+        "php": "^7.4 || ^8.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "post-install-cmd": "@php download-ext-stubs.php",
+        "post-update-cmd": "@php download-ext-stubs.php",
+        "phpstan": "phpstan analyse --memory-limit=-1"
+    },
+    "scripts-descriptions": {
+        "phpstan": "Run PHPStan (additional options can be passed after --)"
+    }
+}

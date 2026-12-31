@@ -1,3 +1,7 @@
+/.phpstan/ext-stubs/
+/.phpstan/tmp/
+/.phpstan/vendor/
+/.phpstan/phpstan.neon
 /bin/
 /docs/_build/cache/
 /docs/_build/doctrees/
