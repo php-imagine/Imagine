@@ -24,7 +24,7 @@ class StreamWrapperTest extends ImagineTestCase
         }
     }
 
-    public function provideSchemes()
+    public static function provideSchemes()
     {
         return [
             ['image.png', ''],

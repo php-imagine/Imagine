@@ -25,7 +25,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
      */
     public function testColor($expected, $color, $alpha)
     {
-        $result = $this->getPalette()->color($color, $alpha);
+        $result = static::getPalette()->color($color, $alpha);
         $this->assertInstanceOf(ColorInterface::class, $result);
         $this->assertEquals((string) $expected, (string) $result);
     }
@@ -38,7 +38,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
      */
     public function testColorIsCached($color, $alpha)
     {
-        $this->assertSame($this->getPalette()->color($color, $alpha), $this->getPalette()->color($color, $alpha));
+        $this->assertSame(static::getPalette()->color($color, $alpha), static::getPalette()->color($color, $alpha));
     }
 
     /**
@@ -49,7 +49,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
      */
     public function testColorWithDifferentAlphasAreNotSame($color, $alpha)
     {
-        $this->assertNotSame($this->getPalette()->color($color, 2), $this->getPalette()->color($color, 0));
+        $this->assertNotSame(static::getPalette()->color($color, 2), static::getPalette()->color($color, 0));
     }
 
     /**
@@ -59,7 +59,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
      */
     public function testColorWithoutAlphaIsOpaque($color)
     {
-        $this->assertTrue($this->getPalette()->color($color)->isOpaque());
+        $this->assertTrue(static::getPalette()->color($color)->isOpaque());
     }
 
     /**
@@ -72,7 +72,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
      */
     public function testBlend($expected, $color1, $color2, $amount)
     {
-        $result = $this->getPalette()->blend($color1, $color2, $amount);
+        $result = static::getPalette()->blend($color1, $color2, $amount);
         $this->assertInstanceOf(ColorInterface::class, $result);
         $this->assertEquals((string) $expected, (string) $result);
     }
@@ -81,7 +81,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     {
         $this->getMockBuilder(\Imagine\Image\ProfileInterface::class)->getMock();
 
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         $new = $this->getMockBuilder(\Imagine\Image\ProfileInterface::class)->getMock();
         $palette->useProfile($new);
@@ -91,17 +91,17 @@ abstract class AbstractPaletteTest extends ImagineTestCase
 
     public function testProfile()
     {
-        $this->assertInstanceOf(\Imagine\Image\ProfileInterface::class, $this->getPalette()->profile());
+        $this->assertInstanceOf(\Imagine\Image\ProfileInterface::class, static::getPalette()->profile());
     }
 
     public function testName()
     {
-        $this->assertPHPType('string', $this->getPalette()->name());
+        $this->assertPHPType('string', static::getPalette()->name());
     }
 
     public function testPixelDefinition()
     {
-        $this->assertPHPType('array', $this->getPalette()->pixelDefinition());
+        $this->assertPHPType('array', static::getPalette()->pixelDefinition());
 
         $available = [
             ColorInterface::COLOR_RED,
@@ -114,22 +114,22 @@ abstract class AbstractPaletteTest extends ImagineTestCase
             ColorInterface::COLOR_GRAY,
         ];
 
-        foreach ($this->getPalette()->pixelDefinition() as $color) {
+        foreach (static::getPalette()->pixelDefinition() as $color) {
             $this->assertTrue(in_array($color, $available));
         }
     }
 
     public function testSupportsAlpha()
     {
-        $this->assertPHPType('boolean', $this->getPalette()->supportsAlpha());
+        $this->assertPHPType('boolean', static::getPalette()->supportsAlpha());
     }
 
-    abstract public function provideColorAndAlphaTuples();
+    abstract public static function provideColorAndAlphaTuples();
 
-    abstract public function provideColorsForBlending();
+    abstract public static function provideColorsForBlending();
 
     /**
      * @return \Imagine\Image\Palette\PaletteInterface
      */
-    abstract protected function getPalette();
+    abstract protected static function getPalette();
 }

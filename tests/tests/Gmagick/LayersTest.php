@@ -112,7 +112,7 @@ class LayersTest extends AbstractLayersTest
         }
     }
 
-    public function provideAnimatedWebpOperations()
+    public static function provideAnimatedWebpOperations()
     {
         return [
             ['animate'],

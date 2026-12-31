@@ -16,7 +16,7 @@ use Imagine\Test\ImagineTestCase;
 
 class FormatTest extends ImagineTestCase
 {
-    public function formatIdMimeTypeProvider()
+    public static function formatIdMimeTypeProvider()
     {
         return [
             [Format::ID_JPEG, 'image/jpeg'],

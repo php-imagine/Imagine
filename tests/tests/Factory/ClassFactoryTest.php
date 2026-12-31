@@ -68,7 +68,7 @@ class ClassFactoryTest extends ImagineTestCase
         $classFactory->createImage($handle, new \stdClass(), new RGB(), new MetadataBag());
     }
 
-    public function provideHandles()
+    public static function provideHandles()
     {
         return [
             [ClassFactoryInterface::HANDLE_GD],

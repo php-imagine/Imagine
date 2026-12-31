@@ -17,7 +17,7 @@ use Imagine\Image\Palette\Grayscale;
 
 class GrayTest extends AbstractColorTest
 {
-    public function provideOpaqueColors()
+    public static function provideOpaqueColors()
     {
         return [
             [new Gray(new Grayscale(), [12], 100)],
@@ -26,41 +26,41 @@ class GrayTest extends AbstractColorTest
         ];
     }
 
-    public function provideNotOpaqueColors()
+    public static function provideNotOpaqueColors()
     {
         return [
-            [$this->getColor()],
+            [static::getColor()],
             [new Gray(new Grayscale(), [12], 23)],
             [new Gray(new Grayscale(), [0], 45)],
             [new Gray(new Grayscale(), [255], 0)],
         ];
     }
 
-    public function provideGrayscaleData()
+    public static function provideGrayscaleData()
     {
         return [
-            ['#0c0c0c', $this->getColor()],
+            ['#0c0c0c', static::getColor()],
         ];
     }
 
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
         return [
-            [14, $this->getColor()],
+            [14, static::getColor()],
         ];
     }
 
-    protected function getColor()
+    protected static function getColor()
     {
         return new Gray(new Grayscale(), [12], 14);
     }
 
-    public function provideColorAndValueComponents()
+    public static function provideColorAndValueComponents()
     {
         return [
             [[
                 ColorInterface::COLOR_GRAY => 12,
-            ], $this->getColor()],
+            ], static::getColor()],
         ];
     }
 }

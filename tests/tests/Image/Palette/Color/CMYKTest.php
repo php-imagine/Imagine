@@ -20,13 +20,13 @@ class CMYKTest extends AbstractColorTest
     public function testDissolve()
     {
         $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
-        $this->getColor()->dissolve(1);
+        static::getColor()->dissolve(1);
     }
 
-    public function provideOpaqueColors()
+    public static function provideOpaqueColors()
     {
         return [
-            [$this->getColor()],
+            [static::getColor()],
         ];
     }
 
@@ -49,31 +49,31 @@ class CMYKTest extends AbstractColorTest
      *
      * @see \Imagine\Test\Image\Palette\Color\AbstractColorTest::provideNotOpaqueColors()
      */
-    public function provideNotOpaqueColors()
+    public static function provideNotOpaqueColors()
     {
-        $this->markTestSkipped('CMYK color does not support alpha');
+        self::markTestSkipped('CMYK color does not support alpha');
     }
 
-    public function provideGrayscaleData()
+    public static function provideGrayscaleData()
     {
         return [
-            ['cmyk(42%, 42%, 42%, 25%)', $this->getColor()],
+            ['cmyk(42%, 42%, 42%, 25%)', static::getColor()],
         ];
     }
 
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
         return [
-            [null, $this->getColor()],
+            [null, static::getColor()],
         ];
     }
 
-    protected function getColor()
+    protected static function getColor()
     {
         return new CMYK(new CMYKPalette(), [12, 23, 45, 25]);
     }
 
-    public function provideColorAndValueComponents()
+    public static function provideColorAndValueComponents()
     {
         return [
             [[
@@ -81,7 +81,7 @@ class CMYKTest extends AbstractColorTest
                 ColorInterface::COLOR_MAGENTA => 23,
                 ColorInterface::COLOR_YELLOW => 45,
                 ColorInterface::COLOR_KEYLINE => 25,
-            ], $this->getColor()],
+            ], static::getColor()],
         ];
     }
 }

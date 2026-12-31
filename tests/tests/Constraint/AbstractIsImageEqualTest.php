@@ -81,7 +81,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         $this->assertRegularExpression('/^File .* does not exist.$/', $error->getMessage());
     }
 
-    public function sameImagesProvider()
+    public static function sameImagesProvider()
     {
         return [
             ['#000', '#000'],
@@ -99,7 +99,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         $this->assertImageEquals($this->createImage($color1), $this->createImage($color2));
     }
 
-    public function differentImagesProvider()
+    public static function differentImagesProvider()
     {
         return [
             ['#000', '#fff'],

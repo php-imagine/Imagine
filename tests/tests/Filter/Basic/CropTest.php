@@ -44,7 +44,7 @@ class CropTest extends FilterTestCase
      *
      * @return array
      */
-    public function getDataSet()
+    public static function getDataSet()
     {
         return [
             [new Point(0, 0), new Box(40, 50)],

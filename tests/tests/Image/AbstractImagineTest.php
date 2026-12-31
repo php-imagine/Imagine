@@ -131,7 +131,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         return true;
     }
 
-    public function provideTransparentCornerFixtures()
+    public static function provideTransparentCornerFixtures()
     {
         return [
             [Format::ID_TIFF, 'tiff-image.tiff'],

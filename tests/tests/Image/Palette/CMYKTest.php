@@ -16,9 +16,9 @@ use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 
 class CMYKTest extends AbstractPaletteTest
 {
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [new CMYKColor($palette, [1, 2, 3, 4]), [1, 2, 3, 4], null],
@@ -29,7 +29,7 @@ class CMYKTest extends AbstractPaletteTest
         ];
     }
 
-    public function provideColorAndAlpha()
+    public static function provideColorAndAlpha()
     {
         return [
             [[4, 3, 2, 1], null],
@@ -48,9 +48,9 @@ class CMYKTest extends AbstractPaletteTest
         $this->markTestSkipped('CMYK color does not support alpha');
     }
 
-    public function provideColorsForBlending()
+    public static function provideColorsForBlending()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [
@@ -74,7 +74,7 @@ class CMYKTest extends AbstractPaletteTest
         ];
     }
 
-    protected function getPalette()
+    protected static function getPalette()
     {
         return new CMYK();
     }

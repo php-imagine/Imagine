@@ -164,7 +164,7 @@ class ImageTest extends AbstractImageTest
     /**
      * @return array
      */
-    public function provideTransparentAnimationOperations()
+    public static function provideTransparentAnimationOperations()
     {
         return [
             ['resize', [new Box(20, 20)]],

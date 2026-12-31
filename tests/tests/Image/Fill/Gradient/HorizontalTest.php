@@ -24,7 +24,7 @@ class HorizontalTest extends LinearTest
      */
     protected function getEnd()
     {
-        return $this->getColor('fff');
+        return static::getColor('fff');
     }
 
     /**
@@ -34,7 +34,7 @@ class HorizontalTest extends LinearTest
      */
     protected function getStart()
     {
-        return $this->getColor('000');
+        return static::getColor('000');
     }
 
     /**
@@ -52,12 +52,12 @@ class HorizontalTest extends LinearTest
      *
      * @see LinearTest::getPointsAndShades()
      */
-    public function getPointsAndColors()
+    public static function getPointsAndColors()
     {
         return [
-            [$this->getColor('fff'), new Point(100, 5)],
-            [$this->getColor('000'), new Point(0, 15)],
-            [$this->getColor([128, 128, 128]), new Point(50, 25)],
+            [static::getColor('fff'), new Point(100, 5)],
+            [static::getColor('000'), new Point(0, 15)],
+            [static::getColor([128, 128, 128]), new Point(50, 25)],
         ];
     }
 }

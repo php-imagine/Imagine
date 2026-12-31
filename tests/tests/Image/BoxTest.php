@@ -41,7 +41,7 @@ class BoxTest extends ImagineTestCase
      *
      * @return array
      */
-    public function getSizes()
+    public static function getSizes()
     {
         return [
             [1, 1],
@@ -70,7 +70,7 @@ class BoxTest extends ImagineTestCase
      *
      * @return array
      */
-    public function getInvalidSizes()
+    public static function getInvalidSizes()
     {
         return [
             [0, 0],
@@ -101,7 +101,7 @@ class BoxTest extends ImagineTestCase
      *
      * @return array
      */
-    public function getSizeBoxStartAndExpected()
+    public static function getSizeBoxStartAndExpected()
     {
         return [
             [new Box(50, 50), new Box(30, 30), new Point(0, 0), true],
@@ -148,7 +148,7 @@ class BoxTest extends ImagineTestCase
         $this->assertEquals($square, $box->square());
     }
 
-    public function getSizesAndSquares()
+    public static function getSizesAndSquares()
     {
         return [
             [10, 15, 150],
@@ -174,7 +174,7 @@ class BoxTest extends ImagineTestCase
         $this->assertEquals($expected, $box->heighten($targetHeight));
     }
 
-    public function getDimensionsAndTargets()
+    public static function getDimensionsAndTargets()
     {
         return [
             [10, 50, 50, 250],
@@ -182,7 +182,7 @@ class BoxTest extends ImagineTestCase
         ];
     }
 
-    public function boxShouldRoundNumbersProvider()
+    public static function boxShouldRoundNumbersProvider()
     {
         return [
             [1.1, 5, '1x5 px'],

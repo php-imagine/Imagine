@@ -16,9 +16,9 @@ use Imagine\Image\Palette\Grayscale;
 
 class GrayscaleTest extends AbstractPaletteTest
 {
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [new Gray($palette, [23], 100), [23, 23, 23], null],
@@ -30,16 +30,16 @@ class GrayscaleTest extends AbstractPaletteTest
         ];
     }
 
-    public function provideColorAndAlpha()
+    public static function provideColorAndAlpha()
     {
         return [
             [[23, 23, 23], 50],
         ];
     }
 
-    public function provideColorsForBlending()
+    public static function provideColorsForBlending()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [
@@ -63,7 +63,7 @@ class GrayscaleTest extends AbstractPaletteTest
         ];
     }
 
-    protected function getPalette()
+    protected static function getPalette()
     {
         return new Grayscale();
     }
