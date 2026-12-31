@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the colors of the CMYK images whose transparency is removed by the Imagick driver (CMYK files with an alpha channel, and `usePalette()` from RGB to CMYK): the black was wrong with ImageMagick 6, and the transparent areas were dark instead of white with ImageMagick 7 (#997, @mlocati)
 - Fix `save()`, `get()` and `show()` with the Imagick and Gmagick drivers: with some formats they changed the image in memory (for example, its colors were reduced to 256 after saving a GIF, it became black and white after saving a WBMP, and CMYK images became RGB), and `get()` made the image forget the path used by `save()` when called without a path (#995, @mlocati)
 - Fix saving CMYK images as TIFF with the Imagick driver: the files were RGB (#994, @mlocati)
 - Fix the black channel of the CMYK images created or loaded from a string with the Imagick driver and ImageMagick 6 (#996, @mlocati)
