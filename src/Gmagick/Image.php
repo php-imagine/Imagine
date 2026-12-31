@@ -1196,6 +1196,10 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
+            if (!$palette->supportsAlpha()) {
+                // GraphicsMagick would keep the transparency, and it can't blend CMYK colors
+                $this->removeTransparency();
+            }
             try {
                 $hasICCProfile = (bool) $this->gmagick->getimageprofile('ICM');
             } catch (\GmagickException $e) {
@@ -1372,6 +1376,23 @@ final class Image extends AbstractImage implements InfoProvider
         $faded->compositeimage($gmagick, \Gmagick::COMPOSITE_IN, 0, 0);
 
         return $faded;
+    }
+
+    /**
+     * Removes the transparency of the current frame, as if the image were on a white sheet.
+     *
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function removeTransparency()
+    {
+        $layer = new \Gmagick();
+        $layer->newimage($this->gmagick->getimagewidth(), $this->gmagick->getimageheight(), self::getColorString($this->palette->color('fff')));
+        $layer->compositeimage($this->gmagick, \Gmagick::COMPOSITE_OVER, 0, 0);
+        // Copying the pixels keeps the color profile and the other properties of the image
+        $this->gmagick->compositeimage($layer, \Gmagick::COMPOSITE_COPY, 0, 0);
+        $layer->destroy();
     }
 
     /**
