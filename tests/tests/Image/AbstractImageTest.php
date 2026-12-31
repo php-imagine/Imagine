@@ -930,6 +930,20 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertTrue($color->isOpaque());
     }
 
+    public function testCreateWithCMYKColor()
+    {
+        try {
+            $this->getDriverInfo()->requirePaletteSupport(new CMYK());
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(4, 4), $palette->color([0, 100, 100, 0]));
+
+        $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point(2, 2)));
+    }
+
     public function testGetColorAtOpaque()
     {
         $color = $this

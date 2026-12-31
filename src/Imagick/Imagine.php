@@ -98,7 +98,7 @@ class Imagine extends AbstractImagine implements InfoProvider
 
         try {
             $pixel = new \ImagickPixel((string) $color);
-            $pixel->setColorValue(\Imagick::COLOR_ALPHA, $color->getAlpha() / 100);
+            $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
 
             $imagick = new \Imagick();
             $imagick->newImage($width, $height, $pixel);

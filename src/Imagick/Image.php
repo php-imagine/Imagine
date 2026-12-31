@@ -733,7 +733,7 @@ final class Image extends AbstractImage implements InfoProvider
                         $color = $fill->getColor(new Point($x, $y));
 
                         $pixel->setColor((string) $color);
-                        $pixel->setColorValue(\Imagick::COLOR_ALPHA, $color->getAlpha() / 100);
+                        $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
                     }
 
                     $iterator->syncIterator();
@@ -1365,7 +1365,7 @@ final class Image extends AbstractImage implements InfoProvider
     private function getColor(ColorInterface $color)
     {
         $pixel = new \ImagickPixel((string) $color);
-        $pixel->setColorValue(\Imagick::COLOR_ALPHA, $color->getAlpha() / 100);
+        $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
 
         return $pixel;
     }
