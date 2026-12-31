@@ -18,6 +18,7 @@ use Imagine\Exception\RuntimeException;
 use Imagine\Image\AbstractFont;
 use Imagine\Image\Box;
 use Imagine\Image\BoxInterface;
+use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
@@ -73,7 +74,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             $arc->setFillColor('transparent');
             $arc->arc($x - $width / 2, $y - $height / 2, $x + $width / 2, $y + $height / 2, $start, $end);
 
-            $this->imagick->drawImage($arc);
+            $this->draw($arc, $color);
 
             $arc->clear();
             $arc->destroy();
@@ -124,7 +125,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $end
             );
 
-            $this->imagick->drawImage($chord);
+            $this->draw($chord, $color);
 
             $chord->clear();
             $chord->destroy();
@@ -181,7 +182,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 360
             );
 
-            if ($this->imagick->drawImage($ellipse) === false) {
+            if ($this->draw($ellipse, $color) === false) {
                 throw new RuntimeException('Ellipse operation failed');
             }
 
@@ -218,7 +219,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $end->getY()
             );
 
-            $this->imagick->drawImage($line);
+            $this->draw($line, $color);
 
             $line->clear();
             $line->destroy();
@@ -280,13 +281,14 @@ final class Drawer implements DrawerInterface, InfoProvider
         $y = $position->getY();
 
         try {
-            if ($color->isOpaque()) {
+            if ($color->isOpaque() && !$this->mustDrawWithMask($color)) {
                 $point = new \ImagickDraw();
                 $this->setFillColor($point, $color);
                 $point->point($x, $y);
                 $this->imagick->drawimage($point);
             } else {
                 // Some ImageMagick versions replace the pixel instead of blending it
+                $alpha = ($color->getAlpha() ?? 100) / 100;
                 $point = new \Imagick();
                 $pixel = $this->getColor($color);
                 $point->newImage(1, 1, $pixel);
@@ -294,10 +296,10 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $pixel->destroy();
                 // setImageOpacity was replaced with setImageAlpha in php-imagick v3.4.3
                 if (method_exists($point, 'setImageAlpha')) {
-                    $point->setImageAlpha($color->getAlpha() / 100);
+                    $point->setImageAlpha($alpha);
                 } else {
-                    ErrorHandling::ignoring(E_DEPRECATED, static function () use ($point, $color) {
-                        $point->setImageOpacity($color->getAlpha() / 100);
+                    ErrorHandling::ignoring(E_DEPRECATED, static function () use ($point, $alpha) {
+                        $point->setImageOpacity($alpha);
                     });
                 }
                 $this->imagick->compositeImage($point, \Imagick::COMPOSITE_OVER, $x, $y);
@@ -340,7 +342,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             }
 
             $rectangle->rectangle($minX, $minY, $maxX, $maxY);
-            $this->imagick->drawImage($rectangle);
+            $this->draw($rectangle, $color);
 
             $rectangle->clear();
             $rectangle->destroy();
@@ -383,7 +385,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             }
 
             $polygon->polygon($points);
-            $this->imagick->drawImage($polygon);
+            $this->draw($polygon, $color);
 
             $polygon->clear();
             $polygon->destroy();
@@ -412,7 +414,8 @@ final class Drawer implements DrawerInterface, InfoProvider
             } else {
                 $text->setFontSize((int) ($font->getSize() * (96 / 72)));
             }
-            $this->setFillColor($text, $font->getColor());
+            $color = $font->getColor();
+            $this->setFillColor($text, $color);
             $text->setTextAntialias(true);
 
             if ($width !== null) {
@@ -434,13 +437,17 @@ final class Drawer implements DrawerInterface, InfoProvider
             $xdiff = 0 - min($x1, $x2);
             $ydiff = 0 - min($y1, $y2);
 
-            $this->imagick->annotateImage(
+            $mask = $this->mustDrawWithMask($color) ? $this->createMask() : null;
+            ($mask ?? $this->imagick)->annotateImage(
                 $text,
                 $position->getX() + $x1 + $xdiff,
                 $position->getY() + $y2 + $ydiff,
                 $angle,
                 $string
             );
+            if ($mask !== null) {
+                $this->pasteColorThroughMask($mask, $color);
+            }
 
             $text->clear();
             $text->destroy();
@@ -470,6 +477,11 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function setFillColor(\ImagickDraw $draw, ColorInterface $color)
     {
+        if ($this->mustDrawWithMask($color)) {
+            $draw->setFillColor(new \ImagickPixel('#fff'));
+
+            return;
+        }
         // Some ImageMagick versions ignore the alpha of the fill color
         $draw->setFillColor(new \ImagickPixel((string) $color));
         if (!$color->isOpaque()) {
@@ -482,10 +494,96 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function setStrokeColor(\ImagickDraw $draw, ColorInterface $color)
     {
+        if ($this->mustDrawWithMask($color)) {
+            $draw->setStrokeColor(new \ImagickPixel('#fff'));
+
+            return;
+        }
         // Some ImageMagick versions ignore the alpha of the stroke color
         $draw->setStrokeColor(new \ImagickPixel((string) $color));
         if (!$color->isOpaque()) {
             $draw->setStrokeOpacity($color->getAlpha() / 100);
         }
+    }
+
+    /**
+     * ImagickDraw carries only three color channels, so it can't draw CMYK colors on CMYK images:
+     * the shape is drawn in a mask, which is then used to paste a layer filled with the color.
+     *
+     * @return bool
+     */
+    private function mustDrawWithMask(ColorInterface $color)
+    {
+        return $color instanceof CMYKColor && $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK;
+    }
+
+    /**
+     * @return bool
+     */
+    private function draw(\ImagickDraw $draw, ColorInterface $color)
+    {
+        if (!$this->mustDrawWithMask($color)) {
+            return $this->imagick->drawImage($draw);
+        }
+        $mask = $this->createMask();
+        $result = $mask->drawImage($draw);
+        $this->pasteColorThroughMask($mask, $color);
+
+        return $result;
+    }
+
+    /**
+     * @return \Imagick
+     */
+    private function createMask()
+    {
+        $mask = new \Imagick();
+        $mask->newImage($this->imagick->getImageWidth(), $this->imagick->getImageHeight(), new \ImagickPixel('transparent'));
+
+        return $mask;
+    }
+
+    /**
+     * Trimming removes what is like the corners of the image: it's safe only if nothing has been drawn there.
+     *
+     * @return bool
+     */
+    private function canTrimMask(\Imagick $mask)
+    {
+        $maxX = $mask->getImageWidth() - 1;
+        $maxY = $mask->getImageHeight() - 1;
+        foreach ([[0, 0], [$maxX, 0], [0, $maxY], [$maxX, $maxY]] as [$x, $y]) {
+            if ($mask->getImagePixelColor($x, $y)->getColorValue(\Imagick::COLOR_ALPHA) > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @return void
+     */
+    private function pasteColorThroughMask(\Imagick $mask, ColorInterface $color)
+    {
+        $x = 0;
+        $y = 0;
+        if ($this->canTrimMask($mask)) {
+            // Work only on the area where something has been drawn
+            $mask->trimImage(0);
+            $page = $mask->getImagePage();
+            $x = $page['x'];
+            $y = $page['y'];
+            $mask->setImagePage(0, 0, 0, 0);
+        }
+        $layer = new \Imagick();
+        $layer->newImage($mask->getImageWidth(), $mask->getImageHeight(), new \ImagickPixel((string) $color));
+        $layer->setImageMatte(true);
+        $layer->compositeImage($mask, \Imagick::COMPOSITE_COPYOPACITY, 0, 0);
+        $this->imagick->compositeImage($layer, \Imagick::COMPOSITE_OVER, $x, $y);
+        $layer->clear();
+        $layer->destroy();
+        $mask->clear();
+        $mask->destroy();
     }
 }

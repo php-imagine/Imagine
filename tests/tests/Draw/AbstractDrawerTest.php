@@ -15,6 +15,7 @@ use Imagine\Driver\Info;
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Image\Box;
+use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\Point\Center;
@@ -187,6 +188,156 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         $filename = $this->getTemporaryFilename('.png');
         $image->save($filename);
         $this->assertImageEquals(IMAGINE_TEST_FIXTURESFOLDER . '/drawer/dot/dot.png', $filename, '', 0.9, $imagine);
+    }
+
+    public static function provideShapesForCMYK()
+    {
+        return [
+            'arc' => [
+                static function ($drawer, $color) {
+                    $drawer->arc(new Point(20, 20), new Box(30, 30), 0, 180, $color, 6);
+                },
+                new Point(20, 35),
+                new Point(20, 20),
+            ],
+            'chord' => [
+                static function ($drawer, $color) {
+                    $drawer->chord(new Point(20, 20), new Box(30, 30), 0, 180, $color, true);
+                },
+                new Point(20, 28),
+                new Point(20, 5),
+            ],
+            'circle' => [
+                static function ($drawer, $color) {
+                    $drawer->circle(new Point(20, 20), 10, $color, true);
+                },
+                new Point(20, 20),
+                new Point(2, 2),
+            ],
+            'ellipse' => [
+                static function ($drawer, $color) {
+                    $drawer->ellipse(new Point(20, 20), new Box(30, 20), $color, true);
+                },
+                new Point(20, 20),
+                new Point(2, 2),
+            ],
+            'line' => [
+                static function ($drawer, $color) {
+                    $drawer->line(new Point(5, 20), new Point(35, 20), $color, 5);
+                },
+                new Point(20, 20),
+                new Point(20, 5),
+            ],
+            'pie slice' => [
+                static function ($drawer, $color) {
+                    $drawer->pieSlice(new Point(20, 20), new Box(30, 30), 0, 90, $color, true);
+                },
+                new Point(25, 25),
+                new Point(10, 10),
+            ],
+            'dot' => [
+                static function ($drawer, $color) {
+                    $drawer->dot(new Point(20, 20), $color);
+                },
+                new Point(20, 20),
+                new Point(22, 22),
+            ],
+            'filled rectangle' => [
+                static function ($drawer, $color) {
+                    $drawer->rectangle(new Point(10, 10), new Point(30, 30), $color, true);
+                },
+                new Point(20, 20),
+                new Point(2, 2),
+            ],
+            'empty rectangle' => [
+                static function ($drawer, $color) {
+                    $drawer->rectangle(new Point(10, 10), new Point(30, 30), $color, false, 5);
+                },
+                new Point(10, 20),
+                new Point(20, 20),
+            ],
+            'polygon' => [
+                static function ($drawer, $color) {
+                    $drawer->polygon([new Point(10, 10), new Point(30, 10), new Point(20, 30)], $color, true);
+                },
+                new Point(20, 15),
+                new Point(2, 30),
+            ],
+            'shape in a corner' => [
+                static function ($drawer, $color) {
+                    $drawer->rectangle(new Point(0, 0), new Point(5, 5), $color, true);
+                },
+                new Point(0, 0),
+                new Point(7, 7),
+            ],
+            'shape larger than the image' => [
+                static function ($drawer, $color) {
+                    $drawer->rectangle(new Point(20, 20), new Point(90, 90), $color, true);
+                },
+                new Point(39, 39),
+                new Point(19, 19),
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider provideShapesForCMYK
+     *
+     * @param callable $draw
+     * @param \Imagine\Image\Point $drawn
+     * @param \Imagine\Image\Point $notDrawn
+     */
+    public function testDrawWithCMYKColor($draw, $drawn, $notDrawn)
+    {
+        $image = $this->createCMYKImage();
+        $palette = new CMYK();
+        $draw($image->draw(), $palette->color([20, 40, 60, 80]));
+
+        $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt($drawn));
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt($notDrawn));
+    }
+
+    public function testDrawWithCMYKColorOutsideTheImage()
+    {
+        $image = $this->createCMYKImage();
+        $palette = new CMYK();
+        $image->draw()->rectangle(new Point(100, 100), new Point(120, 120), $palette->color([20, 40, 60, 80]), true);
+
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(20, 20)));
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(39, 39)));
+    }
+
+    public function testTextWithCMYKColor()
+    {
+        $image = $this->createCMYKImage();
+        $palette = new CMYK();
+        $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf', 30, $palette->color([20, 40, 60, 80]));
+        $image->draw()->text('H', $font, new Point(5, 0));
+        $colors = [];
+        for ($y = 0; $y < 40; $y++) {
+            for ($x = 0; $x < 40; $x++) {
+                $colors[(string) $image->getColorAt(new Point($x, $y))] = true;
+            }
+        }
+
+        $this->assertArrayHasKey('cmyk(20%, 40%, 60%, 80%)', $colors);
+        $this->assertArrayHasKey('cmyk(0%, 0%, 0%, 0%)', $colors);
+    }
+
+    /**
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function createCMYKImage()
+    {
+        $palette = new CMYK();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($palette);
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+
+        return $this->getImagine()->create(new Box(40, 40), $palette->color([0, 0, 0, 0]));
     }
 
     public function testDrawWithTransparentColor()
