@@ -55,7 +55,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testShouldOpenAWebPImage()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_WEBP)) {
+        if (!$this->getDriverInfo()->isFormatReadable(Format::ID_WEBP)) {
             $this->markTestSkipped("This driver can't open WEBP images");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/webp-image.webp';
@@ -72,7 +72,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testShouldOpenAAvifImage()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_AVIF)) {
+        if (!$this->getDriverInfo()->isFormatReadable(Format::ID_AVIF)) {
             $this->markTestSkipped("This driver can't open AVIF images");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/avif-image.avif';
@@ -89,7 +89,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testShouldOpenAHeicImage()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_HEIC)) {
+        if (!$this->getDriverInfo()->isFormatReadable(Format::ID_HEIC)) {
             $this->markTestSkipped("This driver can't open HEIC images");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/heic-image.heic';
@@ -106,7 +106,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testShouldOpenAJxlImage()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_JXL)) {
+        if (!$this->getDriverInfo()->isFormatReadable(Format::ID_JXL)) {
             $this->markTestSkipped("This driver can't open JXL images");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/jxl-image.jxl';
@@ -147,7 +147,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
      */
     public function testShouldOpenATransparentCornerImage($formatID, $filename)
     {
-        if (!$this->getDriverInfo()->isFormatSupported($formatID)) {
+        if (!$this->getDriverInfo()->isFormatReadable($formatID)) {
             $this->markTestSkipped("This driver can't open {$formatID} images");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/' . $filename;
@@ -169,16 +169,12 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function testShouldOpenAPdfFile()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_PDF)) {
+        if (!$this->getDriverInfo()->isFormatReadable(Format::ID_PDF)) {
             $this->markTestSkipped("This driver can't handle PDF files");
         }
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pdf-image.pdf';
         $imagine = $this->getImagine();
-        try {
-            $images = ['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))];
-        } catch (\Imagine\Exception\RuntimeException $x) {
-            $this->markTestSkipped('Reading PDF files requires Ghostscript, which is probably not available');
-        }
+        $images = ['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))];
         $palette = new RGB();
         foreach ($images as $method => $image) {
             $this->assertSame('16x16 px', (string) $image->getSize(), $method);
@@ -189,6 +185,34 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
             $this->assertSame('20x10 px', (string) $layers[1]->getSize(), $method);
             $this->assertColorSimilar($palette->color('c81e1e'), $layers[1]->getColorAt(new Point(10, 5)), $method, 2);
         }
+    }
+
+    public static function provideFormatFixtures()
+    {
+        return [
+            [Format::ID_AVIF, 'avif-image.avif'],
+            [Format::ID_HEIC, 'heic-image.heic'],
+            [Format::ID_JP2, 'jp2-image.jp2'],
+            [Format::ID_JXL, 'jxl-image.jxl'],
+            [Format::ID_PDF, 'pdf-image.pdf'],
+            [Format::ID_TIFF, 'tiff-image.tiff'],
+            [Format::ID_WEBP, 'webp-image.webp'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideFormatFixtures
+     *
+     * @param string $formatID
+     * @param string $filename
+     */
+    public function testOnlyReadableFormatsCanBeOpened($formatID, $filename)
+    {
+        if (!$this->getDriverInfo()->isFormatReadable($formatID)) {
+            $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/' . $filename);
+        $this->assertGreaterThan(0, $image->getSize()->getWidth());
     }
 
     public function testShouldOpenAnSplFileResource()

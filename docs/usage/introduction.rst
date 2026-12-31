@@ -59,7 +59,7 @@ The ``ImagineInterface::open()`` method may throw one of the following exception
 
 .. NOTE::
    The Imagick and Gmagick drivers can save images as PDF files, but reading PDF files requires Ghostscript.
-   ImageMagick and GraphicsMagick list the PDF format among the supported ones even if Ghostscript is not installed, so ``getSupportedFormats()`` may include it even if ``open()`` and ``load()`` can't read PDF files.
+   ImageMagick and GraphicsMagick list the PDF format among the supported ones even if Ghostscript is not installed, so ``getSupportedFormats()`` may include it even if ``open()`` and ``load()`` can't read PDF files: you can check it with the ``isFormatReadable()`` method of the driver info, for example ``Imagine\Imagick\DriverInfo::get()->isFormatReadable('pdf')``.
    When a PDF file has more than one page, every page becomes a layer of the image (see the `layers <layers>`__ section).
    Ghostscript has had many security vulnerabilities: you should avoid reading PDF files that come from untrusted sources (that's also why some systems configure ImageMagick to refuse reading them).
 

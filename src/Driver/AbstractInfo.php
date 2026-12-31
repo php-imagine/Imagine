@@ -44,6 +44,11 @@ abstract class AbstractInfo implements Info
     private $writableFormats = [];
 
     /**
+     * @var array<string, bool>
+     */
+    private $readableFormats = [];
+
+    /**
      * @param string $driverRawVersion
      * @param string $driverSemverVersion
      * @param string $engineRawVersion
@@ -186,6 +191,49 @@ abstract class AbstractInfo implements Info
     protected function canWriteFormat(Format $format)
     {
         return true;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\Info::isFormatReadable()
+     */
+    public function isFormatReadable($format)
+    {
+        $format = $this->getSupportedFormats()->find($format);
+        if ($format === null) {
+            return false;
+        }
+        $id = $format->getID();
+        if (!isset($this->readableFormats[$id])) {
+            $this->readableFormats[$id] = $this->canReadFormat($format);
+        }
+
+        return $this->readableFormats[$id];
+    }
+
+    /**
+     * Check if the driver can read a supported format.
+     *
+     * @return bool
+     *
+     * @since 1.7.0
+     */
+    protected function canReadFormat(Format $format)
+    {
+        return true;
+    }
+
+    /**
+     * Get the path of a small image in a specific format, to check if the driver can read it.
+     *
+     * @return string
+     *
+     * @since 1.7.0
+     */
+    protected function getFormatSamplePath(Format $format)
+    {
+        return dirname(__DIR__) . '/resources/format-samples/sample.' . $format->getID();
     }
 
     /**

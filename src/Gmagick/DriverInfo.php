@@ -156,6 +156,23 @@ class DriverInfo extends AbstractInfo
     }
 
     /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\AbstractInfo::canReadFormat()
+     */
+    protected function canReadFormat(Format $format)
+    {
+        try {
+            $gmagick = new \Gmagick();
+            $gmagick->readimage($this->getFormatSamplePath($format));
+        } catch (\GmagickException $x) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * @param string $methodName
      *
      * @return bool
