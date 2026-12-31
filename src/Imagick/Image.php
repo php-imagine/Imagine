@@ -1477,18 +1477,36 @@ final class Image extends AbstractImage implements InfoProvider
 
         $this->imagick->setType($typeMapping[$palette->name()]);
         $this->imagick->setColorspace(static::$colorspaceMapping[$palette->name()]);
-        if ($this->imagick->getnumberimages() > 0 && defined('Imagick::ALPHACHANNEL_REMOVE') && defined('Imagick::ALPHACHANNEL_SET')) {
+        if ($this->imagick->getnumberimages() > 0 && defined('Imagick::ALPHACHANNEL_SET')) {
             $originalImageIndex = $this->imagick->getiteratorindex();
             foreach ($this->imagick as $frame) {
                 if ($palette->supportsAlpha()) {
                     $frame->setimagealphachannel(\Imagick::ALPHACHANNEL_SET);
-                } else {
-                    $frame->setimagealphachannel(\Imagick::ALPHACHANNEL_REMOVE);
+                } elseif ($frame->getImageAlphaChannel()) {
+                    $this->removeAlphaChannel($frame, $palette);
                 }
             }
             $this->imagick->setiteratorindex($originalImageIndex);
         }
         $this->palette = $palette;
+    }
+
+    /**
+     * Removes the alpha channel from the current frame, as if the image were on a white sheet.
+     *
+     * @return void
+     */
+    private function removeAlphaChannel(\Imagick $frame, PaletteInterface $palette)
+    {
+        // When ImageMagick removes the alpha channel it alters the colors of the CMYK images: let's put a white layer behind the image
+        $layer = new \Imagick();
+        $layer->newImage($frame->getImageWidth(), $frame->getImageHeight(), new \ImagickPixel((string) $palette->color('fff')));
+        $layer->compositeImage($frame, \Imagick::COMPOSITE_OVER, 0, 0);
+        // Copying the pixels keeps the color profile, the resolution, and the other properties of the image
+        $frame->setImageMatte(false);
+        $frame->compositeImage($layer, \Imagick::COMPOSITE_COPY, 0, 0);
+        $layer->clear();
+        $layer->destroy();
     }
 
     /**

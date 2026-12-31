@@ -11,9 +11,13 @@
 
 namespace Imagine\Test\Imagick;
 
+use Imagine\Exception\NotSupportedException;
 use Imagine\Image\Box;
+use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
+use Imagine\Image\Palette\Color\ColorInterface;
+use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Imagick\DriverInfo;
@@ -379,5 +383,58 @@ class ImageTest extends AbstractImageTest
         $profiles = $imagick->getImageProfiles('icc', true);
         $this->assertSame($profile, $profiles['icc']);
         $this->assertEquals(['x' => 300, 'y' => 300], $imagick->getImageResolution());
+    }
+
+    public function testAlphaOfCMYKFilesIsRemovedOnWhite()
+    {
+        $format = Format::ID_TIFF;
+        $driverInfo = static::getDriverInfo();
+        try {
+            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
+            $driverInfo->requireFeature(DriverInfo::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        if (!$driverInfo->isFormatWritable($format) || !$driverInfo->isFormatReadable($format)) {
+            $this->markTestSkipped("The {$format} format is not supported");
+        }
+        $imagick = new \Imagick();
+        $imagick->newImage(3, 1, 'white');
+        $imagick->transformImageColorspace(\Imagick::COLORSPACE_CMYK);
+        $imagick->setImageAlphaChannel(\Imagick::ALPHACHANNEL_ACTIVATE);
+        // The same color three times: opaque, half transparent, fully transparent
+        $imagick->importImagePixels(0, 0, 3, 1, 'CMYKA', \Imagick::PIXEL_CHAR, [51, 102, 153, 204, 255, 51, 102, 153, 204, 128, 51, 102, 153, 204, 0]);
+        $imagick->setImageFormat($format);
+
+        $image = $this->getImagine()->load($imagick->getImagesBlob());
+
+        $this->assertSame(PaletteInterface::PALETTE_CMYK, $image->palette()->name());
+        $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame('cmyk(10%, 20%, 30%, 40%)', (string) $image->getColorAt(new Point(1, 0)));
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(2, 0)));
+    }
+
+    public function testUsePaletteRemovesAlphaOnWhite()
+    {
+        $driverInfo = static::getDriverInfo();
+        try {
+            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORPROFILES);
+            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
+            $driverInfo->requireFeature(DriverInfo::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $rgb = new RGB();
+        $colors = [];
+        foreach ([100, 50, 0] as $alpha) {
+            $image = $this->getImagine()->create(new Box(4, 4), $rgb->color('369', $alpha));
+            $image->usePalette(new CMYK());
+            $colors[$alpha] = $image->getColorAt(new Point(2, 2));
+        }
+
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $colors[0]);
+        foreach ([ColorInterface::COLOR_CYAN, ColorInterface::COLOR_MAGENTA, ColorInterface::COLOR_YELLOW, ColorInterface::COLOR_KEYLINE] as $component) {
+            $this->assertLessThanOrEqual(1, abs($colors[100]->getValue($component) / 2 - $colors[50]->getValue($component)), $component);
+        }
     }
 }
