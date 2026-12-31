@@ -245,6 +245,17 @@ interface Info
     public function isFormatSupported($format);
 
     /**
+     * Check if the driver can write a format (some of the supported formats may be read-only).
+     *
+     * @param \Imagine\Image\Format|string $format
+     *
+     * @return bool
+     *
+     * @since 1.7.0
+     */
+    public function isFormatWritable($format);
+
+    /**
      * Check if a palette is supported.
      *
      *

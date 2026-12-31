@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Add the `isFormatWritable()` method to the driver info: with the Imagick and Gmagick drivers, the supported formats may include formats that can be read but not written (#989, @mlocati)
 - Fix saving WebP images with the Imagick driver when the `webp_lossless` option is `false` (#978, @mlocati)
 - Fix drawing polygons with the GD driver in PHP 8+ when the array of the coordinates has string keys (#971, @mlocati)
 - Fix a PHP 8.1+ deprecation when the GD driver saves a new image to a path without extension and without the `format` option (#979, @mlocati)

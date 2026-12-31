@@ -124,7 +124,7 @@ class LayersTest extends AbstractLayersTest
 
     public function testWebpFormatIsAllowedForStillImages()
     {
-        if (!$this->getDriverInfo()->isFormatSupported('webp')) {
+        if (!$this->getDriverInfo()->isFormatWritable('webp')) {
             $this->markTestSkipped('The WebP format is not supported');
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');

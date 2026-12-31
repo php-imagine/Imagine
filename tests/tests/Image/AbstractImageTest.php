@@ -197,7 +197,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testWebpLosslessCanBeDisabled()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_WEBP)) {
+        if (!$this->getDriverInfo()->isFormatWritable(Format::ID_WEBP)) {
             $this->markTestSkipped('The WebP format is not supported');
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
@@ -1464,7 +1464,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         return array_values(array_filter(
             $cases,
             static function (array $case) use ($driverInfo) {
-                return $driverInfo->isFormatSupported($case[0]);
+                return $driverInfo->isFormatWritable($case[0]);
             }
         ));
     }
@@ -1547,14 +1547,10 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testGetDoesNotReturnEmptyData($format)
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        try {
-            $data = $image->get($format);
-        } catch (\Imagine\Exception\RuntimeException $x) {
-            // The library may lack the encoder of the format: throwing an exception is fine
-            $this->addToAssertionCount(1);
-
-            return;
+        if (!$this->getDriverInfo()->isFormatWritable($format)) {
+            $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         }
+        $data = $image->get($format);
         $this->assertPHPType('string', $data, 'get() should return a string');
         $this->assertNotSame('', $data);
     }
@@ -1608,7 +1604,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
      */
     public function testSaveAndLoad($formatID, $format)
     {
-        if (!$this->getDriverInfo()->isFormatSupported($formatID)) {
+        if (!$this->getDriverInfo()->isFormatWritable($formatID)) {
             $this->markTestSkipped("The {$formatID} format is not supported");
         }
         $palette = new RGB();
@@ -1626,7 +1622,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testSavePdf()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_PDF)) {
+        if (!$this->getDriverInfo()->isFormatWritable(Format::ID_PDF)) {
             $this->markTestSkipped('The PDF format is not supported');
         }
         $palette = new RGB();
@@ -1639,7 +1635,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testLoadXbm()
     {
-        if (!$this->getDriverInfo()->isFormatSupported(Format::ID_XBM)) {
+        if (!$this->getDriverInfo()->isFormatWritable(Format::ID_XBM)) {
             $this->markTestSkipped('The XBM format is not supported');
         }
         $palette = new RGB();
@@ -1737,7 +1733,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertFalse(self::pngHasChunk($png, 'tRNS'));
 
         $formats = ['png'];
-        if ($this->getDriverInfo()->getSupportedFormats()->find('webp') !== null) {
+        if ($this->getDriverInfo()->isFormatWritable('webp')) {
             $formats[] = 'webp';
         }
         foreach ($formats as $format) {
@@ -1770,7 +1766,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         return array_values(array_filter(
             [[Format::ID_PNG], [Format::ID_GIF], [Format::ID_BMP]],
             static function (array $case) use ($driverInfo) {
-                return $driverInfo->isFormatSupported($case[0]);
+                return $driverInfo->isFormatWritable($case[0]);
             }
         ));
     }

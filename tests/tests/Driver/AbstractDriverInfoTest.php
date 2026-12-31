@@ -30,5 +30,12 @@ abstract class AbstractDriverInfoTest extends ImagineTestCase implements InfoPro
         $this->assertTrue($driverInfo->isFormatSupported($formatID));
         $this->assertSame($format, $driverInfo->getSupportedFormats()->find($format));
         $this->assertSame($format, $driverInfo->getSupportedFormats()->find($formatID));
+        $this->assertTrue($driverInfo->isFormatWritable($format));
+        $this->assertTrue($driverInfo->isFormatWritable($formatID));
+    }
+
+    public function testUnsupportedFormatIsNotWritable()
+    {
+        $this->assertFalse($this->getDriverInfo()->isFormatWritable('not-a-format'));
     }
 }
