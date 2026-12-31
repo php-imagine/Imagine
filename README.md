@@ -2,6 +2,7 @@
 
 [![PHPUnit](https://github.com/php-imagine/Imagine/actions/workflows/phpunit.yml/badge.svg)](https://github.com/php-imagine/Imagine/actions/workflows/phpunit.yml)
 [![Coding Style](https://github.com/php-imagine/Imagine/actions/workflows/coding-style.yml/badge.svg)](https://github.com/php-imagine/Imagine/actions/workflows/coding-style.yml)
+[![Static Analysis](https://github.com/php-imagine/Imagine/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/php-imagine/Imagine/actions/workflows/static-analysis.yml)
 
 Tweet about it using the [#php_imagine](https://twitter.com/search?q=%23php_imagine) hashtag.
 

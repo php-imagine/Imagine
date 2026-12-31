@@ -1,0 +1,40 @@
+name: Static Analysis
+
+on:
+  push:
+    paths:
+      - .github/workflows/static-analysis.yml
+      - ".phpstan/**"
+      - "src/**"
+      - composer.json
+  pull_request:
+    paths:
+      - .github/workflows/static-analysis.yml
+      - ".phpstan/**"
+      - "src/**"
+      - composer.json
+
+jobs:
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .phpstan
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+
+      - name: Install PHPStan
+        run: composer install --ansi --no-interaction --no-progress
+
+      - name: Run PHPStan
+        run: composer run phpstan --ansi --no-interaction -- --ansi --no-progress

@@ -1,0 +1,10 @@
+<?php
+
+/**
+ * Every row is the list of the pixels of that row.
+ *
+ * @implements \Iterator<int, list<\ImagickPixel>>
+ */
+class ImagickPixelIterator implements \Iterator
+{
+}

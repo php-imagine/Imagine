@@ -1,0 +1,72 @@
+# PHPStan configuration for the Imagine code base.
+# To run it, in this directory: composer install && composer phpstan
+parameters:
+    level: 10
+    # PHPStan itself requires PHP 7.4+, but the code must be compatible with PHP 7.1 to the latest PHP version supported by
+    # PHPStan (max must be updated when PHPStan adds the support for new PHP versions: PHPStan refuses greater values).
+    phpVersion:
+        min: 70100
+        max: 80699
+    tmpDir: tmp
+    # The types are declared only in PHPDoc: the code checks at runtime the arguments it receives
+    treatPhpDocTypesAsCertain: false
+    # Their value depends on how PHP has been built
+    dynamicConstantNames:
+        - GD_BUNDLED
+        - GD_VERSION
+    # The Composer project of Imagine, so that PHPStan finds its classes regardless of the current working directory
+    composerAutoloaderProjectPaths:
+        - %rootDir%/../../../..
+    paths:
+        - ../src
+    # TEMPORARY: complete definitions of the gmagick and imagick extensions (see download-ext-stubs.php)
+    scanFiles:
+        - ext-stubs/gmagick.php
+        - ext-stubs/imagick.php
+    # What the definitions of the extensions do not say
+    stubFiles:
+        - stubs/ImagickPixelIterator.stub
+    ignoreErrors:
+        # GdImage exists since PHP 8.0: with older versions the instanceof checks are simply false
+        -
+            message: '#\bGdImage\b#'
+            identifier: class.notFound
+        # The signatures of the PHP functions are the ones of PHP 7.1: the call with 3 arguments is for PHP 8.0+
+        -
+            message: '#^Callable .imagefilledpolygon.\|.imagepolygon. invoked with 3 parameters, 4 required\.$#'
+            identifier: arguments.count
+            path: ../src/Gd/Drawer.php
+        # The signatures of the PHP functions are the ones of PHP 7.1: null is the default value of that argument
+        -
+            message: '#^Parameter \#2 \$sections_needed of function exif_read_data expects string, null given\.$#'
+            identifier: argument.type
+            path: ../src/Image/Metadata/ExifMetadataReader.php
+        # The methods of the extensions depend on their version and on the version of the libraries they use
+        -
+            message: '#^Call to function method_exists\(\) with .?(Gmagick|Imagick|ImagickDraw).? and .+ will always evaluate to true\.$#'
+            identifier: function.alreadyNarrowedType
+        # The GD functions return resources up to PHP 7.4, GdImage instances since PHP 8.0
+        -
+            message: '#never returns GdImage so it can be removed from the return type\.$#'
+            identifier: return.unusedType
+        # The signatures of the GD functions are the ones of PHP 7.1, which accept only resources
+        -
+            message: '# expects resource, GdImage\|resource given\.$#'
+            identifier: argument.type
+        # The layers keep a reference to their image so that it is not destroyed while they are in use
+        -
+            message: '#^Property Imagine\\(Gd|Gmagick|Imagick)\\Layers\:\:\$image is never read, only written\.$#'
+            identifier: property.onlyWritten
+        # The destructor unsets the property, so that it can run more than once
+        -
+            identifier: nullCoalesce.property
+            path: ../src/Gd/Image.php
+        # Cloning an image may throw an ImagickException
+        -
+            identifier: catch.neverThrown
+            path: ../src/Imagick/Image.php
+        # The name of the GD function that saves the image is built from the format, which has already been checked
+        -
+            message: '#^Parameter \#1 \$function of function call_user_func_array expects callable\(\)\: mixed, non-falsy-string given\.$#'
+            identifier: argument.type
+            path: ../src/Gd/Image.php
