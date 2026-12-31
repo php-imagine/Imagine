@@ -33,21 +33,21 @@ class BorderDetection extends Neighborhood implements FilterInterface
      *
      * @var int
      */
-    const VARIANT_ONE = 0;
+    public const VARIANT_ONE = 0;
 
     /**
      * Second variant of the detection matrix.
      *
      * @var int
      */
-    const VARIANT_TWO = 1;
+    public const VARIANT_TWO = 1;
 
     /**
      * Third variant of the detection matrix.
      *
      * @var int
      */
-    const VARIANT_THREE = 2;
+    public const VARIANT_THREE = 2;
 
     /**
      * Initialize this filter.
@@ -62,25 +62,25 @@ class BorderDetection extends Neighborhood implements FilterInterface
 
         switch ($variant) {
             case self::VARIANT_ONE:
-                $matrix = new Matrix(3, 3, array(
+                $matrix = new Matrix(3, 3, [
                     0,  1, 0,
                     1, -4, 1,
                     0,  1, 0,
-                ));
+                ]);
                 break;
             case self::VARIANT_TWO:
-                $matrix = new Matrix(3, 3, array(
+                $matrix = new Matrix(3, 3, [
                     1,  1, 1,
                     1, -8, 1,
                     1,  1, 1,
-                ));
+                ]);
                 break;
             case self::VARIANT_THREE:
-                $matrix = new Matrix(3, 3, array(
+                $matrix = new Matrix(3, 3, [
                     -1,  2, -1,
                     2, -4,  2,
                     -1,  2, -1,
-                ));
+                ]);
                 break;
             default:
                 throw new InvalidArgumentException('Unknown variant ' . $variant);

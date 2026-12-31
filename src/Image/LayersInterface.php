@@ -55,7 +55,6 @@ interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
     /**
      * Adds an image at the end of the layers stack.
      *
-     * @param \Imagine\Image\ImageInterface $image
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -67,7 +66,6 @@ interface LayersInterface extends \Iterator, \Countable, \ArrayAccess
      * Set an image at offset.
      *
      * @param int $offset
-     * @param \Imagine\Image\ImageInterface $image
      *
      * @throws \Imagine\Exception\RuntimeException
      * @throws \Imagine\Exception\InvalidArgumentException

@@ -83,13 +83,13 @@ class ImageTest extends AbstractImageTest
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
         $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
-        $image->get('png', array('max_colors' => 16));
+        $image->get('png', ['max_colors' => 16]);
     }
 
     public function testMaxColorsOnTransparentAnimation()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
-        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $gif = $image->get('gif', ['animated' => true, 'max_colors' => 16]);
         $this->assertColorsReduced(16, $gif);
         $this->assertCount(count($image->layers()), $this->getImagine()->load($gif)->layers());
     }
@@ -100,10 +100,10 @@ class ImageTest extends AbstractImageTest
             return parent::jpegSamplingFactorsProvider();
         }
 
-        return array(
-            array(array(1, 1, 1), array(1, 1)),
-            array(array(2, 1, 1), array(2, 1)),
-        );
+        return [
+            [[1, 1, 1], [1, 1]],
+            [[2, 1, 1], [2, 1]],
+        ];
     }
 
     /**
@@ -113,18 +113,18 @@ class ImageTest extends AbstractImageTest
      */
     public function provideFromAndToPalettes()
     {
-        return array(
-            array(
+        return [
+            [
                 'Imagine\Image\Palette\RGB',
                 'Imagine\Image\Palette\CMYK',
-                array(10, 10, 10),
-            ),
-            array(
+                [10, 10, 10],
+            ],
+            [
                 'Imagine\Image\Palette\CMYK',
                 'Imagine\Image\Palette\RGB',
-                array(10, 10, 10, 0),
-            ),
-        );
+                [10, 10, 10, 0],
+            ],
+        ];
     }
 
     /**
@@ -134,10 +134,10 @@ class ImageTest extends AbstractImageTest
      */
     public function providePalettes()
     {
-        return array(
-            array('Imagine\Image\Palette\RGB', array(255, 0, 0)),
-            array('Imagine\Image\Palette\CMYK', array(10, 0, 0, 0)),
-        );
+        return [
+            ['Imagine\Image\Palette\RGB', [255, 0, 0]],
+            ['Imagine\Image\Palette\CMYK', [10, 0, 0, 0]],
+        ];
     }
 
     /**
@@ -149,9 +149,9 @@ class ImageTest extends AbstractImageTest
      */
     public function pasteWithAlphaProvider()
     {
-        return array(
-            array(0),
-            array(100),
-        );
+        return [
+            [0],
+            [100],
+        ];
     }
 }

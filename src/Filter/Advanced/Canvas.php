@@ -46,11 +46,6 @@ class Canvas implements FilterInterface
 
     /**
      * Constructs Canvas filter with given width and height and the placement of the current image inside the new canvas.
-     *
-     * @param \Imagine\Image\ImagineInterface $imagine
-     * @param \Imagine\Image\BoxInterface $size
-     * @param \Imagine\Image\PointInterface|null $placement
-     * @param \Imagine\Image\Palette\Color\ColorInterface|null $background
      */
     public function __construct(ImagineInterface $imagine, BoxInterface $size, ?PointInterface $placement = null, ?ColorInterface $background = null)
     {

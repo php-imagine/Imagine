@@ -27,7 +27,7 @@ class MetadataBag implements \ArrayAccess, \IteratorAggregate, \Countable
     /**
      * @param array<string, mixed> $data
      */
-    public function __construct(array $data = array())
+    public function __construct(array $data = [])
     {
         $this->data = $data;
     }

@@ -69,7 +69,7 @@ abstract class AbstractMetadataReader implements MetadataReaderInterface
      */
     private function getStreamMetadata($resource)
     {
-        $metadata = array();
+        $metadata = [];
 
         if ($resource instanceof LoaderInterface) {
             $metadata['uri'] = $resource->getPath();

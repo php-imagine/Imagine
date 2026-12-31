@@ -24,7 +24,7 @@ class Issue131Test extends ImagineTestCase
 
     private function getDirContent($dir)
     {
-        $filenames = array();
+        $filenames = [];
 
         foreach (new \DirectoryIterator($dir) as $fileinfo) {
             if ($fileinfo->isFile()) {

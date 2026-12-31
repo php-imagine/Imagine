@@ -7,27 +7,27 @@
  */
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
-    ->setRules(array(
+    ->setRules([
         // PHP arrays should be declared using the configured syntax.
-        'array_syntax' => array('syntax' => 'long'),
+        'array_syntax' => ['syntax' => 'short'],
         // Binary operators should be surrounded by space as configured.
-        'binary_operator_spaces' => array('default' => 'single_space'),
+        'binary_operator_spaces' => ['default' => 'single_space'],
         // There MUST be one blank line after the namespace declaration.
         'blank_line_after_namespace' => true,
         // Ensure there is no code on the same line as the PHP open tag and it is followed by a blank line.
         'blank_line_after_opening_tag' => true,
         // An empty line feed must precede any configured statement.
-        'blank_line_before_statement' => array('statements' => array('return')),
+        'blank_line_before_statement' => ['statements' => ['return']],
         // The body of each structure MUST be enclosed by braces. Braces should be properly placed. Body of braces should be properly indented.
-        'braces' => array('allow_single_line_closure' => true),
+        'braces' => ['allow_single_line_closure' => true],
         // A single space or none should be between cast and variable.
         'cast_spaces' => true,
         // Class, trait and interface elements must be separated with one or none blank line.
         'class_attributes_separation' => true,
         // Whitespace around the keywords of a class, trait or interfaces definition should be one space.
-        'class_definition' => array('single_line' => true),
+        'class_definition' => ['single_line' => true],
         // Concatenation should be spaced according configuration.
-        'concat_space' => array('spacing' => 'one'),
+        'concat_space' => ['spacing' => 'one'],
         // The PHP constants `true`, `false`, and `null` MUST be written using the correct casing.
         'constant_case' => true,
         // Equal sign in declare statement should be surrounded by spaces or not following configuration.
@@ -48,8 +48,10 @@ return (new PhpCsFixer\Config())
         'full_opening_tag' => true,
         // Spaces should be properly placed in a function declaration.
         'function_declaration' => true,
+        // List (`array` destructuring) assignment should be declared using the configured syntax.
+        'list_syntax' => ['syntax' => 'short'],
         // Replace core functions calls returning constants with the constants.
-        'function_to_constant' => array('functions' => array('get_class', 'php_sapi_name', 'phpversion', 'pi')),
+        'function_to_constant' => ['functions' => ['get_class', 'php_sapi_name', 'phpversion', 'pi']],
         // Ensure single space between function's argument and its typehint.
         'function_typehint_space' => true,
         // Include/Require and file path should be divided with a single space. File path should not be placed under brackets.
@@ -95,7 +97,7 @@ return (new PhpCsFixer\Config())
         // The namespace declaration line shouldn't contain leading whitespace.
         'no_leading_namespace_whitespace' => true,
         // Either language construct `print` or `echo` should be used.
-        'no_mixed_echo_print' => array('use' => 'echo'),
+        'no_mixed_echo_print' => ['use' => 'echo'],
         // Operator `=>` should not be surrounded by multi-line whitespaces.
         'no_multiline_whitespace_around_double_arrow' => true,
         // Convert PHP4-style constructors to `__construct`.
@@ -138,14 +140,18 @@ return (new PhpCsFixer\Config())
         'object_operator_without_whitespace' => true,
         // Ordering `use` statements.
         'ordered_imports' => true,
+        // Converts `pow` to the `**` operator.
+        'pow_to_exponentiation' => true,
         // PHPUnit assertion method calls like `->assertSame(true, $foo)` should be written with dedicated method like `->assertTrue($foo)`.
         'php_unit_construct' => true,
         // PHPUnit assertions like `assertInternalType`, `assertFileExists`, should be used over `assertTrue`.
         'php_unit_dedicate_assert' => true,
         // PHPUnit annotations should be a FQCNs including a root namespace.
         'php_unit_fqcn_annotation' => true,
+        // Removes `@param`, `@return` and `@var` tags that don't provide any useful information.
+        'no_superfluous_phpdoc_tags' => ['allow_mixed' => true],
         // PHPDoc should contain `@param` for all params.
-        'phpdoc_add_missing_param_annotation' => array('only_untyped' => false),
+        'phpdoc_add_missing_param_annotation' => ['only_untyped' => true],
         // PHPDoc annotation descriptions should not be a sentence.
         'phpdoc_annotation_without_dot' => true,
         // Docblocks should have the same indentation as the documented subject.
@@ -174,7 +180,7 @@ return (new PhpCsFixer\Config())
         // PHPDoc summary should end in either a full stop, exclamation mark, or question mark.
         'phpdoc_summary' => true,
         // Forces PHPDoc tags to be either regular annotations or inline.
-        'phpdoc_tag_type' => array('tags' => array('inheritdoc' => 'inline')),
+        'phpdoc_tag_type' => ['tags' => ['inheritdoc' => 'inline']],
         // Docblocks should only be used on structural elements.
         'phpdoc_to_comment' => true,
         // PHPDoc should start and end with content, excluding the very first and last line of the docblocks.
@@ -211,30 +217,36 @@ return (new PhpCsFixer\Config())
         'switch_case_semicolon_to_colon' => true,
         // Removes extra spaces between colon and case value.
         'switch_case_space' => true,
+        // Lambdas not (indirectly) referencing `$this` must be declared `static`.
+        'static_lambda' => true,
         // Standardize spaces around ternary operator.
         'ternary_operator_spaces' => true,
+        // Use the Elvis operator `?:` where possible.
+        'ternary_to_elvis_operator' => true,
+        // Use `null` coalescing operator `??` where possible.
+        'ternary_to_null_coalescing' => true,
         // Multi-line arrays, arguments list and parameters list must have a trailing comma.
-        'trailing_comma_in_multiline' => array('elements' => array('arrays')),
+        'trailing_comma_in_multiline' => ['elements' => ['arrays']],
         // Arrays should be formatted like function/method arguments, without leading or trailing single line space.
         'trim_array_spaces' => true,
         // Unary operators should be placed adjacent to their operands.
         'unary_operator_spaces' => true,
-        // Visibility MUST be declared on all properties and methods; `abstract` and `final` MUST be declared before the visibility; `static` MUST be declared after the visibility.
-        'visibility_required' => array('elements' => array('property', 'method')),
+        // Visibility MUST be declared on all constants, properties and methods; `abstract` and `final` MUST be declared before the visibility; `static` MUST be declared after the visibility.
+        'visibility_required' => ['elements' => ['const', 'property', 'method']],
         // In array declaration, there MUST be a whitespace after each comma.
         'whitespace_after_comma_in_array' => true,
         // Write conditions in Yoda style (`true`), non-Yoda style (`['equal' => false, 'identical' => false, 'less_and_greater' => false]`) or ignore those conditions (`null`) based on configuration.
-        'yoda_style' => array('always_move_variable' => false, 'equal' => false, 'identical' => false, 'less_and_greater' => false),
+        'yoda_style' => ['always_move_variable' => false, 'equal' => false, 'identical' => false, 'less_and_greater' => false],
         // Make type definition of default null also nullable to avoid PHP 8.4 deprecations
         'nullable_type_declaration_for_default_null_value' => true,
-    ))
+    ])
     ->setFinder(
         PhpCsFixer\Finder::create()
         ->exclude('vendor')
-        ->in(array(
+        ->in([
             __DIR__ . '/src',
             __DIR__ . '/tests',
-        ))
-        ->append(array(__FILE__))
+        ])
+        ->append([__FILE__])
     )
 ;

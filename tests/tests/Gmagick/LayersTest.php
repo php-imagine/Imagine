@@ -101,25 +101,25 @@ class LayersTest extends AbstractLayersTest
                 $image->layers()->animate('webp', 200, 0);
                 break;
             case 'get':
-                $image->get('webp', array('animated' => true));
+                $image->get('webp', ['animated' => true]);
                 break;
             case 'save with format':
-                $image->save($filename . '.tmp', array('animated' => true, 'format' => 'webp'));
+                $image->save($filename . '.tmp', ['animated' => true, 'format' => 'webp']);
                 break;
             case 'save with extension':
-                $image->save($filename, array('animated' => true));
+                $image->save($filename, ['animated' => true]);
                 break;
         }
     }
 
     public function provideAnimatedWebpOperations()
     {
-        return array(
-            array('animate'),
-            array('get'),
-            array('save with format'),
-            array('save with extension'),
-        );
+        return [
+            ['animate'],
+            ['get'],
+            ['save with format'],
+            ['save with extension'],
+        ];
     }
 
     public function testWebpFormatIsAllowedForStillImages()

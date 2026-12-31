@@ -34,7 +34,6 @@ class BucketTest extends ImagineTestCase
      * @dataProvider getCountAndValues
      *
      * @param int $count
-     * @param array $values
      */
     public function testShouldOnlyRegisterValuesInRange($count, array $values)
     {
@@ -47,11 +46,11 @@ class BucketTest extends ImagineTestCase
 
     public function getCountAndValues()
     {
-        return array(
-            array(3, array(12, 123, 232, 142, 152, 172, 93, 35, 44)),
-            array(6, array(12, 123, 23, 14, 152, 17, 93, 35, 44)),
-            array(8, array(12, 12, 12, 23, 14, 152, 17, 93, 35, 44)),
-            array(0, array(121, 123, 234, 145, 152, 176, 93, 135, 144)),
-        );
+        return [
+            [3, [12, 123, 232, 142, 152, 172, 93, 35, 44]],
+            [6, [12, 123, 23, 14, 152, 17, 93, 35, 44]],
+            [8, [12, 12, 12, 23, 14, 152, 17, 93, 35, 44]],
+            [0, [121, 123, 234, 145, 152, 176, 93, 135, 144]],
+        ];
     }
 }

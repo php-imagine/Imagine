@@ -16,7 +16,7 @@ interface Info
      *
      * @var int
      */
-    const FEATURE_COLORPROFILES = 1;
+    public const FEATURE_COLORPROFILES = 1;
 
     /**
      * Affected functions: Imagine\Image\ImageInterface::usePalette(), opening images with particular colorspaces.
@@ -25,14 +25,14 @@ interface Info
      *
      * @var int
      */
-    const FEATURE_COLORSPACECONVERSION = 2;
+    public const FEATURE_COLORSPACECONVERSION = 2;
 
     /**
      * Affected functions: Imagine\Effects\EffectsInterface::grayscale().
      *
      * @var int
      */
-    const FEATURE_GRAYSCALEEFFECT = 3;
+    public const FEATURE_GRAYSCALEEFFECT = 3;
 
     /**
      * Affected functions: Imagine\Image\LayersInterface::coalesce().
@@ -41,126 +41,126 @@ interface Info
      *
      * @var int
      */
-    const FEATURE_COALESCELAYERS = 4;
+    public const FEATURE_COALESCELAYERS = 4;
 
     /**
      * Affected functions: Imagine\Effects\EffectsInterface::negative().
      *
      * @var int
      */
-    const FEATURE_NEGATEIMAGE = 5;
+    public const FEATURE_NEGATEIMAGE = 5;
 
     /**
      * Affected functions: Imagine\Effects\EffectsInterface::colorize().
      *
      * @var int
      */
-    const FEATURE_COLORIZEIMAGE = 6;
+    public const FEATURE_COLORIZEIMAGE = 6;
 
     /**
      * Affected functions: Imagine\Effects\EffectsInterface::sharpen().
      *
      * @var int
      */
-    const FEATURE_SHARPENIMAGE = 7;
+    public const FEATURE_SHARPENIMAGE = 7;
 
     /**
      * Affected functions: Imagine\Effects\EffectsInterface::convolve().
      *
      * @var int
      */
-    const FEATURE_CONVOLVEIMAGE = 8;
+    public const FEATURE_CONVOLVEIMAGE = 8;
 
     /**
      * Affected functions: Imagine\Draw\DrawerInterface::text() and Imagine\Image\FontInterface::box().
      *
      * @var int
      */
-    const FEATURE_TEXTFUNCTIONS = 9;
+    public const FEATURE_TEXTFUNCTIONS = 9;
 
     /**
      * Affected functions: Imagine\Image\LayersInterface methods that would create more that 1 layer or 0 layers.
      *
      * @var int
      */
-    const FEATURE_MULTIPLELAYERS = 10;
+    public const FEATURE_MULTIPLELAYERS = 10;
 
     /**
      * Affected functions: none at the moment.
      *
      * @var int
      */
-    const FEATURE_CUSTOMRESOLUTION = 11;
+    public const FEATURE_CUSTOMRESOLUTION = 11;
 
     /**
      * Affected functions: Imagine\Image\ImageInterface::get(), Imagine\Image\ImageInterface::save(), Imagine\Image\ImageInterface::show().
      *
      * @var int
      */
-    const FEATURE_EXPORTWITHCUSTOMRESOLUTION = 12;
+    public const FEATURE_EXPORTWITHCUSTOMRESOLUTION = 12;
 
     /**
      * Affected functions: Imagine\Draw\DrawerInterface::chord() with $fill == true.
      *
      * @var int
      */
-    const FEATURE_DRAWFILLEDCHORDSCORRECTLY = 13;
+    public const FEATURE_DRAWFILLEDCHORDSCORRECTLY = 13;
 
     /**
      * Affected functions: Imagine\Draw\DrawerInterface::circle() with $fill == false and $thickness > 1.
      *
      * @var int
      */
-    const FEATURE_DRAWUNFILLEDCIRCLESWITHTICHKESSCORRECTLY = 14;
+    public const FEATURE_DRAWUNFILLEDCIRCLESWITHTICHKESSCORRECTLY = 14;
 
     /**
      * Affected functions: Imagine\Draw\DrawerInterface::ellipse() with $fill == false and $thickness > 1.
      *
      * @var int
      */
-    const FEATURE_DRAWUNFILLEDELLIPSESWITHTICHKESSCORRECTLY = 15;
+    public const FEATURE_DRAWUNFILLEDELLIPSESWITHTICHKESSCORRECTLY = 15;
 
     /**
      * Affected functions: Imagine\Image\ImageInterface::getColorAt() when the palette is CMYK.
      *
      * @var int
      */
-    const FEATURE_GETCMYKCOLORSCORRECTLY = 16;
+    public const FEATURE_GETCMYKCOLORSCORRECTLY = 16;
 
     /**
      * Affected functions: any that uses colors with an alpha channel, except the creation of images.
      *
      * @var int
      */
-    const FEATURE_TRANSPARENCY = 17;
+    public const FEATURE_TRANSPARENCY = 17;
 
     /**
      * Affected functions: Imagine\Image\ImageInterface::rotate(), Imagine\Filter\Basic\Rotate.
      *
      * @var int
      */
-    const FEATURE_ROTATEIMAGEWITHCORRECTSIZE = 18;
+    public const FEATURE_ROTATEIMAGEWITHCORRECTSIZE = 18;
 
     /**
      * Affected functions: Imagine\Image\ImageInterface::get(), Imagine\Image\ImageInterface::save(), Imagine\Image\ImageInterface::show().
      *
      * @var int
      */
-    const FEATURE_EXPORTWITHCUSTOMJPEGSAMPLINGFACTORS = 19;
+    public const FEATURE_EXPORTWITHCUSTOMJPEGSAMPLINGFACTORS = 19;
 
     /**
      * Adding frames to a image with no previously loaded layers works.
      *
      * @var int
      */
-    const FEATURE_ADDLAYERSTOEMPTYIMAGE = 20;
+    public const FEATURE_ADDLAYERSTOEMPTYIMAGE = 20;
 
     /**
      * Affected functions: Imagine\Image\ImagineInterface::open(), Imagine\Image\ImagineInterface::load(), Imagine\Image\ImagineInterface::read().
      *
      * @var int
      */
-    const FEATURE_DETECTGRAYCOLORSPACE = 21;
+    public const FEATURE_DETECTGRAYCOLORSPACE = 21;
 
     /**
      * Get the Info instance for a specific driver.
@@ -247,7 +247,6 @@ interface Info
     /**
      * Check if a palette is supported.
      *
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\NotSupportedException if the palette is not supported
      *
@@ -258,7 +257,6 @@ interface Info
     /**
      * Check if a palette is supported.
      *
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @return bool
      */

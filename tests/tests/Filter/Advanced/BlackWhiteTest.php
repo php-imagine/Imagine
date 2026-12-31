@@ -63,7 +63,7 @@ class BlackWhiteTest extends FilterTestCase
         $drawer
             ->expects($this->any())
             ->method('dot')
-            ->withConsecutive(array(new Point(0, 0), $currentColor), array(new Point(0, 0), $rgb->color($expectedColor)))
+            ->withConsecutive([new Point(0, 0), $currentColor], [new Point(0, 0), $rgb->color($expectedColor)])
         ;
 
         $image
@@ -78,11 +78,11 @@ class BlackWhiteTest extends FilterTestCase
 
     public function getData()
     {
-        return array(
-            array(150, array(150, 150, 150), array(0, 0, 0)),
-            array(151, array(150, 150, 150), array(255, 255, 255)),
-            array(0, array(150, 150, 150), array(0, 0, 0)),
-            array(255, array(150, 150, 150), array(255, 255, 255)),
-        );
+        return [
+            [150, [150, 150, 150], [0, 0, 0]],
+            [151, [150, 150, 150], [255, 255, 255]],
+            [0, [150, 150, 150], [0, 0, 0]],
+            [255, [150, 150, 150], [255, 255, 255]],
+        ];
     }
 }

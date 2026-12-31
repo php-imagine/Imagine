@@ -25,9 +25,6 @@ class Fill implements FilterInterface
      */
     private $fill;
 
-    /**
-     * @param \Imagine\Image\Fill\FillInterface $fill
-     */
     public function __construct(FillInterface $fill)
     {
         $this->fill = $fill;

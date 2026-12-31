@@ -24,7 +24,7 @@ class Matrix
      *
      * @var int[]|float[]
      */
-    protected $elements = array();
+    protected $elements = [];
 
     /**
      * The matrix width.
@@ -50,7 +50,7 @@ class Matrix
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      */
-    public function __construct($width, $height, $elements = array())
+    public function __construct($width, $height, $elements = [])
     {
         $width = (int) round($width);
         if ($width < 1) {
@@ -149,7 +149,7 @@ class Matrix
         if ($divisor == 0 || $divisor == 1) {
             return clone $this;
         }
-        $normalizedElements = array();
+        $normalizedElements = [];
         foreach ($values as $value) {
             $normalizedElements[] = $value / $divisor;
         }

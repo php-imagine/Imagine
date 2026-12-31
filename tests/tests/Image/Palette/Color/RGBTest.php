@@ -19,50 +19,50 @@ class RGBTest extends AbstractColorTest
 {
     public function provideOpaqueColors()
     {
-        return array(
-            array(new RGB(new RGBPalette(), array(12, 123, 245), 100)),
-            array(new RGB(new RGBPalette(), array(0, 0, 0), 100)),
-            array(new RGB(new RGBPalette(), array(255, 255, 255), 100)),
-        );
+        return [
+            [new RGB(new RGBPalette(), [12, 123, 245], 100)],
+            [new RGB(new RGBPalette(), [0, 0, 0], 100)],
+            [new RGB(new RGBPalette(), [255, 255, 255], 100)],
+        ];
     }
 
     public function provideNotOpaqueColors()
     {
-        return array(
-            array($this->getColor()),
-            array(new RGB(new RGBPalette(), array(12, 123, 245), 23)),
-            array(new RGB(new RGBPalette(), array(0, 0, 0), 45)),
-            array(new RGB(new RGBPalette(), array(255, 255, 255), 0)),
-        );
+        return [
+            [$this->getColor()],
+            [new RGB(new RGBPalette(), [12, 123, 245], 23)],
+            [new RGB(new RGBPalette(), [0, 0, 0], 45)],
+            [new RGB(new RGBPalette(), [255, 255, 255], 0)],
+        ];
     }
 
     public function provideGrayscaleData()
     {
-        return array(
-            array('#686868', $this->getColor()),
-        );
+        return [
+            ['#686868', $this->getColor()],
+        ];
     }
 
     public function provideColorAndAlphaTuples()
     {
-        return array(
-            array(14, $this->getColor()),
-        );
+        return [
+            [14, $this->getColor()],
+        ];
     }
 
     protected function getColor()
     {
-        return new RGB(new RGBPalette(), array(12, 123, 245), 14);
+        return new RGB(new RGBPalette(), [12, 123, 245], 14);
     }
 
     public function provideColorAndValueComponents()
     {
-        return array(
-            array(array(
+        return [
+            [[
                 ColorInterface::COLOR_RED => 12,
                 ColorInterface::COLOR_GREEN => 123,
                 ColorInterface::COLOR_BLUE => 245,
-            ), $this->getColor()),
-        );
+            ], $this->getColor()],
+        ];
     }
 }

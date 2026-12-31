@@ -26,10 +26,8 @@ final class Font extends AbstractFont implements InfoProvider
     private $imagick;
 
     /**
-     * @param \Imagick $imagick
      * @param string $file
      * @param int $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      */
     public function __construct(\Imagick $imagick, $file, $size, ColorInterface $color)
     {

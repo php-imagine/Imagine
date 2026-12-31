@@ -32,7 +32,6 @@ final class Gray implements ColorInterface
     private $palette;
 
     /**
-     * @param \Imagine\Image\Palette\Grayscale $palette
      * @param int[] $color
      * @param int $alpha
      */
@@ -98,7 +97,7 @@ final class Gray implements ColorInterface
     public function dissolve($alpha)
     {
         return $this->palette->color(
-            array($this->gray),
+            [$this->gray],
             min(max((int) round($this->alpha + $alpha), 0), 100)
         );
     }
@@ -110,7 +109,7 @@ final class Gray implements ColorInterface
      */
     public function lighten($shade)
     {
-        return $this->palette->color(array(min(255, $this->gray + $shade)), $this->alpha);
+        return $this->palette->color([min(255, $this->gray + $shade)], $this->alpha);
     }
 
     /**
@@ -120,7 +119,7 @@ final class Gray implements ColorInterface
      */
     public function darken($shade)
     {
-        return $this->palette->color(array(max(0, $this->gray - $shade)), $this->alpha);
+        return $this->palette->color([max(0, $this->gray - $shade)], $this->alpha);
     }
 
     /**
@@ -189,6 +188,6 @@ final class Gray implements ColorInterface
         $color = array_values($color);
         $color[0] = max(0, min(255, $color[0]));
 
-        list($this->gray) = $color;
+        [$this->gray] = $color;
     }
 }

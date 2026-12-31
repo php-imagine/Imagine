@@ -46,14 +46,14 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
 
     public function fontWrapTextProvider()
     {
-        return array(
-            array('', 1, ''),
-            array('a', 1, 'a'),
-            array("\na", 1, "\na"),
-            array("a\n", 1, "a\n"),
-            array('a b', 1, "a\nb"),
-            array('firstword secondword thirdword', 150, "firstword secondword\nthirdword"),
-        );
+        return [
+            ['', 1, ''],
+            ['a', 1, 'a'],
+            ["\na", 1, "\na"],
+            ["a\n", 1, "a\n"],
+            ['a b', 1, "a\nb"],
+            ['firstword secondword thirdword', 150, "firstword secondword\nthirdword"],
+        ];
     }
 
     /**

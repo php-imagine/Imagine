@@ -43,8 +43,6 @@ class Layers extends AbstractLayers implements InfoProvider
     private $palette;
 
     /**
-     * @param \Imagine\Gd\Image $image
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      * @param resource|\GdImage $resource
      * @param int $initialOffset
      *

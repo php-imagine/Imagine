@@ -42,8 +42,6 @@ class Paste implements FilterInterface
      * Constructs a Paste filter with given ImageInterface to paste and x, y
      * coordinates of target position.
      *
-     * @param \Imagine\Image\ImageInterface $image
-     * @param \Imagine\Image\PointInterface $start
      * @param int $alpha how to paste the image, from 0 (fully transparent) to 100 (fully opaque)
      */
     public function __construct(ImageInterface $image, PointInterface $start, $alpha = 100)

@@ -25,23 +25,21 @@ class IsColorSimilarTest extends ImagineTestCase
         $grayscale = new Grayscale();
         $cmyk = new CMYK();
 
-        return array(
-            array($rgb->color('#000000'), $rgb->color('#ffffff'), 0),
-            array($grayscale->color('#000000'), $grayscale->color('#ffffff'), 0),
-            array($cmyk->color('#000000'), $cmyk->color('#ffffff'), 0),
-            array($rgb->color('#000000'), $rgb->color('#000001'), sqrt(1) - 0.00001),
-            array($rgb->color('#000000'), $rgb->color('#000101'), sqrt(2) - 0.00001),
-            array($rgb->color('#000000'), $rgb->color('#010101'), sqrt(3) - 0.00001),
-            array($grayscale->color('#000000'), $grayscale->color('#010101'), 1 - 0.00001),
-            array($rgb->color('#000000', 50), $rgb->color('#000000', 51), 2.55 - 0.00001),
-        );
+        return [
+            [$rgb->color('#000000'), $rgb->color('#ffffff'), 0],
+            [$grayscale->color('#000000'), $grayscale->color('#ffffff'), 0],
+            [$cmyk->color('#000000'), $cmyk->color('#ffffff'), 0],
+            [$rgb->color('#000000'), $rgb->color('#000001'), sqrt(1) - 0.00001],
+            [$rgb->color('#000000'), $rgb->color('#000101'), sqrt(2) - 0.00001],
+            [$rgb->color('#000000'), $rgb->color('#010101'), sqrt(3) - 0.00001],
+            [$grayscale->color('#000000'), $grayscale->color('#010101'), 1 - 0.00001],
+            [$rgb->color('#000000', 50), $rgb->color('#000000', 51), 2.55 - 0.00001],
+        ];
     }
 
     /**
      * @dataProvider isColorSimilarShouldFailProvider
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color1
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color2
      * @param float $maxDistance
      */
     public function testIsColorSimilarShouldFail(ColorInterface $color1, ColorInterface $color2, $maxDistance)
@@ -56,23 +54,21 @@ class IsColorSimilarTest extends ImagineTestCase
         $grayscale = new Grayscale();
         $cmyk = new CMYK();
 
-        return array(
-            array($rgb->color('#000000'), $rgb->color('#000000'), 0),
-            array($grayscale->color('#ffffff'), $grayscale->color('#ffffff'), 0),
-            array($cmyk->color('#777777'), $cmyk->color('#777777'), 0),
-            array($rgb->color('#000000'), $rgb->color('#000001'), sqrt(1) + 0.00001),
-            array($rgb->color('#000000'), $rgb->color('#000101'), sqrt(2) + 0.00001),
-            array($rgb->color('#000000'), $rgb->color('#010101'), sqrt(3) + 0.00001),
-            array($grayscale->color('#000000'), $grayscale->color('#010101'), 1 + 0.00001),
-            array($rgb->color('#000000', 50), $rgb->color('#000000', 51), 2.55 + 0.00001),
-        );
+        return [
+            [$rgb->color('#000000'), $rgb->color('#000000'), 0],
+            [$grayscale->color('#ffffff'), $grayscale->color('#ffffff'), 0],
+            [$cmyk->color('#777777'), $cmyk->color('#777777'), 0],
+            [$rgb->color('#000000'), $rgb->color('#000001'), sqrt(1) + 0.00001],
+            [$rgb->color('#000000'), $rgb->color('#000101'), sqrt(2) + 0.00001],
+            [$rgb->color('#000000'), $rgb->color('#010101'), sqrt(3) + 0.00001],
+            [$grayscale->color('#000000'), $grayscale->color('#010101'), 1 + 0.00001],
+            [$rgb->color('#000000', 50), $rgb->color('#000000', 51), 2.55 + 0.00001],
+        ];
     }
 
     /**
      * @dataProvider isColorSimilarShouldSucceedProvider
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color1
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color2
      * @param float $maxDistance
      */
     public function testIsColorSimilarShouldSucceed(ColorInterface $color1, ColorInterface $color2, $maxDistance)

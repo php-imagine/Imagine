@@ -37,7 +37,7 @@ class Save implements FilterInterface
      * @param string|null $path
      * @param SaveOptions $options
      */
-    public function __construct($path = null, array $options = array())
+    public function __construct($path = null, array $options = [])
     {
         $this->path = $path;
         $this->options = $options;

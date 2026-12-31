@@ -27,8 +27,6 @@ final class Center implements PointInterface
 
     /**
      * Constructs coordinate with size instance, it needs to be relative to.
-     *
-     * @param \Imagine\Image\BoxInterface $box
      */
     public function __construct(BoxInterface $box)
     {

@@ -103,7 +103,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     {
         $this->assertPHPType('array', $this->getPalette()->pixelDefinition());
 
-        $available = array(
+        $available = [
             ColorInterface::COLOR_RED,
             ColorInterface::COLOR_GREEN,
             ColorInterface::COLOR_BLUE,
@@ -112,7 +112,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
             ColorInterface::COLOR_YELLOW,
             ColorInterface::COLOR_KEYLINE,
             ColorInterface::COLOR_GRAY,
-        );
+        ];
 
         foreach ($this->getPalette()->pixelDefinition() as $color) {
             $this->assertTrue(in_array($color, $available));

@@ -27,7 +27,6 @@ class PointTest extends ImagineTestCase
      *
      * @param int $x
      * @param int $y
-     * @param BoxInterface $box
      * @param bool $expected
      */
     public function testShouldAssignXYCoordinates($x, $y, BoxInterface $box, $expected)
@@ -47,13 +46,13 @@ class PointTest extends ImagineTestCase
      */
     public function getCoordinates()
     {
-        return array(
-            array(0, 0, new Box(5, 5), true),
-            array(5, 15, new Box(5, 5), false),
-            array(10, 23, new Box(10, 10), false),
-            array(42, 30, new Box(50, 50), true),
-            array(81, 16, new Box(50, 10), false),
-        );
+        return [
+            [0, 0, new Box(5, 5), true],
+            [5, 15, new Box(5, 5), false],
+            [10, 23, new Box(10, 10), false],
+            [42, 30, new Box(50, 50), true],
+            [81, 16, new Box(50, 10), false],
+        ];
     }
 
     /**
@@ -77,10 +76,10 @@ class PointTest extends ImagineTestCase
      */
     public function getInvalidCoordinates()
     {
-        return array(
-            array(-1, 0),
-            array(0, -1),
-        );
+        return [
+            [-1, 0],
+            [0, -1],
+        ];
     }
 
     /**
@@ -107,11 +106,11 @@ class PointTest extends ImagineTestCase
 
     public function getMoves()
     {
-        return array(
-            array(0, 0, 5, 5, 5),
-            array(20, 30, 5, 25, 35),
-            array(0, 2, 7, 7, 9),
-        );
+        return [
+            [0, 0, 5, 5, 5],
+            [20, 30, 5, 25, 35],
+            [0, 2, 7, 7, 9],
+        ];
     }
 
     /**

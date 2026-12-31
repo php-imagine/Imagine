@@ -24,7 +24,7 @@ class DriverInfo extends AbstractInfo
     /**
      * @var array<string, bool>
      */
-    private $availableMethods = array();
+    private $availableMethods = [];
 
     /**
      * @throws \Imagine\Exception\NotSupportedException
@@ -123,11 +123,11 @@ class DriverInfo extends AbstractInfo
      */
     protected function buildSupportedFormats()
     {
-        $supportedFormats = array();
+        $supportedFormats = [];
         $gmagick = new \Gmagick();
         $magickFormats = array_map('strtolower', $gmagick->queryFormats());
         foreach (Format::getAll() as $format) {
-            if (in_array($format->getID(), $magickFormats, true) || array_intersect($magickFormats, $format->getAlternativeIDs()) !== array()) {
+            if (in_array($format->getID(), $magickFormats, true) || array_intersect($magickFormats, $format->getAlternativeIDs()) !== []) {
                 $supportedFormats[] = $format;
             }
         }

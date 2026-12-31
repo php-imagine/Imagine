@@ -42,7 +42,6 @@ final class RGB implements ColorInterface
     private $palette;
 
     /**
-     * @param \Imagine\Image\Palette\RGB $palette
      * @param int[] $color
      * @param int $alpha
      */
@@ -132,7 +131,7 @@ final class RGB implements ColorInterface
     public function dissolve($alpha)
     {
         return $this->palette->color(
-            array($this->r, $this->g, $this->b),
+            [$this->r, $this->g, $this->b],
             min(max((int) round($this->alpha + $alpha), 0), 100)
         );
     }
@@ -145,11 +144,11 @@ final class RGB implements ColorInterface
     public function lighten($shade)
     {
         return $this->palette->color(
-            array(
+            [
                 min(255, $this->r + $shade),
                 min(255, $this->g + $shade),
                 min(255, $this->b + $shade),
-            ),
+            ],
             $this->alpha
         );
     }
@@ -162,11 +161,11 @@ final class RGB implements ColorInterface
     public function darken($shade)
     {
         return $this->palette->color(
-            array(
+            [
                 max(0, $this->r - $shade),
                 max(0, $this->g - $shade),
                 max(0, $this->b - $shade),
-            ),
+            ],
             $this->alpha
         );
     }
@@ -180,7 +179,7 @@ final class RGB implements ColorInterface
     {
         $gray = min(255, round(0.299 * $this->getRed() + 0.114 * $this->getBlue() + 0.587 * $this->getGreen()));
 
-        return $this->palette->color(array($gray, $gray, $gray), $this->alpha);
+        return $this->palette->color([$gray, $gray, $gray], $this->alpha);
     }
 
     /**
@@ -241,10 +240,10 @@ final class RGB implements ColorInterface
         }
 
         $colors = array_values($color);
-        array_walk($colors, function (&$color) {
+        array_walk($colors, static function (&$color) {
             $color = max(0, min(255, $color));
         });
 
-        list($this->r, $this->g, $this->b) = $colors;
+        [$this->r, $this->g, $this->b] = $colors;
     }
 }

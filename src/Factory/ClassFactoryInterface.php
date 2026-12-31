@@ -14,21 +14,21 @@ interface ClassFactoryInterface
      *
      * @var string
      */
-    const HANDLE_GD = 'gd';
+    public const HANDLE_GD = 'gd';
 
     /**
      * The handle to be used for the Gmagick manipulation library.
      *
      * @var string
      */
-    const HANDLE_GMAGICK = 'gmagick';
+    public const HANDLE_GMAGICK = 'gmagick';
 
     /**
      * The handle to be used for the Imagick manipulation library.
      *
      * @var string
      */
-    const HANDLE_IMAGICK = 'imagick';
+    public const HANDLE_IMAGICK = 'imagick';
 
     /**
      * Create a new instance of a metadata reader.
@@ -53,7 +53,6 @@ interface ClassFactoryInterface
      * @param string $handle The handle that identifies the manipulation library (one of the HANDLE_... constants, or your own implementation).
      * @param string $file
      * @param int $size the font size in points (e.g. 10pt means 10)
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @return \Imagine\Image\FontInterface
      */
@@ -72,7 +71,6 @@ interface ClassFactoryInterface
      * Crate a new instance of a layers interface.
      *
      * @param string $handle The handle that identifies the manipulation library (one of the HANDLE_... constants, or your own implementation).
-     * @param \Imagine\Image\ImageInterface $image
      * @param int|null $initialKey the key of the initially selected layer
      *
      * @return \Imagine\Image\LayersInterface
@@ -84,8 +82,6 @@ interface ClassFactoryInterface
      *
      * @param string $handle The handle that identifies the manipulation library (one of the HANDLE_... constants, or your own implementation).
      * @param mixed $resource
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      *
      * @return \Imagine\Image\ImageInterface
      */

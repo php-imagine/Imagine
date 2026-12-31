@@ -25,9 +25,6 @@ class CenterTest extends ImagineTestCase
      * @covers \Imagine\Image\Point\Center::getY
      *
      * @dataProvider getSizesAndCoordinates
-     *
-     * @param \Imagine\Image\BoxInterface $box
-     * @param \Imagine\Image\PointInterface $expected
      */
     public function testShouldGetCenterCoordinates(BoxInterface $box, PointInterface $expected)
     {
@@ -44,11 +41,11 @@ class CenterTest extends ImagineTestCase
      */
     public function getSizesAndCoordinates()
     {
-        return array(
-            array(new Box(10, 15), new Point(5, 8)),
-            array(new Box(40, 23), new Point(20, 12)),
-            array(new Box(14, 8), new Point(7, 4)),
-        );
+        return [
+            [new Box(10, 15), new Point(5, 8)],
+            [new Box(40, 23), new Point(20, 12)],
+            [new Box(14, 8), new Point(7, 4)],
+        ];
     }
 
     /**
@@ -58,7 +55,6 @@ class CenterTest extends ImagineTestCase
      *
      * @dataProvider getMoves
      *
-     * @param \Imagine\Image\BoxInterface $box
      * @param int $move
      * @param int $x1
      * @param int $y1
@@ -74,10 +70,10 @@ class CenterTest extends ImagineTestCase
 
     public function getMoves()
     {
-        return array(
-            array(new Box(10, 20), 5, 10, 15),
-            array(new Box(5, 37), 2, 5, 21),
-        );
+        return [
+            [new Box(10, 20), 5, 10, 15],
+            [new Box(5, 37), 2, 5, 21],
+        ];
     }
 
     /**

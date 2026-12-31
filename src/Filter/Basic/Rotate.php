@@ -34,7 +34,6 @@ class Rotate implements FilterInterface
      * Constructs Rotate filter with given angle and background color.
      *
      * @param int $angle
-     * @param \Imagine\Image\Palette\Color\ColorInterface|null $background
      */
     public function __construct($angle, ?ColorInterface $background = null)
     {

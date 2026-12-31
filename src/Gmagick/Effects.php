@@ -30,8 +30,6 @@ class Effects implements EffectsInterface, InfoProvider
 
     /**
      * Initialize the instance.
-     *
-     * @param \Gmagick $gmagick
      */
     public function __construct(\Gmagick $gmagick)
     {

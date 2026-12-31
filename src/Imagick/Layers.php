@@ -29,14 +29,14 @@ class Layers extends AbstractLayers implements InfoProvider
      *
      * @var string
      */
-    const ANIMATED_WEBP_MIN_VERSION_6 = '6.9.10-85';
+    public const ANIMATED_WEBP_MIN_VERSION_6 = '6.9.10-85';
 
     /**
      * The first ImageMagick 7 version that can save animated WebP images.
      *
      * @var string
      */
-    const ANIMATED_WEBP_MIN_VERSION_7 = '7.0.8-68';
+    public const ANIMATED_WEBP_MIN_VERSION_7 = '7.0.8-68';
 
     /**
      * @var \Imagine\Imagick\Image
@@ -56,7 +56,7 @@ class Layers extends AbstractLayers implements InfoProvider
     /**
      * @var \Imagine\Imagick\Image[]
      */
-    private $layers = array();
+    private $layers = [];
 
     /**
      * @var \Imagine\Image\Palette\PaletteInterface
@@ -64,9 +64,6 @@ class Layers extends AbstractLayers implements InfoProvider
     private $palette;
 
     /**
-     * @param \Imagine\Imagick\Image $image
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagick $resource
      * @param int $initialOffset
      */
     public function __construct(Image $image, PaletteInterface $palette, \Imagick $resource, $initialOffset = 0)
@@ -135,7 +132,7 @@ class Layers extends AbstractLayers implements InfoProvider
         if ($result === null) {
             try {
                 $imagick = new \Imagick();
-                foreach (array('red', 'blue') as $color) {
+                foreach (['red', 'blue'] as $color) {
                     $imagick->newImage(1, 1, new \ImagickPixel($color), 'webp');
                 }
                 $imagick->setFormat('webp');
@@ -157,7 +154,7 @@ class Layers extends AbstractLayers implements InfoProvider
     public function animate($format, $delay, $loops)
     {
         $formatInfo = Format::get($format);
-        if ($formatInfo === null || !in_array($formatInfo->getID(), array(Format::ID_GIF, Format::ID_WEBP))) {
+        if ($formatInfo === null || !in_array($formatInfo->getID(), [Format::ID_GIF, Format::ID_WEBP])) {
             throw new InvalidArgumentException('Animated picture is currently only supported on gif and webp');
         }
         if ($formatInfo->getID() === Format::ID_WEBP) {
@@ -398,7 +395,7 @@ class Layers extends AbstractLayers implements InfoProvider
             throw new RuntimeException('Unable to set the layer', $e->getCode(), $e);
         }
 
-        $this->layers = array();
+        $this->layers = [];
     }
 
     /**
@@ -426,8 +423,6 @@ class Layers extends AbstractLayers implements InfoProvider
     }
 
     /**
-     * @param \Imagick $resource
-     *
      * @throws \Imagine\Exception\RuntimeException if the class factory does not create the images of this driver
      *
      * @return \Imagine\Imagick\Image

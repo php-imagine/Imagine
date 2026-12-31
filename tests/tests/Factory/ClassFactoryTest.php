@@ -70,10 +70,10 @@ class ClassFactoryTest extends ImagineTestCase
 
     public function provideHandles()
     {
-        return array(
-            array(ClassFactoryInterface::HANDLE_GD),
-            array(ClassFactoryInterface::HANDLE_GMAGICK),
-            array(ClassFactoryInterface::HANDLE_IMAGICK),
-        );
+        return [
+            [ClassFactoryInterface::HANDLE_GD],
+            [ClassFactoryInterface::HANDLE_GMAGICK],
+            [ClassFactoryInterface::HANDLE_IMAGICK],
+        ];
     }
 }

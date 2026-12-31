@@ -26,18 +26,18 @@ class StreamWrapperTest extends ImagineTestCase
 
     public function provideSchemes()
     {
-        return array(
-            array('image.png', ''),
-            array('/path/to/image.png', ''),
-            array('C:\\path\\to\\image.png', ''),
-            array('C://path/to/image.png', ''),
-            array('png:image.png', ''),
-            array('imagine-unregistered://path/to/image.png', ''),
-            array('phar://path/to/archive.phar/image.png', ''),
-            array('file:///path/to/image.png', 'file'),
-            array('imaginetest://path/to/image.png', 'imaginetest'),
-            array('ImagineTest://path/to/image.png', 'imaginetest'),
-        );
+        return [
+            ['image.png', ''],
+            ['/path/to/image.png', ''],
+            ['C:\\path\\to\\image.png', ''],
+            ['C://path/to/image.png', ''],
+            ['png:image.png', ''],
+            ['imagine-unregistered://path/to/image.png', ''],
+            ['phar://path/to/archive.phar/image.png', ''],
+            ['file:///path/to/image.png', 'file'],
+            ['imaginetest://path/to/image.png', 'imaginetest'],
+            ['ImagineTest://path/to/image.png', 'imaginetest'],
+        ];
     }
 
     public function testLoaderReadsWithStreamWrapper()

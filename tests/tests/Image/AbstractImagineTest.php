@@ -133,10 +133,10 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function provideTransparentCornerFixtures()
     {
-        return array(
-            array(Format::ID_TIFF, 'tiff-image.tiff'),
-            array(Format::ID_JP2, 'jp2-image.jp2'),
-        );
+        return [
+            [Format::ID_TIFF, 'tiff-image.tiff'],
+            [Format::ID_JP2, 'jp2-image.jp2'],
+        ];
     }
 
     /**
@@ -154,7 +154,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $imagine = $this->getImagine();
         $palette = new RGB();
         $canReadAlphaChannel = $this->canReadAlphaChannel($formatID);
-        foreach (array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))) as $method => $image) {
+        foreach (['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))] as $method => $image) {
             $this->assertSame('16x16 px', (string) $image->getSize(), $method);
             if ($canReadAlphaChannel) {
                 $this->assertSame(0, $image->getColorAt(new Point(3, 3))->getAlpha(), $method);
@@ -175,7 +175,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pdf-image.pdf';
         $imagine = $this->getImagine();
         try {
-            $images = array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source)));
+            $images = ['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))];
         } catch (\Imagine\Exception\RuntimeException $x) {
             $this->markTestSkipped('Reading PDF files requires Ghostscript, which is probably not available');
         }

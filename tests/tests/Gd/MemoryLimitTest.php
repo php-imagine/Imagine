@@ -57,12 +57,12 @@ class MemoryLimitTest extends ImagineTestCase implements InfoProvider
 
     public function provideMemoryLimitFormats()
     {
-        return array(
-            array(''),
-            array('K'),
-            array('k'),
-            array('M'),
-        );
+        return [
+            [''],
+            ['K'],
+            ['k'],
+            ['M'],
+        ];
     }
 
     /**

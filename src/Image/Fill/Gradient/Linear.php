@@ -40,8 +40,6 @@ abstract class Linear implements FillInterface
      * end shades, which default to 0 and 255 accordingly.
      *
      * @param int $length
-     * @param \Imagine\Image\Palette\Color\ColorInterface $start
-     * @param \Imagine\Image\Palette\Color\ColorInterface $end
      */
     final public function __construct($length, ColorInterface $start, ColorInterface $end)
     {
@@ -101,7 +99,6 @@ abstract class Linear implements FillInterface
     /**
      * Get the distance of the position relative to the beginning of the gradient.
      *
-     * @param \Imagine\Image\PointInterface $position
      *
      * @return int
      */

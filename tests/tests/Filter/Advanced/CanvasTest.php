@@ -25,10 +25,6 @@ class CanvasTest extends FilterTestCase
      * @covers \Imagine\Filter\Advanced\Canvas::apply
      *
      * @dataProvider getDataSet
-     *
-     * @param BoxInterface $size
-     * @param PointInterface $placement
-     * @param ColorInterface $background
      */
     public function testShouldCanvasImageAndReturnResult(BoxInterface $size, ?PointInterface $placement = null, ?ColorInterface $background = null)
     {
@@ -53,10 +49,10 @@ class CanvasTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Box(50, 15), new Point(10, 10), $this->getColor()),
-            array(new Box(300, 25), new Point(15, 15)),
-            array(new Box(123, 23)),
-        );
+        return [
+            [new Box(50, 15), new Point(10, 10), $this->getColor()],
+            [new Box(300, 25), new Point(15, 15)],
+            [new Box(123, 23)],
+        ];
     }
 }

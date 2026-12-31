@@ -19,48 +19,48 @@ class GrayTest extends AbstractColorTest
 {
     public function provideOpaqueColors()
     {
-        return array(
-            array(new Gray(new Grayscale(), array(12), 100)),
-            array(new Gray(new Grayscale(), array(0), 100)),
-            array(new Gray(new Grayscale(), array(255), 100)),
-        );
+        return [
+            [new Gray(new Grayscale(), [12], 100)],
+            [new Gray(new Grayscale(), [0], 100)],
+            [new Gray(new Grayscale(), [255], 100)],
+        ];
     }
 
     public function provideNotOpaqueColors()
     {
-        return array(
-            array($this->getColor()),
-            array(new Gray(new Grayscale(), array(12), 23)),
-            array(new Gray(new Grayscale(), array(0), 45)),
-            array(new Gray(new Grayscale(), array(255), 0)),
-        );
+        return [
+            [$this->getColor()],
+            [new Gray(new Grayscale(), [12], 23)],
+            [new Gray(new Grayscale(), [0], 45)],
+            [new Gray(new Grayscale(), [255], 0)],
+        ];
     }
 
     public function provideGrayscaleData()
     {
-        return array(
-            array('#0c0c0c', $this->getColor()),
-        );
+        return [
+            ['#0c0c0c', $this->getColor()],
+        ];
     }
 
     public function provideColorAndAlphaTuples()
     {
-        return array(
-            array(14, $this->getColor()),
-        );
+        return [
+            [14, $this->getColor()],
+        ];
     }
 
     protected function getColor()
     {
-        return new Gray(new Grayscale(), array(12), 14);
+        return new Gray(new Grayscale(), [12], 14);
     }
 
     public function provideColorAndValueComponents()
     {
-        return array(
-            array(array(
+        return [
+            [[
                 ColorInterface::COLOR_GRAY => 12,
-            ), $this->getColor()),
-        );
+            ], $this->getColor()],
+        ];
     }
 }

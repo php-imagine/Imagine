@@ -33,9 +33,6 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private $imagick;
 
-    /**
-     * @param \Imagick $imagick
-     */
     public function __construct(\Imagick $imagick)
     {
         $this->imagick = $imagick;
@@ -254,11 +251,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         if ($fill) {
             $this->chord($center, $size, $start, $end, $color, true, $thickness);
             $this->polygon(
-                array(
+                [
                     $center,
                     new Point($x1, $y1),
                     new Point($x2, $y2),
-                ),
+                ],
                 $color,
                 true,
                 $thickness
@@ -299,7 +296,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 if (method_exists($point, 'setImageAlpha')) {
                     $point->setImageAlpha($color->getAlpha() / 100);
                 } else {
-                    ErrorHandling::ignoring(E_DEPRECATED, function () use ($point, $color) {
+                    ErrorHandling::ignoring(E_DEPRECATED, static function () use ($point, $color) {
                         $point->setImageOpacity($color->getAlpha() / 100);
                     });
                 }
@@ -369,8 +366,8 @@ final class Drawer implements DrawerInterface, InfoProvider
         if ($thickness === 0 && !$fill) {
             return $this;
         }
-        $points = array_map(function (PointInterface $p) {
-            return array('x' => $p->getX(), 'y' => $p->getY());
+        $points = array_map(static function (PointInterface $p) {
+            return ['x' => $p->getX(), 'y' => $p->getY()];
         }, $coordinates);
 
         try {
@@ -457,7 +454,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     /**
      * Creates an ImagickPixel instance from a ColorInterface instance.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @return \ImagickPixel
      */
@@ -470,9 +466,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     }
 
     /**
-     * @param \ImagickDraw $draw
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     *
      * @return void
      */
     private function setFillColor(\ImagickDraw $draw, ColorInterface $color)
@@ -485,9 +478,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     }
 
     /**
-     * @param \ImagickDraw $draw
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     *
      * @return void
      */
     private function setStrokeColor(\ImagickDraw $draw, ColorInterface $color)

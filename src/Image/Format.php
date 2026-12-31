@@ -11,31 +11,31 @@ use ReflectionClass;
  */
 class Format
 {
-    const ID_AVIF = 'avif';
+    public const ID_AVIF = 'avif';
 
-    const ID_BMP = 'bmp';
+    public const ID_BMP = 'bmp';
 
-    const ID_GIF = 'gif';
+    public const ID_GIF = 'gif';
 
-    const ID_HEIC = 'heic';
+    public const ID_HEIC = 'heic';
 
-    const ID_JP2 = 'jp2';
+    public const ID_JP2 = 'jp2';
 
-    const ID_JPEG = 'jpeg';
+    public const ID_JPEG = 'jpeg';
 
-    const ID_JXL = 'jxl';
+    public const ID_JXL = 'jxl';
 
-    const ID_PDF = 'pdf';
+    public const ID_PDF = 'pdf';
 
-    const ID_PNG = 'png';
+    public const ID_PNG = 'png';
 
-    const ID_TIFF = 'tiff';
+    public const ID_TIFF = 'tiff';
 
-    const ID_WBMP = 'wbmp';
+    public const ID_WBMP = 'wbmp';
 
-    const ID_WEBP = 'webp';
+    public const ID_WEBP = 'webp';
 
-    const ID_XBM = 'xbm';
+    public const ID_XBM = 'xbm';
 
     /**
      * @var \Imagine\Image\FormatList|null
@@ -68,7 +68,7 @@ class Format
      * @param string $canonicalFileExtension
      * @param string[] $alternativeIDs
      */
-    final private function __construct($id, $mimeType, $canonicalFileExtension, $alternativeIDs = array())
+    final private function __construct($id, $mimeType, $canonicalFileExtension, $alternativeIDs = [])
     {
         $this->id = $id;
         $this->mimeType = $mimeType;
@@ -137,7 +137,7 @@ class Format
             return self::$all;
         }
         $class = new ReflectionClass(get_called_class());
-        $formats = array();
+        $formats = [];
         foreach ($class->getConstants() as $constantName => $constantValue) {
             if (strpos($constantName, 'ID_') === 0 && is_string($constantValue)) {
                 $formats[] = static::create($constantValue);
@@ -157,11 +157,11 @@ class Format
     {
         switch ($formatID) {
             case static::ID_JPEG:
-                return new static($formatID, 'image/jpeg', 'jpg', array('jpg', 'pjpeg', 'jfif'));
+                return new static($formatID, 'image/jpeg', 'jpg', ['jpg', 'pjpeg', 'jfif']);
             case static::ID_PDF:
                 return new static($formatID, 'application/pdf', $formatID);
             case static::ID_TIFF:
-                return new static($formatID, 'image/tiff', $formatID, array('tif'));
+                return new static($formatID, 'image/tiff', $formatID, ['tif']);
             case static::ID_WBMP:
                 return new static($formatID, 'image/vnd.wap.wbmp', $formatID);
             default:

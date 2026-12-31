@@ -59,18 +59,14 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * @var array<string, int>
      */
-    private static $colorspaceMapping = array(
+    private static $colorspaceMapping = [
         PaletteInterface::PALETTE_CMYK => \Imagick::COLORSPACE_CMYK,
         PaletteInterface::PALETTE_RGB => \Imagick::COLORSPACE_RGB,
         PaletteInterface::PALETTE_GRAYSCALE => \Imagick::COLORSPACE_GRAY,
-    );
+    ];
 
     /**
      * Constructs a new Image instance.
-     *
-     * @param \Imagick $imagick
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      */
     public function __construct(\Imagick $imagick, PaletteInterface $palette, MetadataBag $metadata)
     {
@@ -139,7 +135,6 @@ final class Image extends AbstractImage implements InfoProvider
      * Replaces the underlying \Imagick instance, invalidating the cached
      * layers (if any) since they wrap the replaced instance.
      *
-     * @param \Imagick $imagick
      *
      * @return void
      */
@@ -154,7 +149,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Reduce the frames of a coalesced animation to the area that changes from the previous frame, if it's possible.
      *
-     * @param \Imagick $imagick
      *
      * @throws \ImagickException
      *
@@ -179,7 +173,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Check if (a part of) the canvas is cleared between the frames of an animation.
      *
-     * @param \Imagick $imagick
      *
      * @throws \ImagickException
      *
@@ -190,7 +183,7 @@ final class Image extends AbstractImage implements InfoProvider
         $index = $imagick->getIteratorIndex();
         $result = false;
         foreach ($imagick as $frame) {
-            if (in_array($frame->getImageDispose(), array(\Imagick::DISPOSE_BACKGROUND, \Imagick::DISPOSE_PREVIOUS), true)) {
+            if (in_array($frame->getImageDispose(), [\Imagick::DISPOSE_BACKGROUND, \Imagick::DISPOSE_PREVIOUS], true)) {
                 $result = true;
                 break;
             }
@@ -410,7 +403,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::save()
      */
-    public function save($path = null, array $options = array())
+    public function save($path = null, array $options = [])
     {
         $path = $path === null ? $this->imagick->getImageFilename() : $path;
         if ($path === null) {
@@ -421,7 +414,7 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            $writer = $this->getWriterApplyingMaxColorsOption($options, $path, function (\Imagick $imagick) use ($path) {
+            $writer = $this->getWriterApplyingMaxColorsOption($options, $path, static function (\Imagick $imagick) use ($path) {
                 $imagick->writeImages($path, true);
             });
             $this->prepareOutput($options, $path);
@@ -471,7 +464,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::show()
      */
-    public function show($format, array $options = array())
+    public function show($format, array $options = [])
     {
         $formatInfo = static::getDriverInfo()->getSupportedFormats()->find($format);
         if ($formatInfo === null) {
@@ -492,11 +485,11 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ImageInterface::get()
      */
-    public function get($format, array $options = array())
+    public function get($format, array $options = [])
     {
         try {
             $options['format'] = $format;
-            $writer = $this->getWriterApplyingMaxColorsOption($options, null, function (\Imagick $imagick) {
+            $writer = $this->getWriterApplyingMaxColorsOption($options, null, static function (\Imagick $imagick) {
                 return $imagick->getImagesBlob();
             });
             $this->prepareOutput($options);
@@ -522,12 +515,12 @@ final class Image extends AbstractImage implements InfoProvider
     public function interlace($scheme)
     {
         /** @var array<string, int> $supportedInterlaceSchemes */
-        static $supportedInterlaceSchemes = array(
+        static $supportedInterlaceSchemes = [
             ImageInterface::INTERLACE_NONE => \Imagick::INTERLACE_NO,
             ImageInterface::INTERLACE_LINE => \Imagick::INTERLACE_LINE,
             ImageInterface::INTERLACE_PLANE => \Imagick::INTERLACE_PLANE,
             ImageInterface::INTERLACE_PARTITION => \Imagick::INTERLACE_PARTITION,
-        );
+        ];
 
         if (!array_key_exists($scheme, $supportedInterlaceSchemes)) {
             throw new InvalidArgumentException('Unsupported interlace type');
@@ -566,8 +559,8 @@ final class Image extends AbstractImage implements InfoProvider
                 $extension = pathinfo((string) $path, \PATHINFO_EXTENSION);
                 $format = Format::get($extension) === null ? Format::ID_GIF : $extension;
             }
-            $delay = isset($options['animated.delay']) ? $options['animated.delay'] : null;
-            $loops = isset($options['animated.loops']) ? $options['animated.loops'] : 0;
+            $delay = $options['animated.delay'] ?? null;
+            $loops = $options['animated.loops'] ?? 0;
 
             $options['flatten'] = false;
 
@@ -597,7 +590,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyNormalOrientation()
     {
-        if (!in_array($this->metadata()->get('ifd0.Orientation'), array(1, '1'), true)) {
+        if (!in_array($this->metadata()->get('ifd0.Orientation'), [1, '1'], true)) {
             return;
         }
         $index = $this->imagick->getIteratorIndex();
@@ -768,7 +761,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         $image = $this;
 
-        return array_values(array_unique(array_map(function (\ImagickPixel $pixel) use ($image) {
+        return array_values(array_unique(array_map(static function (\ImagickPixel $pixel) use ($image) {
             return $image->pixelToColor($pixel);
         }, $pixels)));
     }
@@ -798,7 +791,6 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * Note : this method is public for PHP 5.3 compatibility
      *
-     * @param \ImagickPixel $pixel
      *
      * @throws \Imagine\Exception\InvalidArgumentException In case a unknown color is requested
      *
@@ -807,7 +799,7 @@ final class Image extends AbstractImage implements InfoProvider
     public function pixelToColor(\ImagickPixel $pixel)
     {
         /** @var array<string, int> $colorMapping */
-        static $colorMapping = array(
+        static $colorMapping = [
             ColorInterface::COLOR_RED => \Imagick::COLOR_RED,
             ColorInterface::COLOR_GREEN => \Imagick::COLOR_GREEN,
             ColorInterface::COLOR_BLUE => \Imagick::COLOR_BLUE,
@@ -817,7 +809,7 @@ final class Image extends AbstractImage implements InfoProvider
             ColorInterface::COLOR_KEYLINE => \Imagick::COLOR_BLACK,
             // There is no gray component in \Imagick, let's use one of the RGB comp
             ColorInterface::COLOR_GRAY => \Imagick::COLOR_RED,
-        );
+        ];
 
         $alpha = $this->palette->supportsAlpha() ? (int) round($pixel->getColorValue(\Imagick::COLOR_ALPHA) * 100) : null;
         if ($alpha) {
@@ -826,7 +818,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         $multiplier = $this->palette()->getChannelsMaxValue();
 
-        return $this->palette->color(array_map(function ($color) use ($multiplier, $pixel, $colorMapping) {
+        return $this->palette->color(array_map(static function ($color) use ($multiplier, $pixel, $colorMapping) {
             if (!isset($colorMapping[$color])) {
                 throw new InvalidArgumentException(sprintf('Color %s is not mapped in Imagick', $color));
             }
@@ -916,7 +908,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Get the Imagick instance to be pasted into this image: it's a new instance if the colors have to be converted to our color profile.
      *
-     * @param \Imagine\Imagick\Image $image
      *
      * @return \Imagick
      */
@@ -957,8 +948,6 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param \Imagick $imagick
-     *
      * @return string empty string if the image doesn't have a color profile
      */
     private static function getEmbeddedColorProfile(\Imagick $imagick)
@@ -1000,7 +989,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Applies options before save or output.
      *
-     * @param \Imagick $image
      * @param SaveOptions $options
      * @param string|null $path
      *
@@ -1028,7 +1016,7 @@ final class Image extends AbstractImage implements InfoProvider
                     if (!is_array($options['jpeg_sampling_factors']) || \count($options['jpeg_sampling_factors']) < 1) {
                         throw new InvalidArgumentException('jpeg_sampling_factors option should be an array of integers');
                     }
-                    $image->setSamplingFactors(array_map(function ($factor) {
+                    $image->setSamplingFactors(array_map(static function ($factor) {
                         return (int) $factor;
                     }, $options['jpeg_sampling_factors']));
                 }
@@ -1053,7 +1041,7 @@ final class Image extends AbstractImage implements InfoProvider
                     // first digit: compression level (default: 7)
                     $compression = isset($options['png_compression_level']) ? $options['png_compression_level'] * 10 : 70;
                     // second digit: compression filter (default: 5)
-                    $compression += isset($options['png_compression_filter']) ? $options['png_compression_filter'] : 5;
+                    $compression += $options['png_compression_filter'] ?? 5;
                     $image->setimagecompressionquality($compression);
                     $image->setcompressionquality($compression);
                 }
@@ -1148,7 +1136,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Gets the format of the image to be saved or output.
      *
-     * @param \Imagick $image
      * @param SaveOptions $options
      * @param string|null $path
      *
@@ -1190,7 +1177,7 @@ final class Image extends AbstractImage implements InfoProvider
         return function (\Imagick $imagick) use ($maxColors, $formatID, $writer) {
             // The colors of the image in memory must not be reduced
             $reduced = clone $imagick;
-            $transparentAreas = array();
+            $transparentAreas = [];
             try {
                 if ($formatID === Format::ID_BMP) {
                     // ImageMagick saves the palette in BMP files only if the image doesn't have the alpha channel
@@ -1210,7 +1197,7 @@ final class Image extends AbstractImage implements InfoProvider
                 if ($formatID !== Format::ID_BMP && $maxColors > 2) {
                     $transparentAreas = $this->getFullyTransparentAreas($reduced);
                 }
-                $numColors = $transparentAreas === array() ? $maxColors : $maxColors - 1;
+                $numColors = $transparentAreas === [] ? $maxColors : $maxColors - 1;
                 $colorspace = $reduced->getImageColorspace();
                 if ($reduced->getNumberImages() > 1) {
                     // The frames before the current one would otherwise be skipped
@@ -1240,13 +1227,12 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Get the frames that have fully transparent pixels, with the other pixels made fully opaque.
      *
-     * @param \Imagick $imagick
      *
      * @return \Imagick[] the array keys are the indexes of the frames
      */
     private function getFullyTransparentAreas(\Imagick $imagick)
     {
-        $result = array();
+        $result = [];
         if (!defined('Imagick::ALPHACHANNEL_EXTRACT')) {
             return $result;
         }
@@ -1286,13 +1272,13 @@ final class Image extends AbstractImage implements InfoProvider
     private function writeApplyingAlphaChannelOption(array $options, $writer)
     {
         /** @var array<string, \Imagick::IMGTYPE_*> $typesWithoutAlpha */
-        static $typesWithoutAlpha = array(
+        static $typesWithoutAlpha = [
             PaletteInterface::PALETTE_RGB => \Imagick::IMGTYPE_TRUECOLOR,
             PaletteInterface::PALETTE_GRAYSCALE => \Imagick::IMGTYPE_GRAYSCALE,
-        );
+        ];
 
-        $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
-        if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
+        $alphaChannel = $options['alpha_channel'] ?? ImageInterface::ALPHACHANNEL_ALWAYS;
+        if (!in_array($alphaChannel, [ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO], true)) {
             throw new InvalidArgumentException('alpha_channel option should be one of the ImageInterface::ALPHACHANNEL_... constants');
         }
         $paletteName = $this->palette->name();
@@ -1373,7 +1359,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Gets specifically formatted color string from Color instance.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @return \ImagickPixel
      */
@@ -1388,7 +1373,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Checks whether a fill can be performed with a gradient generated by ImageMagick.
      *
-     * @param \Imagine\Image\Fill\Gradient\Linear $fill
      *
      * @return bool
      */
@@ -1406,7 +1390,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Performs optimized gradient fill for opaque horizontal and vertical gradients.
      *
-     * @param \Imagine\Image\Fill\Gradient\Linear $fill
      *
      * @return void
      */
@@ -1459,7 +1442,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Sets colorspace and image type, assigns the palette.
      *
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
@@ -1467,7 +1449,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function setColorspace(PaletteInterface $palette)
     {
-        $typeMapping = array(
+        $typeMapping = [
             // We use Matte variants to preserve alpha
             //
             // (the IMGTYPE_...ALPHA constants are only available since ImageMagick 7 and Imagick 3.4.3, previously they were named
@@ -1476,7 +1458,7 @@ final class Image extends AbstractImage implements InfoProvider
             PaletteInterface::PALETTE_CMYK => defined('\Imagick::IMGTYPE_TRUECOLORALPHA') ? \Imagick::IMGTYPE_TRUECOLORALPHA : (defined('\Imagick::IMGTYPE_TRUECOLORMATTE') ? \Imagick::IMGTYPE_TRUECOLORMATTE : 7),
             PaletteInterface::PALETTE_RGB => defined('\Imagick::IMGTYPE_TRUECOLORALPHA') ? \Imagick::IMGTYPE_TRUECOLORALPHA : (defined('\Imagick::IMGTYPE_TRUECOLORMATTE') ? \Imagick::IMGTYPE_TRUECOLORMATTE : 7),
             PaletteInterface::PALETTE_GRAYSCALE => defined('\Imagick::IMGTYPE_GRAYSCALEALPHA') ? \Imagick::IMGTYPE_GRAYSCALEALPHA : (defined('\Imagick::IMGTYPE_GRAYSCALEMATTE') ? \Imagick::IMGTYPE_GRAYSCALEMATTE : 3),
-        );
+        ];
 
         if (!isset(static::$colorspaceMapping[$palette->name()])) {
             throw new InvalidArgumentException(sprintf('The palette %s is not supported by Imagick driver', $palette->name()));
@@ -1512,7 +1494,7 @@ final class Image extends AbstractImage implements InfoProvider
         /** @var array<string, int>|null $supportedFilters */
         static $supportedFilters = null;
         if ($supportedFilters === null) {
-            $supportedFilters = array(
+            $supportedFilters = [
                 ImageInterface::FILTER_UNDEFINED => \Imagick::FILTER_UNDEFINED,
                 ImageInterface::FILTER_BESSEL => \Imagick::FILTER_BESSEL,
                 ImageInterface::FILTER_BLACKMAN => \Imagick::FILTER_BLACKMAN,
@@ -1529,7 +1511,7 @@ final class Image extends AbstractImage implements InfoProvider
                 ImageInterface::FILTER_QUADRATIC => \Imagick::FILTER_QUADRATIC,
                 ImageInterface::FILTER_SINC => \Imagick::FILTER_SINC,
                 ImageInterface::FILTER_TRIANGLE => \Imagick::FILTER_TRIANGLE,
-            );
+            ];
             if (defined('Imagick::FILTER_SINCFAST')) {
                 $supportedFilters[ImageInterface::FILTER_SINCFAST] = \Imagick::FILTER_SINCFAST;
             }

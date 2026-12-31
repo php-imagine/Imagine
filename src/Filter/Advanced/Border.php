@@ -39,7 +39,6 @@ class Border implements FilterInterface
     /**
      * Constructs Border filter with given color, width and height.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param int $width Width of the border on the left and right sides of the image
      * @param int $height Height of the border on the top and bottom sides of the image
      */

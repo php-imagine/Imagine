@@ -55,28 +55,28 @@ interface ManipulatorInterface
      *
      * @var int
      */
-    const THUMBNAIL_INSET = 0x00000001;
+    public const THUMBNAIL_INSET = 0x00000001;
 
     /**
      * The thumbnail is scaled so that its smallest side equals the length of the corresponding side in the original image (the width or the height are cropped).
      *
      * @var int
      */
-    const THUMBNAIL_OUTBOUND = 0x00000002;
+    public const THUMBNAIL_OUTBOUND = 0x00000002;
 
     /**
      * Allow upscaling the image if it's smaller than the wanted thumbnail size.
      *
      * @var int
      */
-    const THUMBNAIL_FLAG_UPSCALE = 0x00010000;
+    public const THUMBNAIL_FLAG_UPSCALE = 0x00010000;
 
     /**
      * Instead of creating a new image instance, the thumbnail method modifies the original image (saving memory.
      *
      * @var int
      */
-    const THUMBNAIL_FLAG_NOCLONE = 0x00020000;
+    public const THUMBNAIL_FLAG_NOCLONE = 0x00020000;
 
     /**
      * Copies current source image into a new ImageInterface instance.
@@ -91,8 +91,6 @@ interface ManipulatorInterface
      * Crops a specified box out of the source image (modifies the source image)
      * Returns cropped self.
      *
-     * @param \Imagine\Image\PointInterface $start
-     * @param \Imagine\Image\BoxInterface $size
      *
      * @throws \Imagine\Exception\OutOfBoundsException
      * @throws \Imagine\Exception\RuntimeException
@@ -104,7 +102,6 @@ interface ManipulatorInterface
     /**
      * Resizes current image and returns self.
      *
-     * @param \Imagine\Image\BoxInterface $size
      * @param string $filter
      *
      * @throws \Imagine\Exception\RuntimeException
@@ -119,7 +116,6 @@ interface ManipulatorInterface
      * area of rotated image.
      *
      * @param int $angle
-     * @param \Imagine\Image\Palette\Color\ColorInterface|null $background
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -134,8 +130,6 @@ interface ManipulatorInterface
      *
      * Returns source image
      *
-     * @param \Imagine\Image\ImageInterface $image
-     * @param \Imagine\Image\PointInterface $start
      * @param int $alpha How to paste the image, from 0 (fully transparent) to 100 (fully opaque)
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -164,7 +158,7 @@ interface ManipulatorInterface
      *
      * @return $this
      */
-    public function save($path = null, array $options = array());
+    public function save($path = null, array $options = []);
 
     /**
      * Outputs the image content.
@@ -176,7 +170,7 @@ interface ManipulatorInterface
      *
      * @return $this
      */
-    public function show($format, array $options = array());
+    public function show($format, array $options = []);
 
     /**
      * Flips current image using vertical axis.
@@ -209,7 +203,6 @@ interface ManipulatorInterface
      * Generates a thumbnail from a current image
      * Returns it as a new image without modifying the current image unless the THUMBNAIL_FLAG_NOCLONE flag is specified.
      *
-     * @param \Imagine\Image\BoxInterface $size
      * @param int|string $settings One or more of the ManipulatorInterface::THUMBNAIL_ flags (joined with |). It may be a string for backward compatibility with old constant values that were strings.
      * @param string $filter The filter to use for resizing, one of ImageInterface::FILTER_*
      *
@@ -222,7 +215,6 @@ interface ManipulatorInterface
     /**
      * Applies a given mask to current image's alpha channel.
      *
-     * @param \Imagine\Image\ImageInterface $mask
      *
      * @return $this
      */
@@ -233,7 +225,6 @@ interface ManipulatorInterface
      * the current image with corresponding color from FillInterface, and
      * returns modified image.
      *
-     * @param \Imagine\Image\Fill\FillInterface $fill
      *
      * @return $this
      */

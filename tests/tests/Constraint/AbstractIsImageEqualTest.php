@@ -83,9 +83,9 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
 
     public function sameImagesProvider()
     {
-        return array(
-            array('#000', '#000'),
-        );
+        return [
+            ['#000', '#000'],
+        ];
     }
 
     /**
@@ -101,9 +101,9 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
 
     public function differentImagesProvider()
     {
-        return array(
-            array('#000', '#fff'),
-        );
+        return [
+            ['#000', '#fff'],
+        ];
     }
 
     /**

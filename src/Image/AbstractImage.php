@@ -67,10 +67,10 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
             return $thumbnail;
         }
 
-        $ratios = array(
+        $ratios = [
             $size->getWidth() / $imageSize->getWidth(),
             $size->getHeight() / $imageSize->getHeight(),
-        );
+        ];
         switch ($mode) {
             case ImageInterface::THUMBNAIL_OUTBOUND:
                 // Crop the image so that it fits the wanted size
@@ -155,10 +155,10 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
      */
     protected function getAllThumbnailModes()
     {
-        return array(
+        return [
             ImageInterface::THUMBNAIL_INSET,
             ImageInterface::THUMBNAIL_OUTBOUND,
-        );
+        ];
     }
 
     /**
@@ -199,7 +199,7 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
         }
         $format = $format === null ? null : Format::get($format);
         // The formats that can store a palette with every driver
-        if ($format === null || !in_array($format->getID(), array(Format::ID_BMP, Format::ID_GIF, Format::ID_PNG), true)) {
+        if ($format === null || !in_array($format->getID(), [Format::ID_BMP, Format::ID_GIF, Format::ID_PNG], true)) {
             return null;
         }
 
@@ -214,7 +214,7 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     protected static function getAllFilterValues()
     {
         if (self::$allFilterValues === null) {
-            $values = array();
+            $values = [];
             $interface = new \ReflectionClass('Imagine\Image\ImageInterface');
             foreach ($interface->getConstants() as $name => $value) {
                 if (strpos($name, 'FILTER_') === 0 && is_string($value)) {

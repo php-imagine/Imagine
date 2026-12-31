@@ -51,7 +51,6 @@ interface EffectsInterface
     /**
      * Colorize the image.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @throws \Imagine\Exception\RuntimeException
      *

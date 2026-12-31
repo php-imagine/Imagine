@@ -49,10 +49,6 @@ abstract class LinearTest extends ImagineTestCase
 
     /**
      * @dataProvider getPointsAndColors
-     *
-     * @param int $shade
-     * @param \Imagine\Image\PointInterface $position
-     * @param ColorInterface $color
      */
     public function testShouldProvideCorrectColorsValues(ColorInterface $color, PointInterface $position)
     {
@@ -89,9 +85,6 @@ abstract class LinearTest extends ImagineTestCase
     }
 
     /**
-     * @param ColorInterface $start
-     * @param ColorInterface $end
-     *
      * @return \Imagine\Image\Fill\FillInterface
      */
     abstract protected function getFill(ColorInterface $start, ColorInterface $end);

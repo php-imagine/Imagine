@@ -32,8 +32,6 @@ class Effects implements EffectsInterface, InfoProvider
 
     /**
      * Initialize the instance.
-     *
-     * @param \Imagick $imagick
      */
     public function __construct(\Imagick $imagick)
     {

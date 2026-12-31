@@ -42,7 +42,7 @@ class Layers extends AbstractLayers implements InfoProvider
     /**
      * @var \Imagine\Gmagick\Image[]
      */
-    private $layers = array();
+    private $layers = [];
 
     /**
      * @var \Imagine\Image\Palette\PaletteInterface
@@ -50,9 +50,6 @@ class Layers extends AbstractLayers implements InfoProvider
     private $palette;
 
     /**
-     * @param \Imagine\Gmagick\Image $image
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Gmagick $resource
      * @param int $initialOffset
      */
     public function __construct(Image $image, PaletteInterface $palette, \Gmagick $resource, $initialOffset = 0)
@@ -347,7 +344,7 @@ class Layers extends AbstractLayers implements InfoProvider
             throw new RuntimeException('Unable to set the layer', $e->getCode(), $e);
         }
 
-        $this->layers = array();
+        $this->layers = [];
     }
 
     /**
@@ -375,8 +372,6 @@ class Layers extends AbstractLayers implements InfoProvider
     }
 
     /**
-     * @param \Gmagick $resource
-     *
      * @throws \Imagine\Exception\RuntimeException if the class factory does not create the images of this driver
      *
      * @return \Imagine\Gmagick\Image

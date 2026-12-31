@@ -41,9 +41,6 @@ class VerticalTest extends LinearTest
      * (non-PHPdoc).
      *
      * @see LinearTest::getMask()
-     *
-     * @param ColorInterface $start
-     * @param ColorInterface $end
      */
     protected function getFill(ColorInterface $start, ColorInterface $end)
     {
@@ -57,10 +54,10 @@ class VerticalTest extends LinearTest
      */
     public function getPointsAndColors()
     {
-        return array(
-            array($this->getColor('fff'), new Point(5, 100)),
-            array($this->getColor('000'), new Point(15, 0)),
-            array($this->getColor(array(128, 128, 128)), new Point(25, 50)),
-        );
+        return [
+            [$this->getColor('fff'), new Point(5, 100)],
+            [$this->getColor('000'), new Point(15, 0)],
+            [$this->getColor([128, 128, 128]), new Point(25, 50)],
+        ];
     }
 }

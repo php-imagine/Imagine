@@ -23,10 +23,6 @@ class GrayscaleTest extends FilterTestCase
      * @covers \Imagine\Filter\Advanced\Grayscale::apply
      *
      * @dataProvider getDataSet
-     *
-     * @param BoxInterface $size
-     * @param ColorInterface $color
-     * @param ColorInterface $filteredColor
      */
     public function testCallback(BoxInterface $size, ColorInterface $color, ColorInterface $filteredColor)
     {
@@ -73,10 +69,10 @@ class GrayscaleTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Box(20, 10), $this->getColor(), $this->getColor()),
-            array(new Box(10, 15), $this->getColor(), $this->getColor()),
-            array(new Box(12, 23), $this->getColor(), $this->getColor()),
-        );
+        return [
+            [new Box(20, 10), $this->getColor(), $this->getColor()],
+            [new Box(10, 15), $this->getColor(), $this->getColor()],
+            [new Box(12, 23), $this->getColor(), $this->getColor()],
+        ];
     }
 }

@@ -18,15 +18,15 @@ class FormatTest extends ImagineTestCase
 {
     public function formatIdMimeTypeProvider()
     {
-        return array(
-            array(Format::ID_JPEG, 'image/jpeg'),
-            array(Format::ID_WBMP, 'image/vnd.wap.wbmp'),
-            array(Format::ID_AVIF, 'image/avif'),
-            array(Format::ID_WEBP, 'image/webp'),
-            array(Format::ID_TIFF, 'image/tiff'),
-            array(Format::ID_JP2, 'image/jp2'),
-            array(Format::ID_PDF, 'application/pdf'),
-        );
+        return [
+            [Format::ID_JPEG, 'image/jpeg'],
+            [Format::ID_WBMP, 'image/vnd.wap.wbmp'],
+            [Format::ID_AVIF, 'image/avif'],
+            [Format::ID_WEBP, 'image/webp'],
+            [Format::ID_TIFF, 'image/tiff'],
+            [Format::ID_JP2, 'image/jp2'],
+            [Format::ID_PDF, 'application/pdf'],
+        ];
     }
 
     public function testAlternativeIDs()

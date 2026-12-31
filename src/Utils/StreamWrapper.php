@@ -9,7 +9,7 @@ class StreamWrapper
      *
      * @var string[]
      */
-    private static $unsafeWrappers = array('expect', 'phar');
+    private static $unsafeWrappers = ['expect', 'phar'];
 
     /**
      * Get the scheme of a path that can be accessed with a registered PHP stream wrapper.

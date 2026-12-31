@@ -35,7 +35,7 @@ class FormatList
      */
     public function getAllIDs()
     {
-        $result = array();
+        $result = [];
         foreach ($this->getAll() as $format) {
             $result[] = $format->getID();
         }

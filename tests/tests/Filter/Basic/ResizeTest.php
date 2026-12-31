@@ -22,8 +22,6 @@ class ResizeTest extends FilterTestCase
      * @covers \Imagine\Filter\Basic\Resize::apply
      *
      * @dataProvider getDataSet
-     *
-     * @param BoxInterface $size
      */
     public function testShouldResizeImageAndReturnResult(BoxInterface $size)
     {
@@ -46,11 +44,11 @@ class ResizeTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Box(50, 15)),
-            array(new Box(300, 25)),
-            array(new Box(123, 23)),
-            array(new Box(45, 23)),
-        );
+        return [
+            [new Box(50, 15)],
+            [new Box(300, 25)],
+            [new Box(123, 23)],
+            [new Box(45, 23)],
+        ];
     }
 }

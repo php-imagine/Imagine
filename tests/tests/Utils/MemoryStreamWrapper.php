@@ -7,14 +7,14 @@ namespace Imagine\Test\Utils;
  */
 class MemoryStreamWrapper
 {
-    const SCHEME = 'imaginetest';
+    public const SCHEME = 'imaginetest';
 
     /**
      * The contents of the files, indexed by their full path.
      *
      * @var string[]
      */
-    public static $files = array();
+    public static $files = [];
 
     /**
      * @var resource|null
@@ -39,7 +39,7 @@ class MemoryStreamWrapper
 
     public static function unregister()
     {
-        self::$files = array();
+        self::$files = [];
         if (in_array(self::SCHEME, stream_get_wrappers(), true)) {
             stream_wrapper_unregister(self::SCHEME);
         }
@@ -127,7 +127,7 @@ class MemoryStreamWrapper
             return false;
         }
 
-        return array(
+        return [
             'dev' => 0,
             'ino' => 0,
             'mode' => 0100666,
@@ -141,6 +141,6 @@ class MemoryStreamWrapper
             'ctime' => 0,
             'blksize' => -1,
             'blocks' => -1,
-        );
+        ];
     }
 }
