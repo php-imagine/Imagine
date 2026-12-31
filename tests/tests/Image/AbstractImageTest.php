@@ -1689,6 +1689,47 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->show('not-a-format');
     }
 
+    /**
+     * @dataProvider provideSupportedFormats
+     *
+     * @param string $format
+     */
+    public function testGetDoesNotChangeTheImage($format)
+    {
+        if (!$this->getDriverInfo()->isFormatWritable($format)) {
+            $this->markTestSkipped("The {$format} format is not writable");
+        }
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(8, 8), $palette->color('0a78c8'));
+        $image->get($format);
+
+        $this->assertSame('#0a78c8', (string) $image->getColorAt(new Point(4, 4)));
+    }
+
+    /**
+     * @dataProvider provideSupportedFormats
+     *
+     * @param string $format
+     */
+    public function testGetDoesNotChangeCMYKImages($format)
+    {
+        $driverInfo = $this->getDriverInfo();
+        try {
+            $driverInfo->requirePaletteSupport(new CMYK());
+            $driverInfo->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        if (!$driverInfo->isFormatWritable($format)) {
+            $this->markTestSkipped("The {$format} format is not writable");
+        }
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(8, 8), $palette->color([20, 40, 60, 80]));
+        $image->get($format);
+
+        $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt(new Point(4, 4)));
+    }
+
     public static function provideSaveAndLoadFormats()
     {
         return [

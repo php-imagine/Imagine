@@ -427,6 +427,8 @@ final class Image extends AbstractImage implements InfoProvider
             $this->write($options, $path, $formatName, $maxColors, static function (\Gmagick $gmagick) use ($path) {
                 $gmagick->writeimage($path, true);
             });
+            // A copy of the image has been written: save() without a path must still use the last path
+            $this->gmagick->setimagefilename($path);
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\GmagickException $e) {
@@ -559,10 +561,10 @@ final class Image extends AbstractImage implements InfoProvider
         try {
             $gmagick = $this->createGmagickWithoutAlphaChannel($options, $path);
             if ($gmagick === null) {
-                $gmagick = $this->gmagick;
-            } else {
-                $copies[] = $gmagick;
+                // GraphicsMagick may change the image it writes (for example when the format can't store its colors): let's write a copy
+                $gmagick = clone $this->gmagick;
             }
+            $copies[] = $gmagick;
             if ($maxColors !== null) {
                 $gmagick = $copies[] = $this->createGmagickWithReducedColors($gmagick, $maxColors, $formatName);
             }
