@@ -29,11 +29,11 @@ class ColorParser
         $color = $this->parse($color);
 
         if (count($color) === 4) {
-            $color = array(
+            $color = [
                 (int) round(255 * (1 - $color[0] / 100) * (1 - $color[3] / 100)),
                 (int) round(255 * (1 - $color[1] / 100) * (1 - $color[3] / 100)),
                 (int) round(255 * (1 - $color[2] / 100) * (1 - $color[3] / 100)),
-            );
+            ];
         }
 
         return $color;
@@ -59,12 +59,12 @@ class ColorParser
 
             $k = 1 - max($r, $g, $b);
 
-            $color = array(
+            $color = [
                 $k === 1 ? 0 : (int) round((1 - $r - $k) / (1 - $k) * 100),
                 $k === 1 ? 0 : (int) round((1 - $g - $k) / (1 - $k) * 100),
                 $k === 1 ? 0 : (int) round((1 - $b - $k) / (1 - $k) * 100),
                 (int) round($k * 100),
-            );
+            ];
         }
 
         return $color;
@@ -82,7 +82,7 @@ class ColorParser
     public function parseToGrayscale($color)
     {
         if (is_array($color) && count($color) === 1) {
-            return array((int) round(array_pop($color)));
+            return [(int) round(array_pop($color))];
         }
 
         $color = array_unique($this->parse($color));
@@ -112,7 +112,7 @@ class ColorParser
         if (is_array($color)) {
             if (count($color) === 3 || count($color) === 4) {
                 return array_map(
-                    function ($component) {
+                    static function ($component) {
                         return (int) round($component);
                     },
                     array_values($color)
@@ -124,7 +124,7 @@ class ColorParser
             if (strpos($color, 'cmyk(') === 0) {
                 $substrColor = substr($color, 5, strlen($color) - 6);
 
-                $components = array_map(function ($component) use ($color) {
+                $components = array_map(static function ($component) use ($color) {
                     $component = trim($component, ' %');
                     if (!is_numeric($component)) {
                         throw new InvalidArgumentException(sprintf('Unable to parse color %s', $color));
@@ -147,14 +147,14 @@ class ColorParser
                     $color = $color[0] . $color[0] . $color[1] . $color[1] . $color[2] . $color[2];
                 }
 
-                $color = array_map(function ($hex) {
+                $color = array_map(static function ($hex) {
                     return (int) hexdec($hex);
                 }, str_split($color, 2));
             }
         }
 
         if (is_int($color)) {
-            $color = array(255 & ($color >> 16), 255 & ($color >> 8), 255 & $color);
+            $color = [255 & ($color >> 16), 255 & ($color >> 8), 255 & $color];
         }
 
         return $color;

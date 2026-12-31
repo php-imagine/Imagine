@@ -13,7 +13,7 @@ class AnimatedGif
      *
      * @var string
      */
-    const LOOP_BLOCK_START = "\x21\xFF\x0BNETSCAPE2.0\x03\x01";
+    public const LOOP_BLOCK_START = "\x21\xFF\x0BNETSCAPE2.0\x03\x01";
 
     /**
      * Set the number of times an animated GIF is played.
@@ -28,7 +28,7 @@ class AnimatedGif
         if ($loops < 2) {
             return $data;
         }
-        $offset = self::getLoopCountOffset(function ($offset, $length) use ($data) {
+        $offset = self::getLoopCountOffset(static function ($offset, $length) use ($data) {
             return (string) substr($data, $offset, $length);
         });
 
@@ -52,7 +52,7 @@ class AnimatedGif
         if ($fd === false) {
             return false;
         }
-        $offset = self::getLoopCountOffset(function ($offset, $length) use ($fd) {
+        $offset = self::getLoopCountOffset(static function ($offset, $length) use ($fd) {
             return fseek($fd, $offset) === 0 ? (string) fread($fd, $length) : '';
         });
         $result = $offset === null || (fseek($fd, $offset) === 0 && fwrite($fd, self::encodeLoops($loops)) === 2);

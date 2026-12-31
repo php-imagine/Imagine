@@ -32,9 +32,6 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private $gmagick;
 
-    /**
-     * @param \Gmagick $gmagick
-     */
     public function __construct(\Gmagick $gmagick)
     {
         $this->gmagick = $gmagick;
@@ -252,11 +249,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         if ($fill) {
             $this->chord($center, $size, $start, $end, $color, true, $thickness);
             $this->polygon(
-                array(
+                [
                     $center,
                     new Point($x1, $y1),
                     new Point($x2, $y2),
-                ),
+                ],
                 $color,
                 true,
                 $thickness
@@ -352,8 +349,8 @@ final class Drawer implements DrawerInterface, InfoProvider
             return $this;
         }
 
-        $points = array_map(function (PointInterface $p) {
-            return array('x' => $p->getX(), 'y' => $p->getY());
+        $points = array_map(static function (PointInterface $p) {
+            return ['x' => $p->getX(), 'y' => $p->getY()];
         }, $coordinates);
 
         try {
@@ -416,7 +413,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             $xdiff = 0 - min($x1, $x2);
             $ydiff = 0 - min($y1, $y2);
 
-            $this->drawImage($text, $font->getColor(), array($position->getX() + $x1 + $xdiff, $position->getY() + $y2 + $ydiff, $angle, $string));
+            $this->drawImage($text, $font->getColor(), [$position->getX() + $x1 + $xdiff, $position->getY() + $y2 + $ydiff, $angle, $string]);
 
             unset($text);
         } catch (\GmagickException $e) {
@@ -427,7 +424,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     }
 
     /**
-     * @param \GmagickDraw $draw
      * @param \Imagine\Image\Palette\Color\ColorInterface $color the color used by $draw, which must be set without the alpha
      * @param array{float|int, float|int, float|int, string}|null $annotation the arguments of annotateimage() (except the first one), if $draw is used to draw text
      *

@@ -23,9 +23,9 @@ abstract class ImagineTestCaseBase extends \PHPUnit\Framework\TestCase
     /**
      * @var string[]
      */
-    private static $temporaryFiles = array();
+    private static $temporaryFiles = [];
 
-    const HTTP_IMAGE_PATH = '/fixtures/logo.jpg';
+    public const HTTP_IMAGE_PATH = '/fixtures/logo.jpg';
 
     /**
      * Asserts that two images are equal using color histogram comparison method.
@@ -34,7 +34,6 @@ abstract class ImagineTestCaseBase extends \PHPUnit\Framework\TestCase
      * @param \Imagine\Image\ImageInterface|string $actual
      * @param string $message
      * @param float $delta
-     * @param \Imagine\Image\ImagineInterface|null $imagine
      * @param int $buckets
      */
     public static function assertImageEquals($expected, $actual, $message = '', $delta = 0.1, ?ImagineInterface $imagine = null, $buckets = 4)
@@ -97,18 +96,12 @@ abstract class ImagineTestCaseBase extends \PHPUnit\Framework\TestCase
         if ($suffix !== '' && $suffix[0] !== '.') {
             $suffix = '-' . $suffix;
         }
-        $s = get_called_class();
+        $s = static::class;
         if (strpos($s, 'Imagine\\Test\\') === 0) {
             $s = substr($s, 13);
         }
         $filenameBase = str_replace('\\', '-', $s);
-        if (PHP_VERSION_ID >= 50400) {
-            $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
-        } elseif (defined('DEBUG_BACKTRACE_IGNORE_ARGS')) {
-            $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-        } else {
-            $bt = debug_backtrace(false);
-        }
+        $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
         if (isset($bt[1]['function'])) {
             $filenameBase .= '-' . $bt[1]['function'];
         }
@@ -139,13 +132,13 @@ abstract class ImagineTestCaseBase extends \PHPUnit\Framework\TestCase
 
     protected static function tearDownAfterClassBase()
     {
-        if (self::$temporaryFiles !== array() && IMAGINE_TEST_KEEP_TEMPFILES === false) {
+        if (self::$temporaryFiles !== [] && IMAGINE_TEST_KEEP_TEMPFILES === false) {
             foreach (self::$temporaryFiles as $temporaryFile) {
                 if (is_file($temporaryFile)) {
                     @unlink($temporaryFile);
                 }
             }
-            self::$temporaryFiles = array();
+            self::$temporaryFiles = [];
         }
     }
 

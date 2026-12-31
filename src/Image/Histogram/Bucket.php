@@ -27,7 +27,6 @@ final class Bucket implements \Countable
     private $count;
 
     /**
-     * @param \Imagine\Image\Histogram\Range $range
      * @param int $count
      */
     public function __construct(Range $range, $count = 0)

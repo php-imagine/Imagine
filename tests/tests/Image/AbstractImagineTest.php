@@ -31,7 +31,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->create(new Box(50, 50));
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(50, $size->getWidth());
         $this->assertEquals(50, $size->getHeight());
     }
@@ -43,7 +43,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->open($source);
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(364, $size->getWidth());
         $this->assertEquals(126, $size->getHeight());
 
@@ -62,7 +62,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $factory = $this->getImagine();
         $image = $factory->open($source);
         $size = $image->getSize();
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(100, $size->getWidth());
         $this->assertEquals(100, $size->getHeight());
         $metadata = $image->metadata();
@@ -79,7 +79,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $factory = $this->getImagine();
         $image = $factory->open($source);
         $size = $image->getSize();
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(100, $size->getWidth());
         $this->assertEquals(100, $size->getHeight());
         $metadata = $image->metadata();
@@ -96,7 +96,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $factory = $this->getImagine();
         $image = $factory->open($source);
         $size = $image->getSize();
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(100, $size->getWidth());
         $this->assertEquals(100, $size->getHeight());
         $metadata = $image->metadata();
@@ -113,7 +113,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $factory = $this->getImagine();
         $image = $factory->open($source);
         $size = $image->getSize();
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(100, $size->getWidth());
         $this->assertEquals(100, $size->getHeight());
         $metadata = $image->metadata();
@@ -133,10 +133,10 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
 
     public function provideTransparentCornerFixtures()
     {
-        return array(
-            array(Format::ID_TIFF, 'tiff-image.tiff'),
-            array(Format::ID_JP2, 'jp2-image.jp2'),
-        );
+        return [
+            [Format::ID_TIFF, 'tiff-image.tiff'],
+            [Format::ID_JP2, 'jp2-image.jp2'],
+        ];
     }
 
     /**
@@ -154,7 +154,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $imagine = $this->getImagine();
         $palette = new RGB();
         $canReadAlphaChannel = $this->canReadAlphaChannel($formatID);
-        foreach (array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))) as $method => $image) {
+        foreach (['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))] as $method => $image) {
             $this->assertSame('16x16 px', (string) $image->getSize(), $method);
             if ($canReadAlphaChannel) {
                 $this->assertSame(0, $image->getColorAt(new Point(3, 3))->getAlpha(), $method);
@@ -175,7 +175,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pdf-image.pdf';
         $imagine = $this->getImagine();
         try {
-            $images = array('open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source)));
+            $images = ['open' => $imagine->open($source), 'load' => $imagine->load(file_get_contents($source))];
         } catch (\Imagine\Exception\RuntimeException $x) {
             $this->markTestSkipped('Reading PDF files requires Ghostscript, which is probably not available');
         }
@@ -199,7 +199,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->open($resource);
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(364, $size->getWidth());
         $this->assertEquals(126, $size->getHeight());
 
@@ -213,7 +213,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
     {
         $invalidResource = __DIR__ . '/path/that/does/not/exist';
 
-        $this->isGoingToThrowException('Imagine\Exception\NotFoundException', sprintf('File %s does not exist.', $invalidResource));
+        $this->isGoingToThrowException(\Imagine\Exception\NotFoundException::class, sprintf('File %s does not exist.', $invalidResource));
         $this->getImagine()->open($invalidResource);
     }
 
@@ -221,7 +221,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/invalid-image.jpg';
 
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', sprintf('Unable to open image %s', $source));
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class, sprintf('Unable to open image %s', $source));
         $this->getImagine()->open($source);
     }
 
@@ -231,7 +231,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->open(self::getTestWebserverUrl(self::HTTP_IMAGE_PATH));
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(280, $size->getWidth());
         $this->assertEquals(140, $size->getHeight());
 
@@ -249,7 +249,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
             $method->setAccessible(true);
         }
         $this->assertSame(__FILE__, $method->invoke($imagine, new \SplFileInfo(__FILE__)));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'which does not implement the __toString method');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'which does not implement the __toString method');
         $method->invoke($imagine, new \stdClass());
     }
 
@@ -259,7 +259,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->load(file_get_contents(IMAGINE_TEST_FIXTURESFOLDER . '/google.png'));
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(364, $size->getWidth());
         $this->assertEquals(126, $size->getHeight());
 
@@ -279,7 +279,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->read($resource);
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(50, $size->getWidth());
         $this->assertEquals(50, $size->getHeight());
 
@@ -298,7 +298,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->read($resource);
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(364, $size->getWidth());
         $this->assertEquals(126, $size->getHeight());
 
@@ -315,7 +315,7 @@ abstract class AbstractImagineTest extends ImagineTestCase implements InfoProvid
         $image = $factory->read($resource);
         $size = $image->getSize();
 
-        $this->assertInstanceOf('Imagine\Image\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
         $this->assertEquals(280, $size->getWidth());
         $this->assertEquals(140, $size->getHeight());
 

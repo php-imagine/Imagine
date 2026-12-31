@@ -43,7 +43,6 @@ final class CMYK implements ColorInterface
     private $palette;
 
     /**
-     * @param \Imagine\Image\Palette\CMYK $palette
      * @param int[] $color
      */
     public function __construct(CMYKPalette $palette, array $color)
@@ -151,12 +150,12 @@ final class CMYK implements ColorInterface
     public function lighten($shade)
     {
         return $this->palette->color(
-            array(
+            [
                 $this->c,
                 $this->m,
                 $this->y,
                 max(0, $this->k - $shade),
-            )
+            ]
         );
     }
 
@@ -168,12 +167,12 @@ final class CMYK implements ColorInterface
     public function darken($shade)
     {
         return $this->palette->color(
-            array(
+            [
                 $this->c,
                 $this->m,
                 $this->y,
                 min(100, $this->k + $shade),
-            )
+            ]
         );
     }
 
@@ -184,15 +183,15 @@ final class CMYK implements ColorInterface
      */
     public function grayscale()
     {
-        $color = array(
+        $color = [
             $this->c * (1 - $this->k / 100) + $this->k,
             $this->m * (1 - $this->k / 100) + $this->k,
             $this->y * (1 - $this->k / 100) + $this->k,
-        );
+        ];
 
         $gray = min(100, round(0.299 * $color[0] + 0.587 * $color[1] + 0.114 * $color[2]));
 
-        return $this->palette->color(array($gray, $gray, $gray, $this->k));
+        return $this->palette->color([$gray, $gray, $gray, $this->k]);
     }
 
     /**
@@ -231,10 +230,10 @@ final class CMYK implements ColorInterface
         }
 
         $colors = array_values($color);
-        array_walk($colors, function (&$color) {
+        array_walk($colors, static function (&$color) {
             $color = max(0, min(100, $color));
         });
 
-        list($this->c, $this->m, $this->y, $this->k) = $colors;
+        [$this->c, $this->m, $this->y, $this->k] = $colors;
     }
 }

@@ -170,8 +170,6 @@ class Imagine extends AbstractImagine implements InfoProvider
     }
 
     /**
-     * @param \Gmagick $gmagick
-     *
      * @throws \Imagine\Exception\NotSupportedException
      *
      * @return \Imagine\Image\Palette\PaletteInterface
@@ -193,7 +191,6 @@ class Imagine extends AbstractImagine implements InfoProvider
 
     /**
      * @param string $content
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      *
      * @throws \Imagine\Exception\RuntimeException
      *

@@ -24,7 +24,7 @@ class Issue67Test extends ImagineTestCase implements InfoProvider
 
     public function testShouldThrowExceptionNotError()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $invalidPath = '/thispathdoesnotexist';
 
         $imagine = new Imagine();

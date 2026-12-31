@@ -38,7 +38,6 @@ class Thumbnail implements FilterInterface
     /**
      * Constructs the Thumbnail filter.
      *
-     * @param \Imagine\Image\BoxInterface $size
      * @param int|string $settings One or more of the ManipulatorInterface::THUMBNAIL_ flags (joined with |). It may be a string for backward compatibility with old constant values that were strings.
      * @param string $filter See ImageInterface::FILTER_... constants
      */

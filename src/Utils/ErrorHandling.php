@@ -32,7 +32,7 @@ class ErrorHandling
     public static function ignoring($flags, $callback)
     {
         set_error_handler(
-            function () {
+            static function () {
                 return true;
             },
             $flags
@@ -62,7 +62,7 @@ class ErrorHandling
     public static function throwingRuntimeException($flags, $callback)
     {
         set_error_handler(
-            function ($errno, $errstr, $errfile, $errline) {
+            static function ($errno, $errstr, $errfile, $errline) {
                 if (error_reporting() !== 0) {
                     throw new RuntimeException($errstr, $errno, new ErrorException($errstr, 0, $errno, $errfile, $errline));
                 }

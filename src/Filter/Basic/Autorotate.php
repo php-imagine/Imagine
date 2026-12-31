@@ -32,14 +32,14 @@ class Autorotate implements FilterInterface
      *
      * @var string
      */
-    const FLIP_VERTICALLY = 'V';
+    public const FLIP_VERTICALLY = 'V';
 
     /**
      * Image transformation: flip horizontally.
      *
      * @var string
      */
-    const FLIP_HORIZONTALLY = 'H';
+    public const FLIP_HORIZONTALLY = 'H';
 
     /**
      * @var string|int[]|\Imagine\Image\Palette\Color\ColorInterface
@@ -71,7 +71,7 @@ class Autorotate implements FilterInterface
                 $image->rotate($transformation, $this->getColor($image));
             }
         }
-        if ($transformations !== array()) {
+        if ($transformations !== []) {
             // Otherwise the image would be rotated again, by this filter or by whoever reads the saved file
             $image->metadata()->offsetSet('ifd0.Orientation', 1);
         }
@@ -82,15 +82,14 @@ class Autorotate implements FilterInterface
     /**
      * Get the transformations.
      *
-     * @param \Imagine\Image\ImageInterface $image
      *
      * @return (int|string)[] an array containing Autorotate::FLIP_VERTICALLY, Autorotate::FLIP_HORIZONTALLY, rotation degrees
      */
     public function getTransformations(ImageInterface $image)
     {
-        $transformations = array();
+        $transformations = [];
         $metadata = $image->metadata();
-        switch (isset($metadata['ifd0.Orientation']) ? $metadata['ifd0.Orientation'] : null) {
+        switch ($metadata['ifd0.Orientation'] ?? null) {
             case 1: // top-left
                 break;
             case 2: // top-right
@@ -125,8 +124,6 @@ class Autorotate implements FilterInterface
     }
 
     /**
-     * @param \Imagine\Image\ImageInterface $image
-     *
      * @return \Imagine\Image\Palette\Color\ColorInterface
      */
     private function getColor(ImageInterface $image)

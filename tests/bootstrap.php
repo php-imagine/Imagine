@@ -51,7 +51,7 @@ define('IMAGINE_TEST_FIXTURESFOLDER', __DIR__ . DIRECTORY_SEPARATOR . 'fixtures'
 define('IMAGINE_TEST_TEMPFOLDER', __DIR__ . DIRECTORY_SEPARATOR . 'tmp');
 if (is_dir(IMAGINE_TEST_TEMPFOLDER)) {
     $rc = -1;
-    $output = array();
+    $output = [];
     if (DIRECTORY_SEPARATOR === '\\') {
         exec('RMDIR /S /Q ' . escapeshellarg(str_replace('/', DIRECTORY_SEPARATOR, IMAGINE_TEST_TEMPFOLDER)) . ' 2>&1', $output, $rc);
     } else {

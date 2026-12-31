@@ -33,7 +33,6 @@ class Resize implements FilterInterface
     /**
      * Constructs Resize filter with given width and height.
      *
-     * @param \Imagine\Image\BoxInterface $size
      * @param string $filter
      */
     public function __construct(BoxInterface $size, $filter = ImageInterface::FILTER_UNDEFINED)

@@ -31,7 +31,7 @@ abstract class AbstractClassFactoryTest extends ImagineTestCase implements InfoP
         $this->assertSame($imagine->getClassFactory(), $image->getClassFactory());
         $palette = new RGB();
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         }
         $font = $imagine->font(__FILE__, 1, $palette->color('#000000'));
         $this->assertSame($imagine->getClassFactory(), $font->getClassFactory());

@@ -27,7 +27,7 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
     public function testShouldDetermineFontSize()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         }
         $palette = new RGB();
         $path = IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf';
@@ -46,14 +46,14 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
 
     public function fontWrapTextProvider()
     {
-        return array(
-            array('', 1, ''),
-            array('a', 1, 'a'),
-            array("\na", 1, "\na"),
-            array("a\n", 1, "a\n"),
-            array('a b', 1, "a\nb"),
-            array('firstword secondword thirdword', 150, "firstword secondword\nthirdword"),
-        );
+        return [
+            ['', 1, ''],
+            ['a', 1, 'a'],
+            ["\na", 1, "\na"],
+            ["a\n", 1, "a\n"],
+            ['a b', 1, "a\nb"],
+            ['firstword secondword thirdword', 150, "firstword secondword\nthirdword"],
+        ];
     }
 
     /**
@@ -66,7 +66,7 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
     public function testFontWrapText($text, $maxWidth, $expectedText)
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         }
         if ($this instanceof GmagickFontTest) {
             // This is needed because the Gmagick driver sometimes kills the process with

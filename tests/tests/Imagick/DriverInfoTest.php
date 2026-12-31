@@ -28,12 +28,12 @@ class DriverInfoTest extends AbstractDriverInfoTest
      */
     public function provideRequiredFileFormat()
     {
-        return array(
-            array(Format::ID_GIF),
-            array(Format::ID_JPEG),
-            array(Format::ID_PNG),
-            array(Format::ID_WBMP),
-            array(Format::ID_XBM),
-        );
+        return [
+            [Format::ID_GIF],
+            [Format::ID_JPEG],
+            [Format::ID_PNG],
+            [Format::ID_WBMP],
+            [Format::ID_XBM],
+        ];
     }
 }

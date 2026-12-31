@@ -23,10 +23,6 @@ class GrayscaleTest extends FilterTestCase
      * @covers \Imagine\Filter\Advanced\Grayscale::apply
      *
      * @dataProvider getDataSet
-     *
-     * @param BoxInterface $size
-     * @param ColorInterface $color
-     * @param ColorInterface $filteredColor
      */
     public function testCallback(BoxInterface $size, ColorInterface $color, ColorInterface $filteredColor)
     {
@@ -34,7 +30,7 @@ class GrayscaleTest extends FilterTestCase
         $imageWidth = $size->getWidth();
         $imageHeight = $size->getHeight();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(BoxInterface::class)->getMock();
         $size->expects($this->any())
             ->method('getWidth')
             ->will($this->returnValue($imageWidth));
@@ -56,7 +52,7 @@ class GrayscaleTest extends FilterTestCase
         $draw = $this->getDrawer();
         $draw->expects($this->exactly($imageWidth * $imageHeight))
             ->method('dot')
-            ->with($this->isInstanceOf('Imagine\\Image\\Point'), $this->equalTo($filteredColor));
+            ->with($this->isInstanceOf(\Imagine\Image\Point::class), $this->equalTo($filteredColor));
 
         $image->expects($this->exactly($imageWidth * $imageHeight))
               ->method('draw')
@@ -73,10 +69,10 @@ class GrayscaleTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Box(20, 10), $this->getColor(), $this->getColor()),
-            array(new Box(10, 15), $this->getColor(), $this->getColor()),
-            array(new Box(12, 23), $this->getColor(), $this->getColor()),
-        );
+        return [
+            [new Box(20, 10), $this->getColor(), $this->getColor()],
+            [new Box(10, 15), $this->getColor(), $this->getColor()],
+            [new Box(12, 23), $this->getColor(), $this->getColor()],
+        ];
     }
 }

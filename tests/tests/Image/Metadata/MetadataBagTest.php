@@ -18,7 +18,7 @@ class MetadataBagTest extends ImagineTestCase
 {
     public function testArrayAccessImplementation()
     {
-        $data = array('key1' => 'value1', 'key2' => 'value2');
+        $data = ['key1' => 'value1', 'key2' => 'value2'];
         $bag = new MetadataBag($data);
 
         $this->assertFalse(isset($bag['key3']));
@@ -34,7 +34,7 @@ class MetadataBagTest extends ImagineTestCase
 
     public function testIteratorAggregateImplementation()
     {
-        $data = array('key1' => 'value1', 'key2' => 'value2');
+        $data = ['key1' => 'value1', 'key2' => 'value2'];
         $bag = new MetadataBag($data);
 
         $this->assertEquals(new \ArrayIterator($data), $bag->getIterator());

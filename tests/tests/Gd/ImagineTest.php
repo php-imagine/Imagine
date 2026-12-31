@@ -34,13 +34,13 @@ class ImagineTest extends AbstractImagineTest
 
     public function testShouldNotCreateImagesWithColorsThatAreNotRGB()
     {
-        $color = $this->getMockBuilder('Imagine\Image\Palette\Color\ColorInterface')->getMock();
+        $color = $this->getMockBuilder(\Imagine\Image\Palette\Color\ColorInterface::class)->getMock();
         $color
             ->expects($this->any())
             ->method('getPalette')
             ->will($this->returnValue(new RGB()))
         ;
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'GD driver only supports RGB colors');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'GD driver only supports RGB colors');
         $this->getImagine()->create(new Box(10, 10), $color);
     }
 

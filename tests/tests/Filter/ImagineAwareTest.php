@@ -29,7 +29,7 @@ class ImagineAwareTest extends FilterTestCase
         $filter->setImagine($imagineMock);
         $image = $filter->apply($this->getImage());
 
-        $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
     }
 
     /**
@@ -44,7 +44,7 @@ class ImagineAwareTest extends FilterTestCase
         $filters->add(new DummyImagineAwareFilter());
         $image = $filters->apply($this->getImage());
 
-        $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $image);
+        $this->assertInstanceOf(\Imagine\Image\ImageInterface::class, $image);
     }
 
     /**
@@ -53,7 +53,7 @@ class ImagineAwareTest extends FilterTestCase
      */
     public function testFilterThrowsExceptionWhenCalledDirectly()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $filter = new DummyImagineAwareFilter();
         $filter->apply($this->getImage());
     }
@@ -64,7 +64,7 @@ class ImagineAwareTest extends FilterTestCase
      */
     public function testFilterThrowsExceptionViaTransformation()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $filters = new Transformation();
         $filters->add(new DummyImagineAwareFilter());
         $filters->apply($this->getImage());
@@ -72,7 +72,7 @@ class ImagineAwareTest extends FilterTestCase
 
     protected function getImagineMock()
     {
-        $imagineMock = $this->getMockBuilder('Imagine\\Image\\ImagineInterface')->getMock();
+        $imagineMock = $this->getMockBuilder(\Imagine\Image\ImagineInterface::class)->getMock();
         $imagineMock->expects($this->once())
             ->method('create')
             ->will($this->returnValue($this->getImage()));

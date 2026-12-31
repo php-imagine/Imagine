@@ -20,47 +20,47 @@ class GrayscaleTest extends AbstractPaletteTest
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(new Gray($palette, array(23), 100), array(23, 23, 23), null),
-            array(new Gray($palette, array(24), 3), array(24, 24, 24), 3),
-            array(new Gray($palette, array(23), 100), array(23), null),
-            array(new Gray($palette, array(24), 3), array(24), 3),
-            array(new Gray($palette, array(255), 100), array(255), null),
-            array(new Gray($palette, array(0), 100), array(0), null),
-        );
+        return [
+            [new Gray($palette, [23], 100), [23, 23, 23], null],
+            [new Gray($palette, [24], 3), [24, 24, 24], 3],
+            [new Gray($palette, [23], 100), [23], null],
+            [new Gray($palette, [24], 3), [24], 3],
+            [new Gray($palette, [255], 100), [255], null],
+            [new Gray($palette, [0], 100), [0], null],
+        ];
     }
 
     public function provideColorAndAlpha()
     {
-        return array(
-            array(array(23, 23, 23), 50),
-        );
+        return [
+            [[23, 23, 23], 50],
+        ];
     }
 
     public function provideColorsForBlending()
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(
-                new Gray($palette, array(55), 0),
-                new Gray($palette, array(1), 0),
-                new Gray($palette, array(50), 0),
+        return [
+            [
+                new Gray($palette, [55], 0),
+                new Gray($palette, [1], 0),
+                new Gray($palette, [50], 0),
                 1.1,
-            ),
-            array(
-                new Gray($palette, array(21), 0),
-                new Gray($palette, array(1), 0),
-                new Gray($palette, array(50), 0),
+            ],
+            [
+                new Gray($palette, [21], 0),
+                new Gray($palette, [1], 0),
+                new Gray($palette, [50], 0),
                 0.4,
-            ),
-            array(
-                new Gray($palette, array(204), 0),
-                new Gray($palette, array(255), 0),
-                new Gray($palette, array(0), 0),
+            ],
+            [
+                new Gray($palette, [204], 0),
+                new Gray($palette, [255], 0),
+                new Gray($palette, [0], 0),
                 0.2,
-            ),
-        );
+            ],
+        ];
     }
 
     protected function getPalette()

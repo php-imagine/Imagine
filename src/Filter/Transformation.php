@@ -41,7 +41,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
     /**
      * @var \Imagine\Filter\FilterInterface[][] the filters, grouped by priority
      */
-    private $filters = array();
+    private $filters = [];
 
     /**
      * @var \Imagine\Filter\FilterInterface[]|null
@@ -68,8 +68,6 @@ final class Transformation implements FilterInterface, ManipulatorInterface
     /**
      * Applies a given FilterInterface onto given ImageInterface and returns modified ImageInterface.
      *
-     * @param \Imagine\Image\ImageInterface $image
-     * @param \Imagine\Filter\FilterInterface $filter
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
@@ -99,7 +97,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
                 ksort($this->filters);
                 $this->sorted = array_merge(...array_values($this->filters));
             } else {
-                $this->sorted = array();
+                $this->sorted = [];
             }
         }
 
@@ -115,7 +113,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
     {
         return array_reduce(
             $this->getFilters(),
-            array($this, 'applyFilter'),
+            [$this, 'applyFilter'],
             $image
         );
     }
@@ -225,7 +223,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
      *
      * @see \Imagine\Image\ManipulatorInterface::save()
      */
-    public function save($path = null, array $options = array())
+    public function save($path = null, array $options = [])
     {
         return $this->add(new Save($path, $options));
     }
@@ -235,7 +233,7 @@ final class Transformation implements FilterInterface, ManipulatorInterface
      *
      * @see \Imagine\Image\ManipulatorInterface::show()
      */
-    public function show($format, array $options = array())
+    public function show($format, array $options = [])
     {
         return $this->add(new Show($format, $options));
     }
@@ -253,7 +251,6 @@ final class Transformation implements FilterInterface, ManipulatorInterface
     /**
      * Registers a given FilterInterface in an internal array of filters for later application to an instance of ImageInterface.
      *
-     * @param \Imagine\Filter\FilterInterface $filter
      * @param int $priority
      *
      * @return $this

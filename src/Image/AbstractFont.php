@@ -49,7 +49,6 @@ abstract class AbstractFont implements FontInterface, ClassFactoryAwareInterface
      *
      * @param string $file
      * @param int $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      */
     public function __construct($file, $size, ColorInterface $color)
     {
@@ -104,7 +103,7 @@ abstract class AbstractFont implements FontInterface, ClassFactoryAwareInterface
             throw new InvalidArgumentException(sprintf('The $maxWidth parameter of wrapText must be greater than 0.'));
         }
         $words = explode(' ', $string);
-        $lines = array();
+        $lines = [];
         $currentLine = null;
         foreach ($words as $word) {
             if ($currentLine === null) {

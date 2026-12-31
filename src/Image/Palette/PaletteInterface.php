@@ -24,21 +24,21 @@ interface PaletteInterface
      *
      * @var string
      */
-    const PALETTE_GRAYSCALE = 'gray';
+    public const PALETTE_GRAYSCALE = 'gray';
 
     /**
      * Palette name: RGB.
      *
      * @var string
      */
-    const PALETTE_RGB = 'rgb';
+    public const PALETTE_RGB = 'rgb';
 
     /**
      * Palette name: CMYK.
      *
      * @var string
      */
-    const PALETTE_CMYK = 'cmyk';
+    public const PALETTE_CMYK = 'cmyk';
 
     /**
      * Returns a color given some values.
@@ -55,8 +55,6 @@ interface PaletteInterface
     /**
      * Blend two colors given an amount.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color1
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color2
      * @param float $amount The amount of color2 in color1
      *
      * @return \Imagine\Image\Palette\Color\ColorInterface
@@ -68,7 +66,6 @@ interface PaletteInterface
      *
      * (A default profile is provided by default)
      *
-     * @param \Imagine\Image\ProfileInterface $profile
      *
      * @return $this
      */

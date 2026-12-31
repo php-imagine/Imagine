@@ -115,7 +115,7 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
                 throw new RuntimeException('Draw chord operation failed');
             }
         } else {
-            foreach (array(IMG_ARC_NOFILL, IMG_ARC_NOFILL | IMG_ARC_CHORD) as $style) {
+            foreach ([IMG_ARC_NOFILL, IMG_ARC_NOFILL | IMG_ARC_CHORD] as $style) {
                 if (imagefilledarc($this->resource, $center->getX(), $center->getY(), $size->getWidth(), $size->getHeight(), $start, $end, $this->getColor($color), $style) === false) {
                     $this->revertAlphaBlending();
                     throw new RuntimeException('Draw chord operation failed');
@@ -324,7 +324,7 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
             throw new InvalidArgumentException(sprintf('A polygon must consist of at least 3 points, %d given', count($coordinates)));
         }
 
-        $points = array();
+        $points = [];
         foreach ($coordinates as $coordinate) {
             $points[] = $coordinate->getX();
             $points[] = $coordinate->getY();
@@ -434,7 +434,6 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
     /**
      * Generates a GD color from Color instance.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @throws \Imagine\Exception\RuntimeException
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -464,7 +463,7 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
      */
     protected function applyAlphaBlending($to = null)
     {
-        return $this->getAlphaBlending() ? imagealphablending($to ? $to : $this->resource, true) : true;
+        return $this->getAlphaBlending() ? imagealphablending($to ?: $this->resource, true) : true;
     }
 
     /**
@@ -476,6 +475,6 @@ final class Drawer implements AlphaBlendingAwareDrawerInterface, InfoProvider
      */
     protected function revertAlphaBlending($to = null)
     {
-        return $this->getAlphaBlending() ? imagealphablending($to ? $to : $this->resource, false) : true;
+        return $this->getAlphaBlending() ? imagealphablending($to ?: $this->resource, false) : true;
     }
 }

@@ -20,13 +20,11 @@ use Imagine\Image\Palette\Color\ColorInterface;
  */
 interface ImagineInterface extends ClassFactoryAwareInterface
 {
-    const VERSION = '1.6.3-dev';
+    public const VERSION = '1.6.3-dev';
 
     /**
      * Creates a new empty image with an optional background color.
      *
-     * @param \Imagine\Image\BoxInterface $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface|null $color
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      * @throws \Imagine\Exception\RuntimeException
@@ -78,7 +76,6 @@ interface ImagineInterface extends ClassFactoryAwareInterface
      *
      * @param string $file
      * @param int $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @return \Imagine\Image\FontInterface
      */
@@ -87,7 +84,6 @@ interface ImagineInterface extends ClassFactoryAwareInterface
     /**
      * Set the object to be used to read image metadata.
      *
-     * @param \Imagine\Image\Metadata\MetadataReaderInterface $metadataReader
      *
      * @return $this
      */

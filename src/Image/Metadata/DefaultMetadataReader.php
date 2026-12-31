@@ -23,7 +23,7 @@ class DefaultMetadataReader extends AbstractMetadataReader
      */
     protected function extractFromFile($file)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -33,7 +33,7 @@ class DefaultMetadataReader extends AbstractMetadataReader
      */
     protected function extractFromData($data)
     {
-        return array();
+        return [];
     }
 
     /**
@@ -43,6 +43,6 @@ class DefaultMetadataReader extends AbstractMetadataReader
      */
     protected function extractFromStream($resource)
     {
-        return array();
+        return [];
     }
 }

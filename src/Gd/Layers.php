@@ -43,8 +43,6 @@ class Layers extends AbstractLayers implements InfoProvider
     private $palette;
 
     /**
-     * @param \Imagine\Gd\Image $image
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      * @param resource|\GdImage $resource
      * @param int $initialOffset
      *
@@ -247,7 +245,7 @@ class Layers extends AbstractLayers implements InfoProvider
     {
         $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GD, $this->resource, $this->palette, new MetadataBag());
         if (!$image instanceof Image) {
-            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Image', get_class($image)));
+            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, Image::class, get_class($image)));
         }
 
         return $image;

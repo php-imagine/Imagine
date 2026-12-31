@@ -19,15 +19,15 @@ class CMYKTest extends AbstractColorTest
 {
     public function testDissolve()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $this->getColor()->dissolve(1);
     }
 
     public function provideOpaqueColors()
     {
-        return array(
-            array($this->getColor()),
-        );
+        return [
+            [$this->getColor()],
+        ];
     }
 
     /**
@@ -56,32 +56,32 @@ class CMYKTest extends AbstractColorTest
 
     public function provideGrayscaleData()
     {
-        return array(
-            array('cmyk(42%, 42%, 42%, 25%)', $this->getColor()),
-        );
+        return [
+            ['cmyk(42%, 42%, 42%, 25%)', $this->getColor()],
+        ];
     }
 
     public function provideColorAndAlphaTuples()
     {
-        return array(
-            array(null, $this->getColor()),
-        );
+        return [
+            [null, $this->getColor()],
+        ];
     }
 
     protected function getColor()
     {
-        return new CMYK(new CMYKPalette(), array(12, 23, 45, 25));
+        return new CMYK(new CMYKPalette(), [12, 23, 45, 25]);
     }
 
     public function provideColorAndValueComponents()
     {
-        return array(
-            array(array(
+        return [
+            [[
                 ColorInterface::COLOR_CYAN => 12,
                 ColorInterface::COLOR_MAGENTA => 23,
                 ColorInterface::COLOR_YELLOW => 45,
                 ColorInterface::COLOR_KEYLINE => 25,
-            ), $this->getColor()),
-        );
+            ], $this->getColor()],
+        ];
     }
 }

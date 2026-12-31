@@ -23,7 +23,7 @@ abstract class AbstractDriverInfoTest extends ImagineTestCase implements InfoPro
     public function testRequiredFileFormat($formatID)
     {
         $format = Format::get($formatID);
-        $this->assertInstanceOf('Imagine\Image\Format', $format);
+        $this->assertInstanceOf(Format::class, $format);
         $this->assertSame($format->getID(), $formatID);
         $driverInfo = $this->getDriverInfo();
         $this->assertTrue($driverInfo->isFormatSupported($format));

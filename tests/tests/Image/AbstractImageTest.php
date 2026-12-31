@@ -41,15 +41,11 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     abstract protected function getImagine();
 
     /**
-     * @param ImageInterface $image
-     *
      * @return array|null
      */
     abstract protected function getImageResolution(ImageInterface $image);
 
     /**
-     * @param ImageInterface $image
-     *
      * @return array|null
      */
     abstract protected function getSamplingFactors(ImageInterface $image);
@@ -57,7 +53,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testPaletteIsRGBIfRGBImage()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->assertInstanceOf('Imagine\Image\Palette\RGB', $image->palette());
+        $this->assertInstanceOf(RGB::class, $image->palette());
     }
 
     public function testPaletteIsCMYKIfCMYKImage()
@@ -68,7 +64,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->markTestSkipped($x->getMessage());
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg');
-        $this->assertInstanceOf('Imagine\Image\Palette\CMYK', $image->palette());
+        $this->assertInstanceOf(CMYK::class, $image->palette());
     }
 
     public function testPaletteIsGrayIfGrayImage()
@@ -80,13 +76,13 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->markTestSkipped($x->getMessage());
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-grayscale.jpg');
-        $this->assertInstanceOf('Imagine\Image\Palette\Grayscale', $image->palette());
+        $this->assertInstanceOf(Grayscale::class, $image->palette());
     }
 
     public function testDefaultPaletteCreationIsRGB()
     {
         $image = $this->getImagine()->create(new Box(10, 10));
-        $this->assertInstanceOf('Imagine\Image\Palette\RGB', $image->palette());
+        $this->assertInstanceOf(RGB::class, $image->palette());
     }
 
     /**
@@ -111,11 +107,11 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function providePalettes()
     {
-        return array(
-            array('Imagine\Image\Palette\RGB', array(255, 0, 0)),
-            array('Imagine\Image\Palette\CMYK', array(10, 0, 0, 0)),
-            array('Imagine\Image\Palette\Grayscale', array(25)),
-        );
+        return [
+            [RGB::class, [255, 0, 0]],
+            [CMYK::class, [10, 0, 0, 0]],
+            [Grayscale::class, [25]],
+        ];
     }
 
     /**
@@ -143,7 +139,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $image->draw()->dot(new Point(1, 0), $targetPalette->color('FF0000'));
         }
 
-        $suffix = array();
+        $suffix = [];
         $tmp = explode('\\', $from);
         $suffix[] = array_pop($tmp);
         $tmp = explode('\\', $to);
@@ -194,7 +190,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testSaveWithoutPathFileFromImageCreationShouldFail()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $image = $this->getImagine()->create(new Box(20, 20));
         $image->save();
     }
@@ -205,45 +201,45 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->markTestSkipped('The WebP format is not supported');
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $lossy = $image->get(Format::ID_WEBP, array('webp_lossless' => false));
-        $lossless = $image->get(Format::ID_WEBP, array('webp_lossless' => true));
+        $lossy = $image->get(Format::ID_WEBP, ['webp_lossless' => false]);
+        $lossless = $image->get(Format::ID_WEBP, ['webp_lossless' => true]);
         $this->assertLessThan(strlen($lossless), strlen($lossy));
     }
 
     public function provideFromAndToPalettes()
     {
-        return array(
-            array(
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\CMYK',
-                array(10, 10, 10),
-            ),
-            array(
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\Grayscale',
-                array(10, 10, 10),
-            ),
-            array(
-                'Imagine\Image\Palette\CMYK',
-                'Imagine\Image\Palette\RGB',
-                array(10, 10, 10, 0),
-            ),
-            array(
-                'Imagine\Image\Palette\CMYK',
-                'Imagine\Image\Palette\Grayscale',
-                array(10, 10, 10, 0),
-            ),
-            array(
-                'Imagine\Image\Palette\Grayscale',
-                'Imagine\Image\Palette\RGB',
-                array(10),
-            ),
-            array(
-                'Imagine\Image\Palette\Grayscale',
-                'Imagine\Image\Palette\CMYK',
-                array(10),
-            ),
-        );
+        return [
+            [
+                RGB::class,
+                CMYK::class,
+                [10, 10, 10],
+            ],
+            [
+                RGB::class,
+                Grayscale::class,
+                [10, 10, 10],
+            ],
+            [
+                CMYK::class,
+                RGB::class,
+                [10, 10, 10, 0],
+            ],
+            [
+                CMYK::class,
+                Grayscale::class,
+                [10, 10, 10, 0],
+            ],
+            [
+                Grayscale::class,
+                RGB::class,
+                [10],
+            ],
+            [
+                Grayscale::class,
+                CMYK::class,
+                [10],
+            ],
+        ];
     }
 
     public function testProfile()
@@ -253,7 +249,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
                 $this->expectNotToPerformAssertions();
             }
         } else {
-            $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+            $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         }
         $this
             ->getImagine()
@@ -341,30 +337,30 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
 
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->resize(new Box(30, 30), 'no filter');
     }
 
     public function provideFilters()
     {
-        return array(
-            array(ImageInterface::FILTER_UNDEFINED),
-            array(ImageInterface::FILTER_POINT),
-            array(ImageInterface::FILTER_BOX),
-            array(ImageInterface::FILTER_TRIANGLE),
-            array(ImageInterface::FILTER_HERMITE),
-            array(ImageInterface::FILTER_HANNING),
-            array(ImageInterface::FILTER_HAMMING),
-            array(ImageInterface::FILTER_BLACKMAN),
-            array(ImageInterface::FILTER_GAUSSIAN),
-            array(ImageInterface::FILTER_QUADRATIC),
-            array(ImageInterface::FILTER_CUBIC),
-            array(ImageInterface::FILTER_CATROM),
-            array(ImageInterface::FILTER_MITCHELL),
-            array(ImageInterface::FILTER_LANCZOS),
-            array(ImageInterface::FILTER_BESSEL),
-            array(ImageInterface::FILTER_SINC),
-        );
+        return [
+            [ImageInterface::FILTER_UNDEFINED],
+            [ImageInterface::FILTER_POINT],
+            [ImageInterface::FILTER_BOX],
+            [ImageInterface::FILTER_TRIANGLE],
+            [ImageInterface::FILTER_HERMITE],
+            [ImageInterface::FILTER_HANNING],
+            [ImageInterface::FILTER_HAMMING],
+            [ImageInterface::FILTER_BLACKMAN],
+            [ImageInterface::FILTER_GAUSSIAN],
+            [ImageInterface::FILTER_QUADRATIC],
+            [ImageInterface::FILTER_CUBIC],
+            [ImageInterface::FILTER_CATROM],
+            [ImageInterface::FILTER_MITCHELL],
+            [ImageInterface::FILTER_LANCZOS],
+            [ImageInterface::FILTER_BESSEL],
+            [ImageInterface::FILTER_SINC],
+        ];
     }
 
     public function testThumbnailShouldReturnACopy()
@@ -384,7 +380,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Invalid setting specified');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Invalid setting specified');
         $image->thumbnail(new Box(20, 20), 'boumboum');
     }
 
@@ -392,7 +388,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Only one mode should be specified');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Only one mode should be specified');
         $image->thumbnail(new Box(20, 20), ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_OUTBOUND);
     }
 
@@ -430,60 +426,60 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function provideDimensionsAndModesForThumbnailGeneration()
     {
-        return array(
+        return [
             // support previous values of setting constants
-            array(320, 240, 32, 48, 'inset', 32, round(32 * 240 / 320)),
-            array(320, 240, 32, 48, 'outbound', 32, 48),
+            [320, 240, 32, 48, 'inset', 32, round(32 * 240 / 320)],
+            [320, 240, 32, 48, 'outbound', 32, 48],
 
             // landscape with smaller portrait
-            array(320, 240, 32, 48, ImageInterface::THUMBNAIL_INSET, 32, round(32 * 240 / 320)),
-            array(320, 240, 32, 48, ImageInterface::THUMBNAIL_OUTBOUND, 32, 48),
+            [320, 240, 32, 48, ImageInterface::THUMBNAIL_INSET, 32, round(32 * 240 / 320)],
+            [320, 240, 32, 48, ImageInterface::THUMBNAIL_OUTBOUND, 32, 48],
             // landscape with smaller landscape
-            array(320, 240, 32, 16, ImageInterface::THUMBNAIL_INSET, round(16 * 320 / 240), 16),
-            array(320, 240, 32, 16, ImageInterface::THUMBNAIL_OUTBOUND, 32, 16),
+            [320, 240, 32, 16, ImageInterface::THUMBNAIL_INSET, round(16 * 320 / 240), 16],
+            [320, 240, 32, 16, ImageInterface::THUMBNAIL_OUTBOUND, 32, 16],
 
             // portrait with smaller portrait
-            array(240, 320, 24, 48, ImageInterface::THUMBNAIL_INSET, 24, round(24 * 320 / 240)),
-            array(240, 320, 24, 48, ImageInterface::THUMBNAIL_OUTBOUND, 24, 48),
+            [240, 320, 24, 48, ImageInterface::THUMBNAIL_INSET, 24, round(24 * 320 / 240)],
+            [240, 320, 24, 48, ImageInterface::THUMBNAIL_OUTBOUND, 24, 48],
             // portrait with smaller landscape
-            array(240, 320, 24, 16, ImageInterface::THUMBNAIL_INSET, round(16 * 240 / 320), 16),
-            array(240, 320, 24, 16, ImageInterface::THUMBNAIL_OUTBOUND, 24, 16),
+            [240, 320, 24, 16, ImageInterface::THUMBNAIL_INSET, round(16 * 240 / 320), 16],
+            [240, 320, 24, 16, ImageInterface::THUMBNAIL_OUTBOUND, 24, 16],
 
             // landscape with larger portrait
-            array(32, 24, 320, 300, ImageInterface::THUMBNAIL_INSET, 32, 24),
-            array(32, 24, 320, 300, ImageInterface::THUMBNAIL_OUTBOUND, 32, 24),
+            [32, 24, 320, 300, ImageInterface::THUMBNAIL_INSET, 32, 24],
+            [32, 24, 320, 300, ImageInterface::THUMBNAIL_OUTBOUND, 32, 24],
             // landscape with larger landscape
-            array(32, 24, 320, 200, ImageInterface::THUMBNAIL_INSET, 32, 24),
-            array(32, 24, 320, 200, ImageInterface::THUMBNAIL_OUTBOUND, 32, 24),
+            [32, 24, 320, 200, ImageInterface::THUMBNAIL_INSET, 32, 24],
+            [32, 24, 320, 200, ImageInterface::THUMBNAIL_OUTBOUND, 32, 24],
 
             // portrait with larger portrait
-            array(24, 32, 240, 300, ImageInterface::THUMBNAIL_INSET, 24, 32),
-            array(24, 32, 240, 300, ImageInterface::THUMBNAIL_OUTBOUND, 24, 32),
+            [24, 32, 240, 300, ImageInterface::THUMBNAIL_INSET, 24, 32],
+            [24, 32, 240, 300, ImageInterface::THUMBNAIL_OUTBOUND, 24, 32],
             // portrait with larger landscape
-            array(24, 32, 240, 400, ImageInterface::THUMBNAIL_INSET, 24, 32),
-            array(24, 32, 240, 400, ImageInterface::THUMBNAIL_OUTBOUND, 24, 32),
+            [24, 32, 240, 400, ImageInterface::THUMBNAIL_INSET, 24, 32],
+            [24, 32, 240, 400, ImageInterface::THUMBNAIL_OUTBOUND, 24, 32],
 
             // landscape with larger portrait (allow upscale)
-            array(32, 24, 320, 300, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, round(24 * 320 / 32)),
-            array(32, 24, 320, 300, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, 300),
+            [32, 24, 320, 300, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, round(24 * 320 / 32)],
+            [32, 24, 320, 300, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, 300],
             // landscape with larger landscape (allow upscale)
-            array(32, 24, 320, 200, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, round(32 * 200 / 24), 200),
-            array(32, 24, 320, 200, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, 200),
+            [32, 24, 320, 200, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, round(32 * 200 / 24), 200],
+            [32, 24, 320, 200, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 320, 200],
 
             // portrait with larger portrait (allow upscale)
-            array(24, 32, 240, 300, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, round(24 * 300 / 32), 300),
-            array(24, 32, 240, 300, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, 300),
+            [24, 32, 240, 300, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, round(24 * 300 / 32), 300],
+            [24, 32, 240, 300, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, 300],
             // portrait with larger landscape (allow upscale)
-            array(24, 32, 240, 400, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, round(32 * 240 / 24)),
-            array(24, 32, 240, 400, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, 400),
+            [24, 32, 240, 400, ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, round(32 * 240 / 24)],
+            [24, 32, 240, 400, ImageInterface::THUMBNAIL_OUTBOUND | ImageInterface::THUMBNAIL_FLAG_UPSCALE, 240, 400],
 
             // landscape with intersect portrait
-            array(320, 240, 340, 220, ImageInterface::THUMBNAIL_INSET, round(220 * 320 / 240), 220),
-            array(320, 240, 340, 220, ImageInterface::THUMBNAIL_OUTBOUND, 320, 220),
+            [320, 240, 340, 220, ImageInterface::THUMBNAIL_INSET, round(220 * 320 / 240), 220],
+            [320, 240, 340, 220, ImageInterface::THUMBNAIL_OUTBOUND, 320, 220],
             // landscape with intersect portrait
-            array(320, 240, 300, 360, ImageInterface::THUMBNAIL_INSET, 300, round(300 / 320 * 240)),
-            array(320, 240, 300, 360, ImageInterface::THUMBNAIL_OUTBOUND, 300, 240),
-        );
+            [320, 240, 300, 360, ImageInterface::THUMBNAIL_INSET, 300, round(300 / 320 * 240)],
+            [320, 240, 300, 360, ImageInterface::THUMBNAIL_OUTBOUND, 300, 240],
+        ];
     }
 
     public function testThumbnailGenerationToDimensionsLargestThanSource()
@@ -572,15 +568,15 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/exifOrientation/90.jpg');
         $original = $image->copy();
         $filter = new Autorotate();
-        $this->assertSame(array(90), $filter->getTransformations($image));
+        $this->assertSame([90], $filter->getTransformations($image));
 
         $filter->apply($image);
-        $this->assertSame(array(), $filter->getTransformations($image));
-        $this->assertSame(array(90), $filter->getTransformations($original));
+        $this->assertSame([], $filter->getTransformations($image));
+        $this->assertSame([90], $filter->getTransformations($original));
 
         $filename = $this->getTemporaryFilename('.jpg');
         $image->save($filename);
-        $this->assertSame(array(), $filter->getTransformations($imagine->open($filename)));
+        $this->assertSame([], $filter->getTransformations($imagine->open($filename)));
 
         $original->save($filename);
         $saved = $imagine->open($filename)->metadata();
@@ -599,7 +595,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->assertSame('364x126 px', (string) $image->getSize());
 
             $image->save('imaginetest://bucket/saved.jpg');
-            $image->save('imaginetest://bucket/saved', array('format' => 'gif'));
+            $image->save('imaginetest://bucket/saved', ['format' => 'gif']);
             $files = MemoryStreamWrapper::$files;
         } finally {
             MemoryStreamWrapper::unregister();
@@ -662,14 +658,14 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayersShouldBeTheOnesOfTheDriver()
     {
         $image = $this->getImagine()->create(new Box(1, 1));
-        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory = $this->getMockBuilder(\Imagine\Factory\ClassFactoryInterface::class)->getMock();
         $classFactory
             ->expects($this->any())
             ->method('createLayers')
-            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\LayersInterface')->getMock()))
+            ->will($this->returnValue($this->getMockBuilder(\Imagine\Image\LayersInterface::class)->getMock()))
         ;
         $image->setClassFactory($classFactory);
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $image->layers();
     }
 
@@ -730,7 +726,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             ->dot(new Point(1, 0), $palette->color('808080'));
         $image->applyMask($mask);
 
-        foreach (array(50, 25, 0) as $x => $expectedAlpha) {
+        foreach ([50, 25, 0] as $x => $expectedAlpha) {
             $px = $image->getColorAt(new Point($x, 0));
             $this->assertGreaterThanOrEqual($expectedAlpha - 1, $px->getAlpha(), "Alpha at x = {$x}");
             $this->assertLessThanOrEqual($expectedAlpha + 1, $px->getAlpha(), "Alpha at x = {$x}");
@@ -759,11 +755,11 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $imagine = $this->getImagine();
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/resize/210-design-19933.jpg');
         $outfile = $this->getTemporaryFilename('.jpg');
-        $image->save($outfile, array(
+        $image->save($outfile, [
             'resolution-units' => ImageInterface::RESOLUTION_PIXELSPERINCH,
             'resolution-x' => 144,
             'resolution-y' => 144,
-        ));
+        ]);
 
         if ($imagine instanceof \Imagine\Imagick\Imagine) {
             $i = new \Imagick($outfile);
@@ -778,26 +774,26 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->assertEquals(144, $info['y']);
         }
         if ($imagine instanceof \Imagine\Gd\Imagine) {
-            $this->assertSame(array(144, 144), imageresolution(imagecreatefromjpeg($outfile)));
+            $this->assertSame([144, 144], imageresolution(imagecreatefromjpeg($outfile)));
         }
     }
 
     public function inOutResultProvider()
     {
-        return array(
-            array('trans', 'png', 'png'),
-            array('trans', 'png', 'gif'),
-            array('trans', 'png', 'jpg'),
-            array('anima', 'gif', 'png'),
-            array('anima', 'gif', 'gif'),
-            array('anima', 'gif', 'jpg'),
-            array('trans', 'gif', 'png'),
-            array('trans', 'gif', 'gif'),
-            array('trans', 'gif', 'jpg'),
-            array('large', 'jpg', 'png'),
-            array('large', 'jpg', 'gif'),
-            array('large', 'jpg', 'jpg'),
-        );
+        return [
+            ['trans', 'png', 'png'],
+            ['trans', 'png', 'gif'],
+            ['trans', 'png', 'jpg'],
+            ['anima', 'gif', 'png'],
+            ['anima', 'gif', 'gif'],
+            ['anima', 'gif', 'jpg'],
+            ['trans', 'gif', 'png'],
+            ['trans', 'gif', 'gif'],
+            ['trans', 'gif', 'jpg'],
+            ['large', 'jpg', 'png'],
+            ['large', 'jpg', 'gif'],
+            ['large', 'jpg', 'jpg'],
+        ];
     }
 
     /**
@@ -824,7 +820,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
 
-        $this->assertInstanceOf('Imagine\\Image\\LayersInterface', $image->layers());
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $image->layers());
     }
 
     public function testCountAMonoLayeredImage()
@@ -845,7 +841,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayerOnMonoLayeredImage()
     {
         foreach ($this->getMonoLayeredImage()->layers() as $layer) {
-            $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
             $this->assertCount(1, $layer->layers());
         }
     }
@@ -853,7 +849,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayerOnMultiLayeredImage()
     {
         foreach ($this->getMultiLayeredImage()->layers() as $layer) {
-            $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
             $this->assertCount(1, $layer->layers());
         }
     }
@@ -993,7 +989,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
 
         $filename = $this->getTemporaryFilename('anima.gif');
-        $image->save($filename, array('animated' => true));
+        $image->save($filename, ['animated' => true]);
 
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima2.gif');
 
@@ -1007,20 +1003,20 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
 
         $filename = $this->getTemporaryFilename('anima2.gif');
-        $image->save($filename, array('animated' => true));
+        $image->save($filename, ['animated' => true]);
     }
 
     public function testMetadataReturnsMetadataInstance()
     {
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $this->getMonoLayeredImage()->metadata());
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $this->getMonoLayeredImage()->metadata());
     }
 
     public function cloneWorksProvider()
     {
-        return array(
-            array(true),
-            array(false),
-        );
+        return [
+            [true],
+            [false],
+        ];
     }
 
     /**
@@ -1079,25 +1075,25 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $file = $this->getTemporaryFilename(basename($source) . '.jpg');
 
         $image = $this->getImagine()->open($source);
-        $image->save($file, array(
+        $image->save($file, [
             'resolution-units' => ImageInterface::RESOLUTION_PIXELSPERINCH,
             'resolution-x' => 150,
             'resolution-y' => 120,
             'resampling-filter' => ImageInterface::FILTER_LANCZOS,
-        ));
+        ]);
 
         $saved = $this->getImagine()->open($file);
-        $this->assertEquals(array('x' => 150, 'y' => 120), $this->getImageResolution($saved));
+        $this->assertEquals(['x' => 150, 'y' => 120], $this->getImageResolution($saved));
     }
 
     public function provideVariousSources()
     {
-        $result = array(
-            array(IMAGINE_TEST_FIXTURESFOLDER . '/100-percent-black.png'),
-        );
+        $result = [
+            [IMAGINE_TEST_FIXTURESFOLDER . '/100-percent-black.png'],
+        ];
         // Data providers run before the tests of a missing driver are skipped: do not create the driver here
         if (static::getDriverInfo(false) instanceof \Imagine\Imagick\DriverInfo) {
-            $result[] = array(IMAGINE_TEST_FIXTURESFOLDER . '/example.svg');
+            $result[] = [IMAGINE_TEST_FIXTURESFOLDER . '/example.svg'];
         }
 
         return $result;
@@ -1149,7 +1145,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         // The drivers may draw the gradient in their own way, but the colors must be the ones of the gradient
         for ($y = 0; $y < 20; $y++) {
-            foreach (array($y * 2, $y * 2 + 1) as $x) {
+            foreach ([$y * 2, $y * 2 + 1] as $x) {
                 $point = new Point($x, $y);
                 $this->assertColorSimilar($fill->getColor($point), $image->getColorAt($point), "Wrong color at {$x}, {$y}", 2);
             }
@@ -1165,14 +1161,14 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $start = $palette->color('#f00');
         $end = $palette->color('#00f');
 
-        return array(
-            'horizontal, as long as the image' => array(new Horizontal(40, $start, $end)),
-            'horizontal, shorter than the image' => array(new Horizontal(10, $start, $end)),
-            'horizontal, longer than the image' => array(new Horizontal(100, $start, $end)),
-            'vertical, as long as the image' => array(new Vertical(20, $start, $end)),
-            'vertical, shorter than the image' => array(new Vertical(10, $start, $end)),
-            'vertical, longer than the image' => array(new Vertical(100, $start, $end)),
-        );
+        return [
+            'horizontal, as long as the image' => [new Horizontal(40, $start, $end)],
+            'horizontal, shorter than the image' => [new Horizontal(10, $start, $end)],
+            'horizontal, longer than the image' => [new Horizontal(100, $start, $end)],
+            'vertical, as long as the image' => [new Vertical(20, $start, $end)],
+            'vertical, shorter than the image' => [new Vertical(10, $start, $end)],
+            'vertical, longer than the image' => [new Vertical(100, $start, $end)],
+        ];
     }
 
     public function testImageCreatedAlpha()
@@ -1195,13 +1191,13 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/alpha/' . $path);
         $size = $image->getSize();
         $this->assertSame('5x1', "{$size->getWidth()}x{$size->getHeight()}", 'Checking size of loaded image');
-        foreach (array(
+        foreach ([
             0 => 0,
             1 => 25,
             2 => 50,
             3 => 75,
             4 => 100,
-        ) as $x => $expectedAlpha) {
+        ] as $x => $expectedAlpha) {
             $alpha = $image->getColorAt(new Point($x, 0))->getAlpha();
             $this->assertTrue(abs($alpha - $expectedAlpha) <= 2, "Checking pixel at x={$x} has an alpha near to {$expectedAlpha} (found: {$alpha})");
         }
@@ -1209,18 +1205,15 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function imageAlphaLoadedProvider()
     {
-        return array(
-            array('grayscale-alpha.png'),
-            array('palette.png'),
-            array('truecolor-alpha.png'),
-        );
+        return [
+            ['grayscale-alpha.png'],
+            ['palette.png'],
+            ['truecolor-alpha.png'],
+        ];
     }
 
     /**
      * @dataProvider jpegSamplingFactorsProvider
-     *
-     * @param array $sampling
-     * @param array $expected
      */
     public function testJpegSamplingFactors(array $sampling, array $expected)
     {
@@ -1232,27 +1225,27 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg');
 
         $filename = $this->getTemporaryFilename(implode('-', $sampling) . '.jpg');
-        $image->save($filename, array('jpeg_sampling_factors' => $sampling));
+        $image->save($filename, ['jpeg_sampling_factors' => $sampling]);
         $this->assertEquals($expected, $this->getSamplingFactors($image));
     }
 
     public function jpegSamplingFactorsProvider()
     {
-        return array(
-            array(array(1, 1, 1), array(1, 1, 1)),
-            array(array(2, 1, 1), array(2, 1, 1)),
-        );
+        return [
+            [[1, 1, 1], [1, 1, 1]],
+            [[2, 1, 1], [2, 1, 1]],
+        ];
     }
 
     public function pasteWithAlphaProvider()
     {
-        return array(
-            array(0),
-            array(25),
-            array(50),
-            array(75),
-            array(100),
-        );
+        return [
+            [0],
+            [25],
+            [50],
+            [75],
+            [100],
+        ];
     }
 
     /**
@@ -1269,7 +1262,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $whiteImage->paste($blackImage, new Point(1, 1), $alpha);
         $finalColor = $whiteImage->getColorAt(new Point(1, 1));
         $grayLevel = (int) (255 * (100 - $alpha) / 100);
-        $expectedColor = $rgb->color(array($grayLevel, $grayLevel, $grayLevel));
+        $expectedColor = $rgb->color([$grayLevel, $grayLevel, $grayLevel]);
         $this->assertColorSimilar($expectedColor, $finalColor, '', 1.74);
     }
 
@@ -1291,12 +1284,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $imagine = $this->getImagine();
 
         // Destination: opaque blue.
-        $destination = $imagine->create(new Box(20, 20), $palette->color(array(0, 0, 255)));
+        $destination = $imagine->create(new Box(20, 20), $palette->color([0, 0, 255]));
 
         // Source: a fully-transparent canvas with an opaque red square in the
         // middle, so the corners exercise the transparent-area code path.
-        $source = $imagine->create(new Box(10, 10), $palette->color(array(255, 0, 0), 0));
-        $source->draw()->rectangle(new Point(3, 3), new Point(6, 6), $palette->color(array(255, 0, 0)), true);
+        $source = $imagine->create(new Box(10, 10), $palette->color([255, 0, 0], 0));
+        $source->draw()->rectangle(new Point(3, 3), new Point(6, 6), $palette->color([255, 0, 0]), true);
 
         try {
             $destination->paste($source, new Point(0, 0), 50);
@@ -1308,12 +1301,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         // The transparent corner must leave the blue destination untouched
         // (the bug turned it into a ~50% black overlay, e.g. #000080).
         $corner = $destination->getColorAt(new Point(1, 1));
-        $this->assertColorSimilar($palette->color(array(0, 0, 255)), $corner, 'transparent area was contaminated', 1.74);
+        $this->assertColorSimilar($palette->color([0, 0, 255]), $corner, 'transparent area was contaminated', 1.74);
         $this->assertSame(100, $corner->getAlpha());
 
         // The opaque centre is still blended over the destination (~50% red).
         $centre = $destination->getColorAt(new Point(4, 4));
-        $this->assertColorSimilar($palette->color(array(128, 0, 128)), $centre, 'opaque area was not blended', 2);
+        $this->assertColorSimilar($palette->color([128, 0, 128]), $centre, 'opaque area was not blended', 2);
     }
 
     /**
@@ -1336,10 +1329,10 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $imagine = $this->getImagine();
 
         // Destination: a fully-transparent canvas.
-        $destination = $imagine->create(new Box(20, 20), $palette->color(array(255, 255, 255), 0));
+        $destination = $imagine->create(new Box(20, 20), $palette->color([255, 255, 255], 0));
 
         // Overlay: an opaque green square pasted over the top-left corner.
-        $overlay = $imagine->create(new Box(10, 10), $palette->color(array(0, 128, 0)));
+        $overlay = $imagine->create(new Box(10, 10), $palette->color([0, 128, 0]));
 
         try {
             $destination->paste($overlay, new Point(0, 0), 40);
@@ -1356,7 +1349,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         // NOT a fully-opaque block. The bug produced alpha=100 here (and washed
         // the colour towards the base's stored RGB).
         $covered = $destination->getColorAt(new Point(5, 5));
-        $this->assertColorSimilar($palette->color(array(0, 128, 0)), $covered, 'overlay colour was not preserved under the paste', 2, false);
+        $this->assertColorSimilar($palette->color([0, 128, 0]), $covered, 'overlay colour was not preserved under the paste', 2, false);
         $coveredAlpha = $covered->getAlpha();
         $this->assertLessThan(100, $coveredAlpha, 'the transparent base was forced fully opaque (imagecopymerge ignores the source alpha)');
         $this->assertTrue(abs($coveredAlpha - 40) <= 2, 'overlay opacity should scale the alpha to ~40%, got ' . $coveredAlpha);
@@ -1452,25 +1445,25 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $driverInfo = static::getDriverInfo();
             $driverInfo->checkVersionIsSupported();
         } catch (NotSupportedException $x) {
-            return array();
+            return [];
         }
 
-        $cases = array(
-            array(Format::ID_JPEG, array('jpeg_quality' => 0), array('jpeg_quality' => 100)),
-            array(Format::ID_PNG, array('png_compression_level' => 9), array('png_compression_level' => 0)),
-            array(Format::ID_WEBP, array('webp_quality' => 0), array('webp_quality' => 100)),
-            array(Format::ID_WEBP, array('webp_quality' => 0), array('webp_lossless' => true)),
-            array(Format::ID_AVIF, array('avif_quality' => 0), array('avif_quality' => 100)),
-            array(Format::ID_AVIF, array('avif_quality' => 0), array('avif_lossless' => true)),
-            array(Format::ID_HEIC, array('heic_quality' => 0), array('heic_quality' => 100)),
-            array(Format::ID_HEIC, array('heic_quality' => 0), array('heic_lossless' => true)),
-            array(Format::ID_JXL, array('jxl_quality' => 0), array('jxl_quality' => 100)),
-            array(Format::ID_JXL, array('jxl_quality' => 0), array('jxl_lossless' => true)),
-        );
+        $cases = [
+            [Format::ID_JPEG, ['jpeg_quality' => 0], ['jpeg_quality' => 100]],
+            [Format::ID_PNG, ['png_compression_level' => 9], ['png_compression_level' => 0]],
+            [Format::ID_WEBP, ['webp_quality' => 0], ['webp_quality' => 100]],
+            [Format::ID_WEBP, ['webp_quality' => 0], ['webp_lossless' => true]],
+            [Format::ID_AVIF, ['avif_quality' => 0], ['avif_quality' => 100]],
+            [Format::ID_AVIF, ['avif_quality' => 0], ['avif_lossless' => true]],
+            [Format::ID_HEIC, ['heic_quality' => 0], ['heic_quality' => 100]],
+            [Format::ID_HEIC, ['heic_quality' => 0], ['heic_lossless' => true]],
+            [Format::ID_JXL, ['jxl_quality' => 0], ['jxl_quality' => 100]],
+            [Format::ID_JXL, ['jxl_quality' => 0], ['jxl_lossless' => true]],
+        ];
 
         return array_values(array_filter(
             $cases,
-            function (array $case) use ($driverInfo) {
+            static function (array $case) use ($driverInfo) {
                 return $driverInfo->isFormatSupported($case[0]);
             }
         ));
@@ -1480,8 +1473,6 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
      * @dataProvider imageCompressionQualityProvider
      *
      * @param string $format
-     * @param array $smallSizeOptions
-     * @param array $bigSizeOptions
      */
     public function testSaveCompressionQuality($format, array $smallSizeOptions, array $bigSizeOptions)
     {
@@ -1492,25 +1483,25 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $filenameSmall = $this->getTemporaryFilename('small.' . $format);
         $filenameBig = $this->getTemporaryFilename('big.' . $format);
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/xparent.gif');
-        $image->copy()->save($filenameSmall, array('format' => $format) + $smallSizeOptions);
-        $image->copy()->save($filenameBig, array('format' => $format) + $bigSizeOptions);
+        $image->copy()->save($filenameSmall, ['format' => $format] + $smallSizeOptions);
+        $image->copy()->save($filenameBig, ['format' => $format] + $bigSizeOptions);
         $this->assertLessThan(filesize($filenameBig), filesize($filenameSmall));
     }
 
     public function testShouldFailOpeningAnInvalidImageFile()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $this->getImagine()->open(__FILE__);
     }
 
     public function provideExensions()
     {
-        return array(
-            array('jpg', array('format' => 'jpg')),
-            array('jpeg', array('format' => 'jpeg')),
-            array('JPG', array('format' => 'JPG')),
-            array('JPEG', array('format' => 'JPEG')),
-        );
+        return [
+            ['jpg', ['format' => 'jpg']],
+            ['jpeg', ['format' => 'jpeg']],
+            ['JPG', ['format' => 'JPG']],
+            ['JPEG', ['format' => 'JPEG']],
+        ];
     }
 
     /**
@@ -1519,9 +1510,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
      * @doesNotPerformAssertions
      *
      * @param string $extension
-     * @param array $options
      */
-    public function testCanSaveExtension($extension, array $options = array())
+    public function testCanSaveExtension($extension, array $options = [])
     {
         $suffix = md5(serialize(func_get_args()));
         $extension = ltrim($extension, '.');
@@ -1538,12 +1528,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $driverInfo = static::getDriverInfo();
             $driverInfo->checkVersionIsSupported();
         } catch (NotSupportedException $x) {
-            return array();
+            return [];
         }
 
         return array_map(
-            function ($formatID) {
-                return array($formatID);
+            static function ($formatID) {
+                return [$formatID];
             },
             $driverInfo->getSupportedFormats()->getAllIDs()
         );
@@ -1585,7 +1575,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         ob_start();
         try {
             // PHPUnit already sent some output, so header() emits a warning
-            ErrorHandling::ignoring(E_WARNING, function () use ($image, $format) {
+            ErrorHandling::ignoring(E_WARNING, static function () use ($image, $format) {
                 $image->show($format);
             });
         } finally {
@@ -1597,17 +1587,17 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testShowUnsupportedFormat()
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->show('not-a-format');
     }
 
     public function provideSaveAndLoadFormats()
     {
-        return array(
-            array(Format::ID_TIFF, 'tiff'),
-            array(Format::ID_TIFF, 'tif'),
-            array(Format::ID_JP2, 'jp2'),
-        );
+        return [
+            [Format::ID_TIFF, 'tiff'],
+            [Format::ID_TIFF, 'tif'],
+            [Format::ID_JP2, 'jp2'],
+        ];
     }
 
     /**
@@ -1628,7 +1618,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $filename = $this->getTemporaryFilename('.' . $format);
         $image->save($filename);
-        foreach (array('get' => $imagine->load($image->get($format)), 'save' => $imagine->open($filename)) as $method => $loaded) {
+        foreach (['get' => $imagine->load($image->get($format)), 'save' => $imagine->open($filename)] as $method => $loaded) {
             $this->assertSame('40x20 px', (string) $loaded->getSize(), $method);
             $this->assertColorSimilar($color, $loaded->getColorAt(new Point(5, 5)), $method, 2);
         }
@@ -1660,7 +1650,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $xbm = $image->get('xbm');
         $filename = $this->getTemporaryFilename('.xbm');
         file_put_contents($filename, $xbm);
-        foreach (array('load' => $imagine->load($xbm), 'open' => $imagine->open($filename)) as $method => $loaded) {
+        foreach (['load' => $imagine->load($xbm), 'open' => $imagine->open($filename)] as $method => $loaded) {
             $this->assertSame('20x10 px', (string) $loaded->getSize(), $method);
             $this->assertColorSimilar($palette->color('000'), $loaded->getColorAt(new Point(5, 5)), $method, 0, false);
             $this->assertColorSimilar($palette->color('fff'), $loaded->getColorAt(new Point(15, 5)), $method, 0, false);
@@ -1681,10 +1671,10 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function provideAlphaChannelOptionsOmittingAlphaOfOpaqueImages()
     {
-        return array(
-            array(ImageInterface::ALPHACHANNEL_AUTO),
-            array(ImageInterface::ALPHACHANNEL_NEVER),
-        );
+        return [
+            [ImageInterface::ALPHACHANNEL_AUTO],
+            [ImageInterface::ALPHACHANNEL_NEVER],
+        ];
     }
 
     /**
@@ -1696,7 +1686,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $imagine = $this->getImagine();
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg';
-        $options = array('alpha_channel' => $alphaChannel);
+        $options = ['alpha_channel' => $alphaChannel];
         $image = $imagine->open($source);
 
         $filename = $this->getTemporaryFilename($alphaChannel . '.png');
@@ -1727,7 +1717,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $alpha = $image->getColorAt($transparentPoint)->getAlpha();
         $this->assertLessThan(100, $alpha);
 
-        $png = $image->get('png', array('alpha_channel' => ImageInterface::ALPHACHANNEL_AUTO));
+        $png = $image->get('png', ['alpha_channel' => ImageInterface::ALPHACHANNEL_AUTO]);
         $this->assertSame(self::pngHasAlphaChannel($image->get('png')), self::pngHasAlphaChannel($png));
         $this->assertSame($alpha, $imagine->load($png)->getColorAt($transparentPoint)->getAlpha());
     }
@@ -1740,13 +1730,13 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $transparentPoint = new Point(0, 0);
         $alpha = $image->getColorAt($transparentPoint)->getAlpha();
         $this->assertLessThan(100, $alpha);
-        $options = array('alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER, 'webp_lossless' => true);
+        $options = ['alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER, 'webp_lossless' => true];
 
         $png = $image->get('png', $options);
         $this->assertFalse(self::pngHasAlphaChannel($png));
         $this->assertFalse(self::pngHasChunk($png, 'tRNS'));
 
-        $formats = array('png');
+        $formats = ['png'];
         if ($this->getDriverInfo()->getSupportedFormats()->find('webp') !== null) {
             $formats[] = 'webp';
         }
@@ -1764,8 +1754,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testAlphaChannelOptionWithInvalidValue()
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
-        $image->get('png', array('alpha_channel' => 'invalid'));
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
+        $image->get('png', ['alpha_channel' => 'invalid']);
     }
 
     public function provideFormatsWithPalette()
@@ -1774,12 +1764,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $driverInfo = static::getDriverInfo();
             $driverInfo->checkVersionIsSupported();
         } catch (NotSupportedException $x) {
-            return array();
+            return [];
         }
 
         return array_values(array_filter(
-            array(array(Format::ID_PNG), array(Format::ID_GIF), array(Format::ID_BMP)),
-            function (array $case) use ($driverInfo) {
+            [[Format::ID_PNG], [Format::ID_GIF], [Format::ID_BMP]],
+            static function (array $case) use ($driverInfo) {
                 return $driverInfo->isFormatSupported($case[0]);
             }
         ));
@@ -1795,10 +1785,10 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $imagine = $this->getImagine();
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg')->resize(new Box(60, 40));
         $pixels = self::samplePixels($image);
-        $options = array('max_colors' => 16);
+        $options = ['max_colors' => 16];
 
         $colorTableSizes = self::getColorTableSizes($image->copy()->get($format));
-        $this->assertTrue($colorTableSizes === array() || max($colorTableSizes) > 16, 'The image should have more colors without the option');
+        $this->assertTrue($colorTableSizes === [] || max($colorTableSizes) > 16, 'The image should have more colors without the option');
 
         $data = $image->get($format, $options);
         $this->assertColorsReduced(16, $data, 'get() did not reduce the colors');
@@ -1821,12 +1811,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $palette = new RGB();
         $imagine = $this->getImagine();
-        $colors = array($palette->color('c81e1e'), $palette->color('1e64c8'), $palette->color('f0f0f0'));
+        $colors = [$palette->color('c81e1e'), $palette->color('1e64c8'), $palette->color('f0f0f0')];
         $image = $imagine->create(new Box(30, 10), $colors[0]);
         $image->draw()->rectangle(new Point(10, 0), new Point(19, 9), $colors[1], true);
         $image->draw()->rectangle(new Point(20, 0), new Point(29, 9), $colors[2], true);
 
-        $data = $image->get($format, array('max_colors' => 16));
+        $data = $image->get($format, ['max_colors' => 16]);
         $this->assertColorsReduced(16, $data);
         $reloaded = $imagine->load($data);
         foreach ($colors as $index => $color) {
@@ -1838,17 +1828,17 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg')->resize(new Box(60, 40));
 
-        $this->assertSame($image->copy()->get('jpeg'), $image->copy()->get('jpeg', array('max_colors' => 16)));
+        $this->assertSame($image->copy()->get('jpeg'), $image->copy()->get('jpeg', ['max_colors' => 16]));
     }
 
     public function provideInvalidMaxColors()
     {
-        return array(
-            array(1),
-            array(257),
-            array(16.5),
-            array('many'),
-        );
+        return [
+            [1],
+            [257],
+            [16.5],
+            ['many'],
+        ];
     }
 
     /**
@@ -1859,8 +1849,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testMaxColorsWithInvalidValue($maxColors)
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
-        $image->get('jpeg', array('max_colors' => $maxColors));
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
+        $image->get('jpeg', ['max_colors' => $maxColors]);
     }
 
     public function testMaxColorsOnTransparentImage()
@@ -1874,8 +1864,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $opaquePoint = new Point(12, 24);
         $this->assertSame(100, $image->getColorAt($opaquePoint)->getAlpha());
 
-        foreach (array(16, 4) as $maxColors) {
-            $png = $image->get('png', array('max_colors' => $maxColors));
+        foreach ([16, 4] as $maxColors) {
+            $png = $image->get('png', ['max_colors' => $maxColors]);
             $this->assertColorsReduced($maxColors, $png, "Colors: {$maxColors}");
             $reloaded = $imagine->load($png);
             $this->assertSame($alpha, $reloaded->getColorAt($transparentPoint)->getAlpha(), "Colors: {$maxColors}");
@@ -1892,7 +1882,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertLessThan(100, $image->getColorAt($transparentPoint)->getAlpha());
 
         foreach ($this->provideFormatsWithPalette() as $case) {
-            $data = $image->get($case[0], array('max_colors' => 16, 'alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER));
+            $data = $image->get($case[0], ['max_colors' => 16, 'alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER]);
             $this->assertColorsReduced(16, $data, "Format: {$case[0]}");
             $color = $imagine->load($data)->getColorAt($transparentPoint);
             $this->assertColorSimilar($palette->color('fff'), $color, "Format: {$case[0]}", 8, false);
@@ -1911,7 +1901,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $numberOfFrames = count($image->layers());
         $this->assertGreaterThan(1, $numberOfFrames);
 
-        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $gif = $image->get('gif', ['animated' => true, 'max_colors' => 16]);
         $this->assertColorsReduced(16, $gif);
         $this->assertCount($numberOfFrames, $this->getImagine()->load($gif)->layers());
     }
@@ -1924,7 +1914,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     protected function assertColorsReduced($maxColors, $data, $message = '')
     {
         $colorTableSizes = self::getColorTableSizes($data);
-        $this->assertNotSame(array(), $colorTableSizes, $message);
+        $this->assertNotSame([], $colorTableSizes, $message);
         $this->assertLessThanOrEqual($maxColors, max($colorTableSizes), $message);
     }
 
@@ -1941,24 +1931,24 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
                 $header = unpack('Nlength/a4type', substr($data, $offset, 8));
                 if ($header['type'] === 'PLTE') {
                     // Color type field of the IHDR chunk: 3 for images that use the palette
-                    return ord($data[25]) === 3 ? array((int) ($header['length'] / 3)) : array();
+                    return ord($data[25]) === 3 ? [(int) ($header['length'] / 3)] : [];
                 }
             }
 
-            return array();
+            return [];
         }
         if (strpos($data, 'BM') === 0) {
             $header = unpack('vbitsPerPixel/Vcompression/VimageSize/VxResolution/VyResolution/VcolorsUsed', substr($data, 28, 22));
             if ($header['bitsPerPixel'] > 8) {
-                return array();
+                return [];
             }
 
-            return array($header['colorsUsed'] === 0 ? 1 << $header['bitsPerPixel'] : $header['colorsUsed']);
+            return [$header['colorsUsed'] === 0 ? 1 << $header['bitsPerPixel'] : $header['colorsUsed']];
         }
         if (strpos($data, 'GIF8') !== 0) {
             throw new \RuntimeException('Unrecognized file format');
         }
-        $result = array();
+        $result = [];
         $flags = ord($data[10]);
         $offset = 13;
         if ($flags & 0x80) {
@@ -2025,14 +2015,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     }
 
     /**
-     * @param \Imagine\Image\ImageInterface $image
-     *
      * @return string[] the size of the image, followed by the colors of some of its pixels
      */
     private static function samplePixels(ImageInterface $image)
     {
         $size = $image->getSize();
-        $result = array((string) $size);
+        $result = [(string) $size];
         for ($y = 0; $y < $size->getHeight(); $y += 3) {
             for ($x = 0; $x < $size->getWidth(); $x += 3) {
                 $result[] = (string) $image->getColorAt(new Point($x, $y));
@@ -2060,7 +2048,6 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     /**
      * Create an image with the Adobe RGB color profile: the stored pixel values are not the ones of the sRGB color.
      *
-     * @param \Imagine\Image\Box $size
      * @param string $color the sRGB color to fill the image with
      *
      * @return \Imagine\Image\ImageInterface

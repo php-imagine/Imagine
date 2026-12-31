@@ -20,20 +20,20 @@ class CMYKTest extends AbstractPaletteTest
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(new CMYKColor($palette, array(1, 2, 3, 4)), array(1, 2, 3, 4), null),
-            array(new CMYKColor($palette, array(4, 3, 2, 1)), array(4, 3, 2, 1), null),
-            array(new CMYKColor($palette, array(0, 33, 67, 99)), array(3, 2, 1), null),
-            array(new CMYKColor($palette, array(0, 0, 0, 0)), array(255, 255, 255), null),
-            array(new CMYKColor($palette, array(0, 0, 0, 100)), array(0, 0, 0), null),
-        );
+        return [
+            [new CMYKColor($palette, [1, 2, 3, 4]), [1, 2, 3, 4], null],
+            [new CMYKColor($palette, [4, 3, 2, 1]), [4, 3, 2, 1], null],
+            [new CMYKColor($palette, [0, 33, 67, 99]), [3, 2, 1], null],
+            [new CMYKColor($palette, [0, 0, 0, 0]), [255, 255, 255], null],
+            [new CMYKColor($palette, [0, 0, 0, 100]), [0, 0, 0], null],
+        ];
     }
 
     public function provideColorAndAlpha()
     {
-        return array(
-            array(array(4, 3, 2, 1), null),
-        );
+        return [
+            [[4, 3, 2, 1], null],
+        ];
     }
 
     /**
@@ -52,26 +52,26 @@ class CMYKTest extends AbstractPaletteTest
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(
-                new CMYKColor($palette, array(55, 27, 35, 44)),
-                new CMYKColor($palette, array(1, 2, 3, 4)),
-                new CMYKColor($palette, array(50, 25, 32, 40)),
+        return [
+            [
+                new CMYKColor($palette, [55, 27, 35, 44]),
+                new CMYKColor($palette, [1, 2, 3, 4]),
+                new CMYKColor($palette, [50, 25, 32, 40]),
                 1.1,
-            ),
-            array(
-                new CMYKColor($palette, array(21, 11, 15, 18)),
-                new CMYKColor($palette, array(1, 2, 3, 4)),
-                new CMYKColor($palette, array(50, 25, 32, 40)),
+            ],
+            [
+                new CMYKColor($palette, [21, 11, 15, 18]),
+                new CMYKColor($palette, [1, 2, 3, 4]),
+                new CMYKColor($palette, [50, 25, 32, 40]),
                 0.4,
-            ),
-            array(
-                new CMYKColor($palette, array(50, 50, 0, 20)),
-                new CMYKColor($palette, array(100, 0, 0, 20)),
-                new CMYKColor($palette, array(0, 100, 0, 20)),
+            ],
+            [
+                new CMYKColor($palette, [50, 50, 0, 20]),
+                new CMYKColor($palette, [100, 0, 0, 20]),
+                new CMYKColor($palette, [0, 100, 0, 20]),
                 0.5,
-            ),
-        );
+            ],
+        ];
     }
 
     protected function getPalette()

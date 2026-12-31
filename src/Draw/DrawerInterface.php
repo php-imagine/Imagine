@@ -25,11 +25,8 @@ interface DrawerInterface
      * Draws an arc on a starting at a given x, y coordinates under a given
      * start and end angles.
      *
-     * @param \Imagine\Image\PointInterface $center
-     * @param \Imagine\Image\BoxInterface $size
      * @param int $start
      * @param int $end
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param int $thickness
      *
      * @throws \Imagine\Exception\RuntimeException
@@ -41,11 +38,8 @@ interface DrawerInterface
     /**
      * Same as arc, but also connects end points with a straight line.
      *
-     * @param \Imagine\Image\PointInterface $center
-     * @param \Imagine\Image\BoxInterface $size
      * @param int $start
      * @param int $end
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -58,9 +52,7 @@ interface DrawerInterface
     /**
      * Draws and circle with center at the given x, y coordinates, and given radius.
      *
-     * @param \Imagine\Image\PointInterface $center
      * @param int $radius
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -73,9 +65,6 @@ interface DrawerInterface
     /**
      * Draws and ellipse with center at the given x, y coordinates, and given width and height.
      *
-     * @param \Imagine\Image\PointInterface $center
-     * @param \Imagine\Image\BoxInterface $size
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -88,9 +77,6 @@ interface DrawerInterface
     /**
      * Draws a line from start(x, y) to end(x, y) coordinates.
      *
-     * @param \Imagine\Image\PointInterface $start
-     * @param \Imagine\Image\PointInterface $end
-     * @param \Imagine\Image\Palette\Color\ColorInterface $outline
      * @param int $thickness
      *
      * @return $this
@@ -100,11 +86,8 @@ interface DrawerInterface
     /**
      * Same as arc, but connects end points and the center.
      *
-     * @param \Imagine\Image\PointInterface $center
-     * @param \Imagine\Image\BoxInterface $size
      * @param int $start
      * @param int $end
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -118,8 +101,6 @@ interface DrawerInterface
      * Places a one pixel point at specific coordinates and fills it with
      * specified color.
      *
-     * @param \Imagine\Image\PointInterface $position
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -130,9 +111,6 @@ interface DrawerInterface
     /**
      * Draws a rectangle from left, top(x, y) to right, bottom(x, y) coordinates.
      *
-     * @param \Imagine\Image\PointInterface $leftTop
-     * @param \Imagine\Image\PointInterface $rightBottom
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -146,7 +124,6 @@ interface DrawerInterface
      * Draws a polygon using array of x, y coordinates. Must contain at least three coordinates.
      *
      * @param \Imagine\Image\PointInterface[] $coordinates
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      * @param bool $fill
      * @param int $thickness
      *
@@ -164,8 +141,6 @@ interface DrawerInterface
      * In a future major version, the type of the $font parameter will be \Imagine\Image\FontInterface instead of \Imagine\Image\AbstractFont.
      *
      * @param string $string
-     * @param \Imagine\Image\AbstractFont $font
-     * @param \Imagine\Image\PointInterface $position
      * @param int $angle
      * @param int|null $width
      *

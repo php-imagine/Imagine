@@ -117,7 +117,7 @@ class ImageTest extends AbstractImageTest
         $filename = $this->getTemporaryFilename('.gif');
         $image
             ->resize(new Box(150, 100))
-            ->save($filename, array('animated' => true))
+            ->save($filename, ['animated' => true])
         ;
         $this->assertImageEquals(
             $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/resize/anima3-150x100.gif'),
@@ -135,7 +135,7 @@ class ImageTest extends AbstractImageTest
                 new Point(0, 0),
                 new Box(150, 100)
             )
-            ->save($filename, array('animated' => true))
+            ->save($filename, ['animated' => true])
         ;
         $this->assertImageEquals(
             $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/crop/anima3-topleft.gif'),
@@ -147,19 +147,18 @@ class ImageTest extends AbstractImageTest
      * @dataProvider provideTransparentAnimationOperations
      *
      * @param string $method
-     * @param array $arguments
      */
     public function testTransparentAnimationKeepsUnchangedParts($method, array $arguments)
     {
         $imagine = $this->getImagine();
-        $image = call_user_func_array(array($imagine->load($this->createTransparentAnimation()), $method), $arguments);
-        $saved = $imagine->load($image->get('gif', array('animated' => true)));
+        $image = call_user_func_array([$imagine->load($this->createTransparentAnimation()), $method], $arguments);
+        $saved = $imagine->load($image->get('gif', ['animated' => true]));
         $saved->layers()->coalesce();
-        $frames = array();
+        $frames = [];
         foreach ($saved->layers() as $frame) {
             $frames[] = $this->describeTransparentAnimationFrame($frame);
         }
-        $this->assertSame(array('RB--', 'R-B-', 'R--B'), $frames);
+        $this->assertSame(['RB--', 'R-B-', 'R--B'], $frames);
     }
 
     /**
@@ -167,11 +166,11 @@ class ImageTest extends AbstractImageTest
      */
     public function provideTransparentAnimationOperations()
     {
-        return array(
-            array('resize', array(new Box(20, 20))),
-            array('crop', array(new Point(0, 0), new Box(40, 38))),
-            array('thumbnail', array(new Box(20, 20))),
-        );
+        return [
+            ['resize', [new Box(20, 20)]],
+            ['crop', [new Point(0, 0), new Box(40, 38)]],
+            ['thumbnail', [new Box(20, 20)]],
+        ];
     }
 
     public function testStillImageOfTransparentAnimationIsTheFirstFrame()
@@ -215,7 +214,7 @@ class ImageTest extends AbstractImageTest
     private function createTransparentAnimation()
     {
         $animation = new \Imagick();
-        foreach (array(0, 14, 28) as $top) {
+        foreach ([0, 14, 28] as $top) {
             $draw = new \ImagickDraw();
             $draw->setStrokeAntialias(false);
             $draw->setFillColor('#ff0000');
@@ -233,7 +232,6 @@ class ImageTest extends AbstractImageTest
     /**
      * Get the colors of the bar and of the three positions of the square (R: red, B: blue, -: transparent).
      *
-     * @param \Imagine\Image\ImageInterface $frame
      *
      * @return string
      */
@@ -241,7 +239,7 @@ class ImageTest extends AbstractImageTest
     {
         $scale = $frame->getSize()->getWidth() / 40;
         $result = '';
-        foreach (array(array(5, 20), array(26, 6), array(26, 20), array(26, 34)) as $position) {
+        foreach ([[5, 20], [26, 6], [26, 20], [26, 34]] as $position) {
             $color = $frame->getColorAt(new Point((int) ($position[0] * $scale), (int) ($position[1] * $scale)));
             if ($color->getAlpha() < 50) {
                 $result .= '-';
@@ -287,7 +285,7 @@ class ImageTest extends AbstractImageTest
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $image->resize(new Box(59, 75));
         $filename = $this->getTemporaryFilename('.gif');
-        $image->save($filename, array('animated' => true, 'animated.delay' => 500, 'animated.loops' => 3));
+        $image->save($filename, ['animated' => true, 'animated.delay' => 500, 'animated.loops' => 3]);
         $imagick = new \Imagick($filename);
         $delay = $imagick->getImageDelay();
         $imagick->clear();
@@ -305,10 +303,10 @@ class ImageTest extends AbstractImageTest
         $blackFrame = $imagine->create($image->getSize(), $rgb->color('#000'));
         $image->layers()->add(clone $blackFrame)->add(clone $blackFrame)->add(clone $blackFrame)->add(clone $blackFrame);
         $originalFilename = $this->getTemporaryFilename('not-optimized.gif');
-        $image->save($originalFilename, array('animated' => true, 'optimize' => false));
+        $image->save($originalFilename, ['animated' => true, 'optimize' => false]);
         $originalSize = filesize($originalFilename);
         $optimizedFilename = $this->getTemporaryFilename('optimized.gif');
-        $image->save($optimizedFilename, array('animated' => true, 'optimize' => true));
+        $image->save($optimizedFilename, ['animated' => true, 'optimize' => true]);
         $optimizedSize = filesize($optimizedFilename);
         $this->assertLessThan($originalSize, $optimizedSize);
     }
@@ -323,14 +321,14 @@ class ImageTest extends AbstractImageTest
         $image = $imagine->create(new Box(10, 10), $rgb->color('#fff'));
         $image->layers()->add($imagine->create($image->getSize()->scale(2)), $rgb->color('#fff'));
         $filename = $this->getTemporaryFilename('.gif');
-        $image->save($filename, array('animated' => true, 'optimize' => true));
+        $image->save($filename, ['animated' => true, 'optimize' => true]);
     }
 
     public function testMaxColorsOnTransparentBmp()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
-        $image->get('bmp', array('max_colors' => 16));
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
+        $image->get('bmp', ['max_colors' => 16]);
     }
 
     public function testMaxColorsOnTransparentAnimation()
@@ -342,7 +340,7 @@ class ImageTest extends AbstractImageTest
 
         // The colors of all the frames must be reduced, not only the ones from the current frame onwards
         $image->getImagick()->setIteratorIndex(count($image->layers()) - 1);
-        $gif = $image->get('gif', array('animated' => true, 'max_colors' => 16));
+        $gif = $image->get('gif', ['animated' => true, 'max_colors' => 16]);
         $this->assertColorsReduced(16, $gif);
         $reloaded = $imagine->load($gif);
         $this->assertCount(count($image->layers()), $reloaded->layers());

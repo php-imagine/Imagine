@@ -41,14 +41,14 @@ class WebOptimization implements FilterInterface
      * @param string|callable|null $path
      * @param SaveOptions $options
      */
-    public function __construct($path = null, array $options = array())
+    public function __construct($path = null, array $options = [])
     {
         $this->path = $path;
-        $this->options = array_replace(array(
+        $this->options = array_replace([
             'resolution-units' => ImageInterface::RESOLUTION_PIXELSPERINCH,
             'resolution-y' => 72,
             'resolution-x' => 72,
-        ), $options);
+        ], $options);
         $this->palette = new RGB();
     }
 

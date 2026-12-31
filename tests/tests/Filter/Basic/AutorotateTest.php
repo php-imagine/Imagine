@@ -22,7 +22,6 @@ class AutorotateTest extends FilterTestCase
      *
      * @param mixed $expectedRotation
      * @param mixed $hFlipExpected
-     * @param MetadataBag $metadata
      */
     public function testApply($expectedRotation, $hFlipExpected, MetadataBag $metadata)
     {
@@ -49,23 +48,23 @@ class AutorotateTest extends FilterTestCase
 
         $transformed = $expectedRotation !== null || $hFlipExpected;
         $this->assertSame($transformed ? 1 : $originalOrientation, $metadata->get('ifd0.Orientation'));
-        $this->assertSame(array(), $filter->getTransformations($image));
+        $this->assertSame([], $filter->getTransformations($image));
     }
 
     public function provideMetadataAndRotations()
     {
-        return array(
-            array(null, false, new MetadataBag(array())),
-            array(null, false, new MetadataBag(array('ifd0.Orientation' => null))),
-            array(null, false, new MetadataBag(array('ifd0.Orientation' => 0))),
-            array(null, false, new MetadataBag(array('ifd0.Orientation' => 1))),
-            array(null, true, new MetadataBag(array('ifd0.Orientation' => 2))),
-            array(180, false, new MetadataBag(array('ifd0.Orientation' => 3))),
-            array(180, true, new MetadataBag(array('ifd0.Orientation' => 4))),
-            array(-90, true, new MetadataBag(array('ifd0.Orientation' => 5))),
-            array(90, false, new MetadataBag(array('ifd0.Orientation' => 6))),
-            array(90, true, new MetadataBag(array('ifd0.Orientation' => 7))),
-            array(-90, false, new MetadataBag(array('ifd0.Orientation' => 8))),
-        );
+        return [
+            [null, false, new MetadataBag([])],
+            [null, false, new MetadataBag(['ifd0.Orientation' => null])],
+            [null, false, new MetadataBag(['ifd0.Orientation' => 0])],
+            [null, false, new MetadataBag(['ifd0.Orientation' => 1])],
+            [null, true, new MetadataBag(['ifd0.Orientation' => 2])],
+            [180, false, new MetadataBag(['ifd0.Orientation' => 3])],
+            [180, true, new MetadataBag(['ifd0.Orientation' => 4])],
+            [-90, true, new MetadataBag(['ifd0.Orientation' => 5])],
+            [90, false, new MetadataBag(['ifd0.Orientation' => 6])],
+            [90, true, new MetadataBag(['ifd0.Orientation' => 7])],
+            [-90, false, new MetadataBag(['ifd0.Orientation' => 8])],
+        ];
     }
 }

@@ -41,9 +41,6 @@ class HorizontalTest extends LinearTest
      * (non-PHPdoc).
      *
      * @see LinearTest::getMask()
-     *
-     * @param ColorInterface $start
-     * @param ColorInterface $end
      */
     protected function getFill(ColorInterface $start, ColorInterface $end)
     {
@@ -57,10 +54,10 @@ class HorizontalTest extends LinearTest
      */
     public function getPointsAndColors()
     {
-        return array(
-            array($this->getColor('fff'), new Point(100, 5)),
-            array($this->getColor('000'), new Point(0, 15)),
-            array($this->getColor(array(128, 128, 128)), new Point(50, 25)),
-        );
+        return [
+            [$this->getColor('fff'), new Point(100, 5)],
+            [$this->getColor('000'), new Point(0, 15)],
+            [$this->getColor([128, 128, 128]), new Point(50, 25)],
+        ];
     }
 }

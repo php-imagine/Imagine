@@ -8,7 +8,7 @@ abstract class Constraint_v2 extends PHPUnitConstraint
 {
     public function __construct()
     {
-        if (method_exists('PHPUnit\Framework\Constraint\Constraint', '__construct')) {
+        if (method_exists(PHPUnitConstraint::class, '__construct')) {
             parent::__construct();
         }
     }

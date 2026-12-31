@@ -35,7 +35,7 @@ class RGB implements PaletteInterface
     /**
      * @var \Imagine\Image\Palette\Color\RGB[]
      */
-    protected static $colors = array();
+    protected static $colors = [];
 
     public function __construct()
     {
@@ -59,11 +59,11 @@ class RGB implements PaletteInterface
      */
     public function pixelDefinition()
     {
-        return array(
+        return [
             ColorInterface::COLOR_RED,
             ColorInterface::COLOR_GREEN,
             ColorInterface::COLOR_BLUE,
-        );
+        ];
     }
 
     /**
@@ -150,11 +150,11 @@ class RGB implements PaletteInterface
         $max = $this->getChannelsMaxValue();
 
         return $this->color(
-            array(
+            [
                 min(max((int) round($color2->getRed() * $amount + $color1->getRed() * $amountComplement), 0), $max),
                 min(max((int) round($color2->getGreen() * $amount + $color1->getGreen() * $amountComplement), 0), $max),
                 min(max((int) round($color2->getBlue() * $amount + $color1->getBlue() * $amountComplement), 0), $max),
-            ),
+            ],
             min(max((int) round($color2->getAlpha() * $amount + $color1->getAlpha() * $amountComplement), 0), 100)
         );
     }

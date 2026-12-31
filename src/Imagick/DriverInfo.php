@@ -36,7 +36,7 @@ class DriverInfo extends AbstractInfo
      */
     protected function __construct()
     {
-        if (!class_exists('Imagick') || !extension_loaded('imagick')) {
+        if (!class_exists(\Imagick::class) || !extension_loaded('imagick')) {
             throw new NotSupportedException('Imagick driver not installed');
         }
         $m = null;
@@ -45,7 +45,7 @@ class DriverInfo extends AbstractInfo
         $driverSemverVersion = preg_match('/^.*?(\d+\.\d+\.\d+)/', $driverRawVersion, $m) ? $m[1] : '';
         $imagick = new \Imagick();
         $engineVersion = $imagick->getversion();
-        if (is_array($engineVersion) && isset($engineVersion['versionString']) && is_string($engineVersion['versionString'])) {
+        if (is_array($engineVersion) && is_string($engineVersion['versionString'] ?? null)) {
             if (preg_match('/^.*?(\d+\.\d+\.\d+(-\d+)?(\s+Q\d+)?)/i', $engineVersion['versionString'], $m)) {
                 $engineRawVersion = $m[1];
             } else {
@@ -128,7 +128,7 @@ class DriverInfo extends AbstractInfo
                 // We can't do version_compare($this->getDriverVersion(), '3.1.0') < 0 because phpversion('imagick') may return @PACKAGE_VERSION@
                 // @see https://www.php.net/manual/en/imagick.queryfontmetrics.php#101027
                 // So, let's check ImagickDraw::setResolution (which has been introduced in 3.1.0b1
-                if (!method_exists('ImagickDraw', 'setResolution')) {
+                if (!method_exists(\ImagickDraw::class, 'setResolution')) {
                     throw new NotSupportedException(sprintf('Setting image resolution requires imagick version 3.1.0 or higher is required, %s provided', $this->getDriverVersion(true)));
                 }
                 break;
@@ -142,11 +142,11 @@ class DriverInfo extends AbstractInfo
      */
     protected function buildSupportedFormats()
     {
-        $supportedFormats = array();
+        $supportedFormats = [];
         $imagick = new \Imagick();
         $magickFormats = array_map('strtolower', $imagick->queryformats());
         foreach (Format::getAll() as $format) {
-            if (in_array($format->getID(), $magickFormats, true) || array_intersect($magickFormats, $format->getAlternativeIDs()) !== array()) {
+            if (in_array($format->getID(), $magickFormats, true) || array_intersect($magickFormats, $format->getAlternativeIDs()) !== []) {
                 $supportedFormats[] = $format;
             }
         }
@@ -187,7 +187,7 @@ class DriverInfo extends AbstractInfo
     private function isColorspaceConversionAvailable()
     {
         if ($this->colorspaceConversionAvailable === null) {
-            $this->colorspaceConversionAvailable = method_exists('Imagick', 'setColorspace');
+            $this->colorspaceConversionAvailable = method_exists(\Imagick::class, 'setColorspace');
         }
 
         return $this->colorspaceConversionAvailable;

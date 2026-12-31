@@ -26,8 +26,6 @@ class ApplyMask implements FilterInterface
 
     /**
      * Initialize the instance.
-     *
-     * @param \Imagine\Image\ImageInterface $mask
      */
     public function __construct(ImageInterface $mask)
     {

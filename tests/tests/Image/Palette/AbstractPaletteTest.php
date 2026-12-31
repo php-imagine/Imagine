@@ -26,7 +26,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     public function testColor($expected, $color, $alpha)
     {
         $result = $this->getPalette()->color($color, $alpha);
-        $this->assertInstanceOf('Imagine\Image\Palette\Color\ColorInterface', $result);
+        $this->assertInstanceOf(ColorInterface::class, $result);
         $this->assertEquals((string) $expected, (string) $result);
     }
 
@@ -73,17 +73,17 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     public function testBlend($expected, $color1, $color2, $amount)
     {
         $result = $this->getPalette()->blend($color1, $color2, $amount);
-        $this->assertInstanceOf('Imagine\Image\Palette\Color\ColorInterface', $result);
+        $this->assertInstanceOf(ColorInterface::class, $result);
         $this->assertEquals((string) $expected, (string) $result);
     }
 
     public function testUseProfile()
     {
-        $this->getMockBuilder('Imagine\Image\ProfileInterface')->getMock();
+        $this->getMockBuilder(\Imagine\Image\ProfileInterface::class)->getMock();
 
         $palette = $this->getPalette();
 
-        $new = $this->getMockBuilder('Imagine\Image\ProfileInterface')->getMock();
+        $new = $this->getMockBuilder(\Imagine\Image\ProfileInterface::class)->getMock();
         $palette->useProfile($new);
 
         $this->assertEquals($new, $palette->profile());
@@ -91,7 +91,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
 
     public function testProfile()
     {
-        $this->assertInstanceOf('Imagine\Image\ProfileInterface', $this->getPalette()->profile());
+        $this->assertInstanceOf(\Imagine\Image\ProfileInterface::class, $this->getPalette()->profile());
     }
 
     public function testName()
@@ -103,7 +103,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
     {
         $this->assertPHPType('array', $this->getPalette()->pixelDefinition());
 
-        $available = array(
+        $available = [
             ColorInterface::COLOR_RED,
             ColorInterface::COLOR_GREEN,
             ColorInterface::COLOR_BLUE,
@@ -112,7 +112,7 @@ abstract class AbstractPaletteTest extends ImagineTestCase
             ColorInterface::COLOR_YELLOW,
             ColorInterface::COLOR_KEYLINE,
             ColorInterface::COLOR_GRAY,
-        );
+        ];
 
         foreach ($this->getPalette()->pixelDefinition() as $color) {
             $this->assertTrue(in_array($color, $available));

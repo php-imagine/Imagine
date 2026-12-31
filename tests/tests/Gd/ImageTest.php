@@ -53,10 +53,10 @@ class ImageTest extends AbstractImageTest
     {
         $resolutions = imageresolution($image->getGdResource());
 
-        return array(
+        return [
             'x' => $resolutions[0],
             'y' => $resolutions[1],
-        );
+        ];
     }
 
     /**
@@ -75,9 +75,9 @@ class ImageTest extends AbstractImageTest
      */
     public function provideFilters()
     {
-        return array(
-            array(ImageInterface::FILTER_UNDEFINED),
-        );
+        return [
+            [ImageInterface::FILTER_UNDEFINED],
+        ];
     }
 
     /**
@@ -87,9 +87,9 @@ class ImageTest extends AbstractImageTest
      */
     public function providePalettes()
     {
-        return array(
-            array('Imagine\Image\Palette\RGB', array(255, 0, 0)),
-        );
+        return [
+            [\Imagine\Image\Palette\RGB::class, [255, 0, 0]],
+        ];
     }
 
     /**
@@ -99,13 +99,13 @@ class ImageTest extends AbstractImageTest
      */
     public function provideFromAndToPalettes()
     {
-        return array(
-            array(
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\RGB',
-                array(10, 10, 10),
-            ),
-        );
+        return [
+            [
+                \Imagine\Image\Palette\RGB::class,
+                \Imagine\Image\Palette\RGB::class,
+                [10, 10, 10],
+            ],
+        ];
     }
 
     public function testDestructorCanRunMoreThanOnce()
@@ -113,7 +113,7 @@ class ImageTest extends AbstractImageTest
         $image = $this->getImagine()->create(new Box(1, 1));
         $image->__destruct();
         $image->__destruct();
-        $this->assertInstanceOf('Imagine\Gd\Image', $image);
+        $this->assertInstanceOf(\Imagine\Gd\Image::class, $image);
     }
 
     public function testResolutionInPixelsPerCentimeterIsRounded()
@@ -126,21 +126,21 @@ class ImageTest extends AbstractImageTest
         $image = $this->getImagine()->create(new Box(10, 10));
         $outfile = $this->getTemporaryFilename('.png');
         // 59 pixels per centimeter are 149.86 pixels per inch
-        $image->save($outfile, array(
+        $image->save($outfile, [
             'resolution-units' => ImageInterface::RESOLUTION_PIXELSPERCENTIMETER,
             'resolution-x' => 59,
             'resolution-y' => 59,
-        ));
-        $this->assertSame(array(150, 150), imageresolution(imagecreatefrompng($outfile)));
+        ]);
+        $this->assertSame([150, 150], imageresolution(imagecreatefrompng($outfile)));
     }
 
     public function testSaveWithoutExtensionFromImageCreationShouldFail()
     {
         $image = $this->getImagine()->create(new Box(20, 20));
         $path = $this->getTemporaryFilename('');
-        $errors = array();
+        $errors = [];
         $exception = null;
-        set_error_handler(function ($level, $message) use (&$errors) {
+        set_error_handler(static function ($level, $message) use (&$errors) {
             $errors[] = $message;
 
             return true;
@@ -153,7 +153,7 @@ class ImageTest extends AbstractImageTest
             restore_error_handler();
         }
         $this->assertNotNull($exception);
-        $this->assertSame(array(), $errors);
+        $this->assertSame([], $errors);
     }
 
     /**
@@ -164,7 +164,7 @@ class ImageTest extends AbstractImageTest
     public function testMaxColorsOnTransparentImage()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
-        $image->get('png', array('max_colors' => 16));
+        $this->isGoingToThrowException(NotSupportedException::class);
+        $image->get('png', ['max_colors' => 16]);
     }
 }

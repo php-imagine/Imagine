@@ -48,7 +48,7 @@ class FontTest extends AbstractFontTest
         }
         $palette = new RGB();
         $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/google.png', 12, $palette->color('000'));
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', 'Unable to determine the size of the text');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class, 'Unable to determine the size of the text');
         @$font->box('Imagine');
     }
 }

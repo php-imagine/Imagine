@@ -111,7 +111,7 @@ class Imagine extends AbstractImagine implements InfoProvider
                 if (method_exists($imagick, 'setImageAlpha')) {
                     $imagick->setImageAlpha($pixel->getColorValue(\Imagick::COLOR_ALPHA));
                 } else {
-                    ErrorHandling::ignoring(E_DEPRECATED, function () use ($imagick, $pixel) {
+                    ErrorHandling::ignoring(E_DEPRECATED, static function () use ($imagick, $pixel) {
                         $imagick->setImageOpacity($pixel->getColorValue(\Imagick::COLOR_ALPHA));
                     });
                 }
@@ -178,7 +178,6 @@ class Imagine extends AbstractImagine implements InfoProvider
     /**
      * Returns the palette corresponding to an \Imagick resource colorspace.
      *
-     * @param \Imagick $imagick
      *
      * @throws \Imagine\Exception\NotSupportedException
      *

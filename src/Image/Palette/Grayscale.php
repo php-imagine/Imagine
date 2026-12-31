@@ -35,7 +35,7 @@ class Grayscale implements PaletteInterface
     /**
      * @var \Imagine\Image\Palette\Color\Gray[]
      */
-    protected static $colors = array();
+    protected static $colors = [];
 
     public function __construct()
     {
@@ -59,7 +59,7 @@ class Grayscale implements PaletteInterface
      */
     public function pixelDefinition()
     {
-        return array(ColorInterface::COLOR_GRAY);
+        return [ColorInterface::COLOR_GRAY];
     }
 
     /**
@@ -146,9 +146,9 @@ class Grayscale implements PaletteInterface
         $max = $this->getChannelsMaxValue();
 
         return $this->color(
-            array(
+            [
                 min(max((int) round($color2->getGray() * $amount + $color1->getGray() * $amountComplement), 0), $max),
-            ),
+            ],
             min(max((int) round($color2->getAlpha() * $amount + $color1->getAlpha() * $amountComplement), 0), 100)
         );
     }

@@ -43,8 +43,6 @@ class Neighborhood implements FilterInterface
 
     /**
      * Initialize the instance.
-     *
-     * @param \Imagine\Utils\Matrix $matrix
      */
     public function __construct(Matrix $matrix)
     {
@@ -63,7 +61,7 @@ class Neighborhood implements FilterInterface
         // Therefore we first build an array, that holds the colors of the image.
         $width = $image->getSize()->getWidth();
         $height = $image->getSize()->getHeight();
-        $colors = array();
+        $colors = [];
 
         for ($y = 0; $y < $height; $y++) {
             for ($x = 0; $x < $width; $x++) {

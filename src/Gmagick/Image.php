@@ -60,10 +60,6 @@ final class Image extends AbstractImage implements InfoProvider
 
     /**
      * Constructs a new Image instance.
-     *
-     * @param \Gmagick $gmagick
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      */
     public function __construct(\Gmagick $gmagick, PaletteInterface $palette, MetadataBag $metadata)
     {
@@ -222,7 +218,7 @@ final class Image extends AbstractImage implements InfoProvider
         if ($alpha === 0) {
             return $this;
         }
-        if ($alpha < 100 && in_array(PaletteInterface::PALETTE_CMYK, array($this->palette->name(), $image->palette->name()), true)) {
+        if ($alpha < 100 && in_array(PaletteInterface::PALETTE_CMYK, [$this->palette->name(), $image->palette->name()], true)) {
             throw new NotSupportedException('The Gmagick driver doesn\'t support pasting CMYK images with alpha');
         }
         $pasteMe = $this->getGmagickToPaste($image);
@@ -260,7 +256,7 @@ final class Image extends AbstractImage implements InfoProvider
             throw new InvalidArgumentException('Unsupported filter type');
         }
         /** @var array<string, int> $supportedFilters */
-        static $supportedFilters = array(
+        static $supportedFilters = [
             ImageInterface::FILTER_UNDEFINED => \Gmagick::FILTER_UNDEFINED,
             ImageInterface::FILTER_BESSEL => \Gmagick::FILTER_BESSEL,
             ImageInterface::FILTER_BLACKMAN => \Gmagick::FILTER_BLACKMAN,
@@ -277,7 +273,7 @@ final class Image extends AbstractImage implements InfoProvider
             ImageInterface::FILTER_QUADRATIC => \Gmagick::FILTER_QUADRATIC,
             ImageInterface::FILTER_SINC => \Gmagick::FILTER_SINC,
             ImageInterface::FILTER_TRIANGLE => \Gmagick::FILTER_TRIANGLE,
-        );
+        ];
 
         if (!array_key_exists($filter, $supportedFilters)) {
             $filter = ImageInterface::FILTER_UNDEFINED;
@@ -318,7 +314,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Applies options before save or output.
      *
-     * @param \Gmagick $image
      * @param SaveOptions $options
      * @param string|null $path
      *
@@ -346,7 +341,7 @@ final class Image extends AbstractImage implements InfoProvider
                     if (!is_array($options['jpeg_sampling_factors']) || \count($options['jpeg_sampling_factors']) < 1) {
                         throw new InvalidArgumentException('jpeg_sampling_factors option should be an array of integers');
                     }
-                    $image->setSamplingFactors(array_map(function ($factor) {
+                    $image->setSamplingFactors(array_map(static function ($factor) {
                         return (int) $factor;
                     }, $options['jpeg_sampling_factors']));
                 }
@@ -369,9 +364,9 @@ final class Image extends AbstractImage implements InfoProvider
                 }
                 if (isset($options['png_compression_level']) || isset($options['png_compression_filter'])) {
                     // first digit: compression level (default: 7)
-                    $compression = isset($options['png_compression_level']) ? $options['png_compression_level'] * 10 : 70;
+                    $compression = ($options['png_compression_level'] ?? 7) * 10;
                     // second digit: compression filter (default: 5)
-                    $compression += isset($options['png_compression_filter']) ? $options['png_compression_filter'] : 5;
+                    $compression += $options['png_compression_filter'] ?? 5;
                     $image->setCompressionQuality($compression);
                 }
                 break;
@@ -413,7 +408,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::save()
      */
-    public function save($path = null, array $options = array())
+    public function save($path = null, array $options = [])
     {
         $path = $path === null ? $this->gmagick->getImageFilename() : $path;
 
@@ -429,7 +424,7 @@ final class Image extends AbstractImage implements InfoProvider
             $maxColors = static::getMaxColorsOption($options, $formatName);
             self::getAlphaChannelOption($options);
             $this->prepareOutput($options, $path);
-            $this->write($options, $path, $formatName, $maxColors, function (\Gmagick $gmagick) use ($path) {
+            $this->write($options, $path, $formatName, $maxColors, static function (\Gmagick $gmagick) use ($path) {
                 $gmagick->writeimage($path, true);
             });
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
@@ -477,7 +472,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::show()
      */
-    public function show($format, array $options = array())
+    public function show($format, array $options = [])
     {
         $formatInfo = static::getDriverInfo()->getSupportedFormats()->find($format);
         if ($formatInfo === null) {
@@ -498,14 +493,14 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ImageInterface::get()
      */
-    public function get($format, array $options = array())
+    public function get($format, array $options = [])
     {
         try {
             $options['format'] = $format;
             $maxColors = static::getMaxColorsOption($options, $format);
             self::getAlphaChannelOption($options);
             $this->prepareOutput($options);
-            $data = $this->write($options, null, strtolower($format), $maxColors, function (\Gmagick $gmagick) {
+            $data = $this->write($options, null, strtolower($format), $maxColors, static function (\Gmagick $gmagick) {
                 // getimagesblob() skips the frames before the current one
                 $gmagick->setimageindex(0);
 
@@ -526,7 +521,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Gets the lower-case name of the format of the image to be saved or output.
      *
-     * @param \Gmagick $image
      * @param SaveOptions $options
      * @param string|null $path
      *
@@ -561,7 +555,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function write(array $options, $path, $formatName, $maxColors, $writer)
     {
-        $copies = array();
+        $copies = [];
         try {
             $gmagick = $this->createGmagickWithoutAlphaChannel($options, $path);
             if ($gmagick === null) {
@@ -590,8 +584,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private static function getAlphaChannelOption(array $options)
     {
-        $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
-        if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
+        $alphaChannel = $options['alpha_channel'] ?? ImageInterface::ALPHACHANNEL_ALWAYS;
+        if (!in_array($alphaChannel, [ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO], true)) {
             throw new InvalidArgumentException('alpha_channel option should be one of the ImageInterface::ALPHACHANNEL_... constants');
         }
 
@@ -613,8 +607,8 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $alphaChannel = self::getAlphaChannelOption($options);
         // Frames of animations may rely on transparency to show the previous frames
-        $isAnimation = isset($options['animated']) && $options['animated'] === true;
-        if ($alphaChannel === ImageInterface::ALPHACHANNEL_ALWAYS || $isAnimation || !in_array($this->palette->name(), array(PaletteInterface::PALETTE_RGB, PaletteInterface::PALETTE_GRAYSCALE), true)) {
+        $isAnimation = ($options['animated'] ?? false) === true;
+        if ($alphaChannel === ImageInterface::ALPHACHANNEL_ALWAYS || $isAnimation || !in_array($this->palette->name(), [PaletteInterface::PALETTE_RGB, PaletteInterface::PALETTE_GRAYSCALE], true)) {
             return null;
         }
         if ($alphaChannel === ImageInterface::ALPHACHANNEL_AUTO && !$this->isOpaque($this->gmagick)) {
@@ -661,7 +655,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Creates a copy of an image, with a reduced number of colors (the colors of the image in memory must not be reduced).
      *
-     * @param \Gmagick $gmagick
      * @param int $maxColors
      * @param string $formatName
      *
@@ -695,7 +688,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Checks whether every pixel of every frame is opaque.
      *
-     * @param \Gmagick $gmagick
      *
      * @throws \Imagine\Exception\NotSupportedException
      * @throws \GmagickException
@@ -732,7 +724,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getAnimationLoops(array $options)
     {
-        return isset($options['animated'], $options['animated.loops']) && $options['animated'] === true ? (int) $options['animated.loops'] : 0;
+        return ($options['animated'] ?? false) === true ? (int) ($options['animated.loops'] ?? 0) : 0;
     }
 
     /**
@@ -743,7 +735,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function prepareOutput(array $options, $path = null)
     {
-        if (isset($options['animated']) && $options['animated'] === true) {
+        if (($options['animated'] ?? false) === true) {
             if (isset($options['format'])) {
                 $format = $options['format'];
             } else {
@@ -751,8 +743,8 @@ final class Image extends AbstractImage implements InfoProvider
                 $extension = pathinfo((string) $path, \PATHINFO_EXTENSION);
                 $format = Format::get($extension) === null ? Format::ID_GIF : $extension;
             }
-            $delay = isset($options['animated.delay']) ? $options['animated.delay'] : null;
-            $loops = isset($options['animated.loops']) ? $options['animated.loops'] : 0;
+            $delay = $options['animated.delay'] ?? null;
+            $loops = $options['animated.loops'] ?? 0;
 
             $options['flatten'] = false;
 
@@ -763,7 +755,7 @@ final class Image extends AbstractImage implements InfoProvider
         $this->applyImageOptions($this->gmagick, $options, $path);
 
         // flatten only if image has multiple layers
-        if ((!isset($options['flatten']) || $options['flatten'] === true) && $this->layers()->count() > 1) {
+        if (($options['flatten'] ?? true) === true && $this->layers()->count() > 1) {
             $this->flatten();
         }
         if (isset($options['format'])) {
@@ -781,7 +773,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyNormalOrientation()
     {
-        if (!in_array($this->metadata()->get('ifd0.Orientation'), array(1, '1'), true)) {
+        if (!in_array($this->metadata()->get('ifd0.Orientation'), [1, '1'], true)) {
             return;
         }
         try {
@@ -1004,7 +996,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Fill the image with colors that can't be represented in PAM images (like CMYK colors).
      *
-     * @param \Imagine\Image\Fill\FillInterface $fill
      *
      * @throws \GmagickException
      *
@@ -1059,7 +1050,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         $image = $this;
 
-        return array_map(function (\GmagickPixel $pixel) use ($image) {
+        return array_map(static function (\GmagickPixel $pixel) use ($image) {
             return $image->pixelToColor($pixel);
         }, $pixels);
     }
@@ -1101,7 +1092,6 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * Note : this method is public for PHP 5.3 compatibility
      *
-     * @param \GmagickPixel $pixel
      *
      * @throws \Imagine\Exception\InvalidArgumentException In case a unknown color is requested
      *
@@ -1110,7 +1100,7 @@ final class Image extends AbstractImage implements InfoProvider
     public function pixelToColor(\GmagickPixel $pixel)
     {
         /** @var array<string, int> $colorMapping */
-        static $colorMapping = array(
+        static $colorMapping = [
             ColorInterface::COLOR_RED => \Gmagick::COLOR_RED,
             ColorInterface::COLOR_GREEN => \Gmagick::COLOR_GREEN,
             ColorInterface::COLOR_BLUE => \Gmagick::COLOR_BLUE,
@@ -1120,7 +1110,7 @@ final class Image extends AbstractImage implements InfoProvider
             ColorInterface::COLOR_KEYLINE => \Gmagick::COLOR_BLACK,
             // There is no gray component in \Gmagick, let's use one of the RGB comp
             ColorInterface::COLOR_GRAY => \Gmagick::COLOR_RED,
-        );
+        ];
 
         $alpha = null;
         if ($this->palette->supportsAlpha()) {
@@ -1140,7 +1130,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         $multiplier = $this->palette()->getChannelsMaxValue();
 
-        return $this->palette->color(array_map(function ($color) use ($multiplier, $pixel, $colorMapping) {
+        return $this->palette->color(array_map(static function ($color) use ($multiplier, $pixel, $colorMapping) {
             if (!isset($colorMapping[$color])) {
                 throw new InvalidArgumentException(sprintf('Color %s is not mapped in Gmagick', $color));
             }
@@ -1171,12 +1161,12 @@ final class Image extends AbstractImage implements InfoProvider
     public function interlace($scheme)
     {
         /** @var array<string, int> $supportedInterlaceSchemes */
-        static $supportedInterlaceSchemes = array(
+        static $supportedInterlaceSchemes = [
             ImageInterface::INTERLACE_NONE => \Gmagick::INTERLACE_NO,
             ImageInterface::INTERLACE_LINE => \Gmagick::INTERLACE_LINE,
             ImageInterface::INTERLACE_PLANE => \Gmagick::INTERLACE_PLANE,
             ImageInterface::INTERLACE_PARTITION => \Gmagick::INTERLACE_PARTITION,
-        );
+        ];
 
         if (!array_key_exists($scheme, $supportedInterlaceSchemes)) {
             throw new InvalidArgumentException('Unsupported interlace type');
@@ -1257,7 +1247,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Get the Gmagick instance to be pasted into this image: it's a new instance if the colors have to be converted to our color profile.
      *
-     * @param \Imagine\Gmagick\Image $image
      *
      * @return \Gmagick
      */
@@ -1297,8 +1286,6 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param \Gmagick $gmagick
-     *
      * @return string empty string if the image doesn't have a color profile
      */
     private static function getEmbeddedColorProfile(\Gmagick $gmagick)
@@ -1328,8 +1315,6 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     *
      * @return \GmagickPixel
      */
     private function getColor(ColorInterface $color)
@@ -1342,8 +1327,6 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @internal
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
-     *
      * @return \GmagickPixel
      */
     public static function createPixel(ColorInterface $color)
@@ -1355,8 +1338,6 @@ final class Image extends AbstractImage implements InfoProvider
      * Get the GraphicsMagick representation of a color.
      *
      * @internal
-     *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @return string
      */
@@ -1376,7 +1357,6 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @internal
      *
-     * @param \Gmagick $gmagick
      * @param int $alpha from 0 to 100
      *
      * @throws \GmagickException
@@ -1395,7 +1375,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Sets colorspace and image type, assigns the palette.
      *
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
      *
      * @throws \Imagine\Exception\InvalidArgumentException
      *
@@ -1418,10 +1397,10 @@ final class Image extends AbstractImage implements InfoProvider
     private static function getColorspaceMapping()
     {
         if (self::$colorspaceMapping === null) {
-            $csm = array(
+            $csm = [
                 PaletteInterface::PALETTE_CMYK => \Gmagick::COLORSPACE_CMYK,
                 PaletteInterface::PALETTE_RGB => \Gmagick::COLORSPACE_RGB,
-            );
+            ];
             if (defined('Gmagick::COLORSPACE_GRAY')) {
                 $csm[PaletteInterface::PALETTE_GRAYSCALE] = \Gmagick::COLORSPACE_GRAY;
             }
@@ -1442,7 +1421,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_GMAGICK, $this, $initialKey);
         if (!$layers instanceof Layers) {
-            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Layers', get_class($layers)));
+            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, Layers::class, get_class($layers)));
         }
 
         return $layers;

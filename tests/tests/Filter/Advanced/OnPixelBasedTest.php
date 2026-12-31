@@ -22,7 +22,6 @@ class OnPixelBasedTest extends FilterTestCase
     /**
      * @dataProvider getDataSet
      *
-     * @param Box $size
      * @param mixed $expectedVisitedCoordinates
      */
     public function testEachPixelIsVisited(Box $size, $expectedVisitedCoordinates)
@@ -31,7 +30,7 @@ class OnPixelBasedTest extends FilterTestCase
         $imageWidth = $size->getWidth();
         $imageHeight = $size->getHeight();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(\Imagine\Image\BoxInterface::class)->getMock();
         $size
             ->expects($this->exactly(1))
             ->method('getHeight')
@@ -50,8 +49,8 @@ class OnPixelBasedTest extends FilterTestCase
             ->will($this->returnValue($size))
         ;
 
-        $visitedCoordinates = array();
-        $filter = new OnPixelBased(function (ImageInterface $image, Point $point) use (&$visitedCoordinates) {
+        $visitedCoordinates = [];
+        $filter = new OnPixelBased(static function (ImageInterface $image, Point $point) use (&$visitedCoordinates) {
             $visitedCoordinates[] = $point->getX() . ',' . $point->getY();
         });
 
@@ -66,10 +65,10 @@ class OnPixelBasedTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Box(1, 3), array('0,0', '0,1', '0,2')),
-            array(new Box(3, 3), array('0,0', '1,0', '2,0', '0,1', '1,1', '2,1', '0,2', '1,2', '2,2')),
-            array(new Box(3, 2), array('0,0', '1,0', '2,0', '0,1', '1,1', '2,1')),
-        );
+        return [
+            [new Box(1, 3), ['0,0', '0,1', '0,2']],
+            [new Box(3, 3), ['0,0', '1,0', '2,0', '0,1', '1,1', '2,1', '0,2', '1,2', '2,2']],
+            [new Box(3, 2), ['0,0', '1,0', '2,0', '0,1', '1,1', '2,1']],
+        ];
     }
 }

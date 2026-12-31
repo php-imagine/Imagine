@@ -28,7 +28,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testGetPalette()
     {
-        $this->assertInstanceOf('Imagine\Image\Palette\PaletteInterface', $this->getColor()->getPalette());
+        $this->assertInstanceOf(\Imagine\Image\Palette\PaletteInterface::class, $this->getColor()->getPalette());
     }
 
     /**
@@ -39,7 +39,7 @@ abstract class AbstractColorTest extends ImagineTestCase
      */
     public function testGetvalue($expected, $color)
     {
-        $data = array();
+        $data = [];
 
         foreach ($color->getPalette()->pixelDefinition() as $component) {
             $data[$component] = $color->getValue($component);
@@ -71,7 +71,7 @@ abstract class AbstractColorTest extends ImagineTestCase
     {
         $color = $this->getColor();
 
-        $data = array();
+        $data = [];
 
         foreach ($color->getPalette()->pixelDefinition() as $component) {
             $data[$component] = $color->getValue($component);
@@ -88,7 +88,7 @@ abstract class AbstractColorTest extends ImagineTestCase
     {
         $color = $this->getColor();
 
-        $data = array();
+        $data = [];
 
         foreach ($color->getPalette()->pixelDefinition() as $component) {
             $data[$component] = $color->getValue($component);

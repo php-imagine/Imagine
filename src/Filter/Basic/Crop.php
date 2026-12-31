@@ -33,9 +33,6 @@ class Crop implements FilterInterface
 
     /**
      * Constructs a Crop filter with given x, y, coordinates and crop width and height values.
-     *
-     * @param \Imagine\Image\PointInterface $start
-     * @param \Imagine\Image\BoxInterface $size
      */
     public function __construct(PointInterface $start, BoxInterface $size)
     {

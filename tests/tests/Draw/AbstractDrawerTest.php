@@ -29,19 +29,19 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
 
     public function thicknessProvider()
     {
-        return array(
-            array(0),
-            array(1),
-            array(4),
-        );
+        return [
+            [0],
+            [1],
+            [4],
+        ];
     }
 
     public function thicknessAndFillProvider()
     {
-        $result = array();
+        $result = [];
         foreach ($this->thicknessProvider() as $thicknessData) {
-            $result[] = array_merge($thicknessData, array(false));
-            $result[] = array_merge($thicknessData, array(true));
+            $result[] = array_merge($thicknessData, [false]);
+            $result[] = array_merge($thicknessData, [true]);
         }
 
         return $result;
@@ -145,7 +145,6 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     /**
      * @dataProvider thicknessProvider
      *
-     * @param bool $fill
      * @param mixed $thickness
      */
     public function testLine($thickness)
@@ -200,15 +199,15 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         $palette = new RGB();
         $imagine = $this->getImagine();
         $color = $palette->color('f00', 50);
-        $points = array(new Point(1, 1), new Point(5, 5));
-        $cases = array(
+        $points = [new Point(1, 1), new Point(5, 5)];
+        $cases = [
             // On opaque images the color is blended
-            array($palette->color('00f'), $palette->color(array(128, 0, 127))),
+            [$palette->color('00f'), $palette->color([128, 0, 127])],
             // On transparent images the color is kept
-            array($palette->color('00f', 0), $color),
-        );
+            [$palette->color('00f', 0), $color],
+        ];
         foreach ($cases as $case) {
-            list($background, $expected) = $case;
+            [$background, $expected] = $case;
             $image = $imagine->create(new Box(10, 10), $background);
             $image->draw()
                 ->dot($points[0], $color)
@@ -254,11 +253,11 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         $fill01 = $fill ? 1 : 0;
         $drawer = $image->draw();
         $this->assertSame($drawer, $drawer->polygon(
-            array(
+            [
                 new Point($size->getWidth() / 2, 5),
                 new Point($size->getWidth() - 5, $size->getHeight() - 5),
                 new Point(5, $size->getHeight() - 5),
-            ),
+            ],
             $this->getColor('f00'),
             $fill,
             $thickness
@@ -272,11 +271,11 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     {
         $image = $this->getImagine()->create(new Box(25, 25), $this->getColor('fff'));
         $image->draw()->polygon(
-            array(
+            [
                 'top' => new Point(12, 5),
                 'right' => new Point(20, 20),
                 'left' => new Point(5, 20),
-            ),
+            ],
             $this->getColor('f00'),
             true
         );
@@ -287,7 +286,7 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     public function testText()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $imagine = $this->getImagine();
         $image = $imagine->create(new Box(60, 60), $this->getColor('fff'));
@@ -323,7 +322,7 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     public function testText2()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $path = IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf';
         $black = $this->getColor('000');

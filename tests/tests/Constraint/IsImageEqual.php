@@ -39,7 +39,7 @@ class IsImageEqual extends Constraint
     /**
      * @var array
      */
-    private $calculatedDeltas = array();
+    private $calculatedDeltas = [];
 
     /**
      * @var float
@@ -54,7 +54,6 @@ class IsImageEqual extends Constraint
     /**
      * @param \Imagine\Image\ImageInterface|string $expected
      * @param float $delta
-     * @param \Imagine\Image\ImagineInterface|null $imagine
      * @param int $buckets
      *
      * @throws \InvalidArgumentException
@@ -68,7 +67,7 @@ class IsImageEqual extends Constraint
             $expected = $this->imagine->open($expected);
         }
         if (!($expected instanceof ImageInterface)) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\ImageInterface');
+            throw InvalidArgumentFactory::create(1, ImageInterface::class);
         }
 
         if (!is_numeric($delta)) {
@@ -132,8 +131,6 @@ class IsImageEqual extends Constraint
     }
 
     /**
-     * @param \Imagine\Image\ImageInterface $image
-     *
      * @return array
      */
     private function normalize(ImageInterface $image)
@@ -146,7 +143,7 @@ class IsImageEqual extends Constraint
         $red =
         $green =
         $blue =
-        $alpha = array();
+        $alpha = [];
 
         for ($i = 1; $i <= $this->buckets; $i++) {
             $range = new Range(($i - 1) * $step, $i * $step);
@@ -182,16 +179,16 @@ class IsImageEqual extends Constraint
 
         $total = $image->getSize()->square();
 
-        $callback = function (Bucket $bucket) use ($total) {
+        $callback = static function (Bucket $bucket) use ($total) {
             return count($bucket) / $total;
         };
 
-        return array(
+        return [
             array_map($callback, $red),
             array_map($callback, $green),
             array_map($callback, $blue),
             array_map($callback, $alpha),
-        );
+        ];
     }
 
     /**
@@ -207,7 +204,7 @@ class IsImageEqual extends Constraint
                 $other = $this->imagine->open($other);
             }
             if (!$other instanceof ImageInterface) {
-                throw InvalidArgumentFactory::create(1, 'Imagine\Image\ImageInterface');
+                throw InvalidArgumentFactory::create(1, ImageInterface::class);
             }
             $this->calculatedDeltas[$otherKey] = $this->calculateDelta($other);
         }
@@ -231,14 +228,12 @@ class IsImageEqual extends Constraint
     }
 
     /**
-     * @param \Imagine\Image\ImageInterface $other
-     *
      * @return float
      */
     private function calculateDelta(ImageInterface $other)
     {
-        list($currentRed, $currentGreen, $currentBlue, $currentAlpha) = $this->normalize($this->expectedImage);
-        list($otherRed, $otherGreen, $otherBlue, $otherAlpha) = $this->normalize($other);
+        [$currentRed, $currentGreen, $currentBlue, $currentAlpha] = $this->normalize($this->expectedImage);
+        [$otherRed, $otherGreen, $otherBlue, $otherAlpha] = $this->normalize($other);
         $total = 0.0;
         foreach ($currentRed as $bucket => $count) {
             $total += abs($count - $otherRed[$bucket]);

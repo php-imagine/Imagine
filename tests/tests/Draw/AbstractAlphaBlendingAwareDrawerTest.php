@@ -44,7 +44,7 @@ abstract class AbstractAlphaBlendingAwareDrawerTest extends ImagineTestCase impl
     public function testSettingValue()
     {
         $drawer = $this->getImagine()->create(new Box(1, 1))->draw();
-        $this->assertInstanceOf('Imagine\Draw\AlphaBlendingAwareDrawerInterface', $drawer);
+        $this->assertInstanceOf(AlphaBlendingAwareDrawerInterface::class, $drawer);
         /** @var \Imagine\Draw\AlphaBlendingAwareDrawerInterface $drawer */
         $originalValue = $drawer->getAlphaBlending();
         $this->assertPHPType('boolean', $originalValue, 'getAlphaBlending() should return a boolean');

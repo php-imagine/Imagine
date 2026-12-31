@@ -39,14 +39,14 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function testImagesShouldBeTheOnesOfTheDriver()
     {
         $layers = $this->getImagine()->create(new Box(1, 1))->layers();
-        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory = $this->getMockBuilder(\Imagine\Factory\ClassFactoryInterface::class)->getMock();
         $classFactory
             ->expects($this->any())
             ->method('createImage')
-            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\ImageInterface')->getMock()))
+            ->will($this->returnValue($this->getMockBuilder(ImageInterface::class)->getMock()))
         ;
         $layers->setClassFactory($classFactory);
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $layers->get(0);
     }
 
@@ -57,7 +57,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         foreach ($image->layers() as $layer) {
             $layer
                 ->draw()
-                ->polygon(array(new Point(0, 0), new Point(0, 20), new Point(20, 20), new Point(20, 0)), $palette->color('#FF0000'), true);
+                ->polygon([new Point(0, 0), new Point(0, 20), new Point(20, 20), new Point(20, 0)], $palette->color('#FF0000'), true);
         }
         $image->layers()->merge();
 
@@ -164,12 +164,12 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $firstImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $secondImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
 
         $layers = $firstImage->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[$offset] = $secondImage;
     }
@@ -186,12 +186,12 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException');
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class);
         $firstImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $secondImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
 
         $layers = $firstImage->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[$offset] = $secondImage;
     }
@@ -199,7 +199,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function testCoalesceAnimatedImage()
     {
         try {
-            $this->getDriverInfo()->requireFeature(array(Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS));
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
@@ -237,7 +237,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function testSaveAnimationWithModifiedFrames()
     {
         try {
-            $this->getDriverInfo()->requireFeature(array(Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS));
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
@@ -245,7 +245,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif';
         $filename = $this->getTemporaryFilename('.gif');
 
-        $imagine->open($source)->save($filename, array('animated' => true));
+        $imagine->open($source)->save($filename, ['animated' => true]);
         $this->assertCount(3, $imagine->open($filename)->layers());
 
         $image = $imagine->open($source);
@@ -253,8 +253,8 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         foreach ($image->layers() as $frame) {
             $frame->resize(new Box(121, 124));
         }
-        $image->save($filename, array('animated' => true));
-        $saved = array($imagine->open($filename), $imagine->load($image->get('gif', array('animated' => true))));
+        $image->save($filename, ['animated' => true]);
+        $saved = [$imagine->open($filename), $imagine->load($image->get('gif', ['animated' => true]))];
         foreach ($saved as $animation) {
             $this->assertCount(3, $animation->layers());
             foreach ($animation->layers() as $frame) {
@@ -266,13 +266,13 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function testAnimateEmpty()
     {
         try {
-            $this->getDriverInfo()->requireFeature(array(Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_ADDLAYERSTOEMPTYIMAGE));
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_ADDLAYERSTOEMPTYIMAGE]);
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
         $image = $this->getImage();
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
@@ -280,9 +280,9 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
 
         $target = $this->getTemporaryFilename('.gif');
 
-        $image->save($target, array(
+        $image->save($target, [
             'animated' => true,
-        ));
+        ]);
     }
 
     /**
@@ -300,28 +300,28 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         }
         $image = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/blue.gif');
 
         $target = $this->getTemporaryFilename("delay={$delay}-loops={$loops}.gif");
 
-        $image->save($target, array(
+        $image->save($target, [
             'animated' => true,
             'animated.delay' => $delay,
             'animated.loops' => $loops,
-        ));
+        ]);
     }
 
     public function provideAnimationParameters()
     {
-        return array(
-            array(0, 0),
-            array(500, 0),
-            array(0, 10),
-            array(5000, 10),
-        );
+        return [
+            [0, 0],
+            [500, 0],
+            [0, 10],
+            [5000, 10],
+        ];
     }
 
     /**
@@ -337,7 +337,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $options = array('animated' => true);
+        $options = ['animated' => true];
         if ($loops !== null) {
             $options['animated.loops'] = $loops;
         }
@@ -354,14 +354,14 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function provideAnimationLoops()
     {
         // A GIF file contains the number of repetitions after the first time the animation is played (0 means infinite)
-        return array(
-            array(null, 0),
-            array(0, 0),
-            array(1, null),
-            array(2, 1),
-            array(3, 2),
-            array(10, 9),
-        );
+        return [
+            [null, 0],
+            [0, 0],
+            [1, null],
+            [2, 1],
+            [3, 2],
+            [10, 9],
+        ];
     }
 
     /**
@@ -379,19 +379,19 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.' . $extension);
         // The libraries would save only the first frame, or one file for every frame
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
-        $image->save($filename, array('animated' => true));
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
+        $image->save($filename, ['animated' => true]);
     }
 
     public function provideExtensionsOfFormatsThatCantBeAnimated()
     {
-        return array(
-            array('png'),
-            array('PNG'),
-            array('jpg'),
-            array('jpeg'),
-            array('bmp'),
-        );
+        return [
+            ['png'],
+            ['PNG'],
+            ['jpg'],
+            ['jpeg'],
+            ['bmp'],
+        ];
     }
 
     /**
@@ -407,7 +407,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
             $this->markTestSkipped($x->getMessage());
         }
         $filename = $this->getTemporaryFilename($suffix);
-        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, array('animated' => true));
+        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, ['animated' => true]);
         $data = file_get_contents($filename);
         $this->assertSame('GIF89a', substr($data, 0, 6));
         $this->assertCount(3, $this->getImagine()->load($data)->layers());
@@ -415,13 +415,13 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
 
     public function provideExtensionsOfAnimatedGifs()
     {
-        return array(
-            array('.gif'),
-            array('.GIF'),
+        return [
+            ['.gif'],
+            ['.GIF'],
             // The format is unknown: the libraries save the image in the format of its frames
-            array('.unknownextension'),
-            array(''),
-        );
+            ['.unknownextension'],
+            [''],
+        ];
     }
 
     /**
@@ -437,49 +437,49 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/blue.gif');
 
         $target = $this->getTemporaryFilename("delay={$delay}-loops={$loops}.gif");
 
-        $image->save($target, array(
+        $image->save($target, [
             'animated' => true,
             'animated.delay' => $delay,
             'animated.loops' => $loops,
-        ));
+        ]);
     }
 
     public function provideWrongAnimationParameters()
     {
-        return array(
-            array(-1, 0),
-            array(500, -1),
-            array(-1, 10),
-            array(0, -1),
-        );
+        return [
+            [-1, 0],
+            [500, -1],
+            [-1, 10],
+            [0, -1],
+        ];
     }
 
     public function provideInvalidArguments()
     {
-        return array(
-            array('lambda'),
-            array('0'),
-            array('1'),
-            array(1.0),
-        );
+        return [
+            ['lambda'],
+            ['0'],
+            ['1'],
+            [1.0],
+        ];
     }
 
     public function provideOutOfBoundsArguments()
     {
-        return array(
-            array(-1),
-            array(2),
-        );
+        return [
+            [-1],
+            [2],
+        ];
     }
 
     /**

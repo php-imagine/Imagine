@@ -36,7 +36,7 @@ class CMYK implements PaletteInterface
     /**
      * @var \Imagine\Image\Palette\Color\CMYK[]
      */
-    private static $colors = array();
+    private static $colors = [];
 
     public function __construct()
     {
@@ -60,12 +60,12 @@ class CMYK implements PaletteInterface
      */
     public function pixelDefinition()
     {
-        return array(
+        return [
             ColorInterface::COLOR_CYAN,
             ColorInterface::COLOR_MAGENTA,
             ColorInterface::COLOR_YELLOW,
             ColorInterface::COLOR_KEYLINE,
-        );
+        ];
     }
 
     /**
@@ -125,12 +125,12 @@ class CMYK implements PaletteInterface
         $amountComplement = 1 - $amount;
         $max = $this->getChannelsMaxValue();
 
-        return $this->color(array(
+        return $this->color([
             min(max((int) round($color2->getCyan() * $amount + $color1->getCyan() * $amountComplement), 0), $max),
             min(max((int) round($color2->getMagenta() * $amount + $color1->getMagenta() * $amountComplement), 0), $max),
             min(max((int) round($color2->getYellow() * $amount + $color1->getYellow() * $amountComplement), 0), $max),
             min(max((int) round($color2->getKeyline() * $amount + $color1->getKeyline() * $amountComplement), 0), $max),
-        ));
+        ]);
     }
 
     /**

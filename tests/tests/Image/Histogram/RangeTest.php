@@ -35,17 +35,17 @@ class RangeTest extends ImagineTestCase
 
     public function getExpectedResultsAndValues()
     {
-        return array(
-            array(true, 12),
-            array(true, 0),
-            array(false, 128),
-            array(false, 63),
-        );
+        return [
+            [true, 12],
+            [true, 0],
+            [false, 128],
+            [false, 63],
+        ];
     }
 
     public function testShouldThrowExceptionIfEndIsSmallerThanStart()
     {
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException');
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class);
         new Range($this->end, $this->start);
     }
 }

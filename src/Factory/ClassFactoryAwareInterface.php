@@ -10,7 +10,6 @@ interface ClassFactoryAwareInterface
     /**
      * Set the class factory instance to be used.
      *
-     * @param \Imagine\Factory\ClassFactoryInterface $classFactory
      *
      * @return $this
      */

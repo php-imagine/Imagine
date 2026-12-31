@@ -25,7 +25,7 @@ abstract class MetadataReaderTestCase extends ImagineTestCase
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg';
         $metadata = $this->getReader()->readFile($source);
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
         $this->assertEquals(realpath($source), $metadata['filepath']);
         $this->assertEquals($source, $metadata['uri']);
     }
@@ -34,7 +34,7 @@ abstract class MetadataReaderTestCase extends ImagineTestCase
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/trans.png';
         $metadata = $this->getReader()->readFile($source);
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
         $this->assertEquals(realpath($source), $metadata['filepath']);
         $this->assertEquals($source, $metadata['uri']);
     }
@@ -43,14 +43,14 @@ abstract class MetadataReaderTestCase extends ImagineTestCase
     {
         $source = self::getTestWebserverUrl(self::HTTP_IMAGE_PATH);
         $metadata = $this->getReader()->readFile($source);
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
         $this->assertFalse(isset($metadata['filepath']));
         $this->assertEquals($source, $metadata['uri']);
     }
 
     public function testReadFromInvalidFileThrowsAnException()
     {
-        $this->isGoingToThrowException('Imagine\Exception\NotFoundException', 'File /path/to/no/file does not exist.');
+        $this->isGoingToThrowException(\Imagine\Exception\NotFoundException::class, 'File /path/to/no/file does not exist.');
         $this->getReader()->readFile('/path/to/no/file');
     }
 
@@ -58,13 +58,13 @@ abstract class MetadataReaderTestCase extends ImagineTestCase
     {
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg';
         $metadata = $this->getReader()->readData(file_get_contents($source));
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
     }
 
     public function testReadFromInvalidDataDoesNotThrowException()
     {
         $metadata = $this->getReader()->readData('this is nonsense');
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
     }
 
     public function testReadFromStream()
@@ -72,15 +72,15 @@ abstract class MetadataReaderTestCase extends ImagineTestCase
         $source = IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg';
         $resource = fopen($source, 'r');
         $metadata = $this->getReader()->readStream($resource);
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
         $this->assertEquals(realpath($source), $metadata['filepath']);
         $this->assertEquals($source, $metadata['uri']);
     }
 
     public function testReadFromInvalidStreamThrowsAnException()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Invalid resource provided.');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Invalid resource provided.');
         $metadata = $this->getReader()->readStream(false);
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $metadata);
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $metadata);
     }
 }

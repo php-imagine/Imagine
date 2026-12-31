@@ -161,8 +161,6 @@ class Imagine extends AbstractImagine implements InfoProvider
 
     /**
      * @param resource|\GdImage $resource
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -176,7 +174,7 @@ class Imagine extends AbstractImagine implements InfoProvider
                     throw new RuntimeException('Could not convert a palette based image to true color');
                 }
             } else {
-                list($width, $height) = array(imagesx($resource), imagesy($resource));
+                [$width, $height] = [imagesx($resource), imagesy($resource)];
 
                 // create transparent truecolor canvas
                 $truecolor = imagecreatetruecolor($width, $height);
@@ -214,7 +212,6 @@ class Imagine extends AbstractImagine implements InfoProvider
 
     /**
      * @param string $string
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      *
      * @throws \Imagine\Exception\RuntimeException
      *
@@ -254,7 +251,7 @@ class Imagine extends AbstractImagine implements InfoProvider
      */
     private function createImageFromString(&$string)
     {
-        $size = ErrorHandling::ignoring(-1, function () use (&$string) {
+        $size = ErrorHandling::ignoring(-1, static function () use (&$string) {
             return getimagesizefromstring($string);
         });
         if (is_array($size) && $size[0] > 0 && $size[1] > 0) {

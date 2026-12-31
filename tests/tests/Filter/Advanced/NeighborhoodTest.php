@@ -34,14 +34,14 @@ class NeighborhoodTest extends FilterTestCase
 
     public function dataProviderForTestDoesNotRunOutOfBoundAndCalculatesCorrectColors()
     {
-        $tests = array();
+        $tests = [];
         {
             $rgb = new RGB();
-            $matrix = new Matrix(3, 3, array(
+            $matrix = new Matrix(3, 3, [
                 0, 1, 0,
                 1, -4, 1,
                 0, 1, 0,
-            ));
+            ]);
 
             $image = $this->getImage();
             $image
@@ -51,16 +51,16 @@ class NeighborhoodTest extends FilterTestCase
             ;
 
             $drawer = $this->getDrawer();
-            $expectedDraw = new Matrix(3, 3, array(
-                array(168, 36, 255), array(0, 0, 0), array(197, 255, 255),
-                array(180, 136, 0), array(0, 0, 0), array(86, 255, 56),
-                array(0, 0, 16), array(195, 251, 58), array(0, 0, 0),
-            ));
+            $expectedDraw = new Matrix(3, 3, [
+                [168, 36, 255], [0, 0, 0], [197, 255, 255],
+                [180, 136, 0], [0, 0, 0], [86, 255, 56],
+                [0, 0, 16], [195, 251, 58], [0, 0, 0],
+            ]);
 
-            $calls = array();
+            $calls = [];
             for ($y = 0; $y < 3; $y++) {
                 for ($x = 0; $x < 3; $x++) {
-                    $calls[] = array(new Point($x + 1, $y + 1), $rgb->color($expectedDraw->getElementAt($x, $y)));
+                    $calls[] = [new Point($x + 1, $y + 1), $rgb->color($expectedDraw->getElementAt($x, $y))];
                 }
             }
 
@@ -70,7 +70,7 @@ class NeighborhoodTest extends FilterTestCase
             ;
 
             $invocationMocker = call_user_func_array(
-                array($invocationMocker, 'withConsecutive'),
+                [$invocationMocker, 'withConsecutive'],
                 $calls
             );
 
@@ -80,7 +80,7 @@ class NeighborhoodTest extends FilterTestCase
                 ->will($this->returnValue($drawer))
             ;
 
-            $tests[] = array($matrix, $image);
+            $tests[] = [$matrix, $image];
         }
 
         return $tests;
@@ -95,13 +95,13 @@ class NeighborhoodTest extends FilterTestCase
     {
         $rgb = new RGB();
 
-        $tmpMatrix = new Matrix(5, 5, array(
-            array(12, 12, 42), array(24, 23, 32), array(75, 35, 81), array(43, 98, 128), array(98, 244, 200),
-            array(205, 215, 55), array(34, 85, 12), array(53, 74, 99), array(1, 2, 3), array(99, 99, 124),
-            array(45, 98, 156), array(22, 64, 159), array(65, 155, 99), array(6, 4, 66), array(22, 55, 144),
-            array(66, 42, 67), array(124, 54, 86), array(12, 21, 64), array(22, 63, 74), array(1, 5, 7),
-            array(53, 123, 54), array(160, 80, 70), array(32, 63, 55), array(43, 43, 63), array(254, 235, 122),
-        ));
+        $tmpMatrix = new Matrix(5, 5, [
+            [12, 12, 42], [24, 23, 32], [75, 35, 81], [43, 98, 128], [98, 244, 200],
+            [205, 215, 55], [34, 85, 12], [53, 74, 99], [1, 2, 3], [99, 99, 124],
+            [45, 98, 156], [22, 64, 159], [65, 155, 99], [6, 4, 66], [22, 55, 144],
+            [66, 42, 67], [124, 54, 86], [12, 21, 64], [22, 63, 74], [1, 5, 7],
+            [53, 123, 54], [160, 80, 70], [32, 63, 55], [43, 43, 63], [254, 235, 122],
+        ]);
 
         $image = parent::getImage();
 
@@ -111,15 +111,15 @@ class NeighborhoodTest extends FilterTestCase
             ->will($this->returnValue(new Box(5, 5)))
         ;
 
-        $calls = array();
-        $returns = array();
+        $calls = [];
+        $returns = [];
         for ($y = 0; $y < 5; $y++) {
             for ($x = 0; $x < 5; $x++) {
                 $element = $tmpMatrix->getElementAt($x, $y);
 
                 $color = $rgb->color($element);
 
-                $calls[] = array(new Point($x, $y));
+                $calls[] = [new Point($x, $y)];
                 $returns[] = $this->returnValue($color);
             }
         }
@@ -130,12 +130,12 @@ class NeighborhoodTest extends FilterTestCase
         ;
 
         $invocationMocker = call_user_func_array(
-            array($invocationMocker, 'withConsecutive'),
+            [$invocationMocker, 'withConsecutive'],
             $calls
         );
 
         $invocationMocker = call_user_func_array(
-            array($invocationMocker, 'willReturnOnConsecutiveCalls'),
+            [$invocationMocker, 'willReturnOnConsecutiveCalls'],
             $returns
         );
 

@@ -24,7 +24,7 @@ class WebOptimizationTest extends FilterTestCase
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())
@@ -41,16 +41,16 @@ class WebOptimizationTest extends FilterTestCase
     {
         $image = $this->getImage();
         $result = '/path/to/ploum';
-        $path = function (ImageInterface $image) use ($result) { return $result; };
-        $filter = new WebOptimization($path, array(
+        $path = static function (ImageInterface $image) use ($result) { return $result; };
+        $filter = new WebOptimization($path, [
             'custom-option' => 'custom-value',
             'resolution-y' => 100,
-        ));
+        ]);
         $capturedOptions = null;
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())
@@ -60,7 +60,7 @@ class WebOptimizationTest extends FilterTestCase
         $image->expects($this->once())
             ->method('save')
             ->with($this->equalTo($result), $this->isType('array'))
-            ->will($this->returnCallback(function ($path, $options) use (&$capturedOptions, $image) {
+            ->will($this->returnCallback(static function ($path, $options) use (&$capturedOptions, $image) {
                 $capturedOptions = $options;
 
                 return $image;
@@ -79,15 +79,15 @@ class WebOptimizationTest extends FilterTestCase
     {
         $image = $this->getImage();
         $path = '/path/to/dest';
-        $filter = new WebOptimization($path, array(
+        $filter = new WebOptimization($path, [
             'custom-option' => 'custom-value',
             'resolution-y' => 100,
-        ));
+        ]);
         $capturedOptions = null;
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())
@@ -97,7 +97,7 @@ class WebOptimizationTest extends FilterTestCase
         $image->expects($this->once())
             ->method('save')
             ->with($this->equalTo($path), $this->isType('array'))
-            ->will($this->returnCallback(function ($path, $options) use (&$capturedOptions, $image) {
+            ->will($this->returnCallback(static function ($path, $options) use (&$capturedOptions, $image) {
                 $capturedOptions = $options;
 
                 return $image;

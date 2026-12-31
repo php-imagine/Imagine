@@ -37,7 +37,7 @@ class Show implements FilterInterface
      * @param string $format
      * @param SaveOptions $options
      */
-    public function __construct($format, array $options = array())
+    public function __construct($format, array $options = [])
     {
         $this->format = $format;
         $this->options = $options;

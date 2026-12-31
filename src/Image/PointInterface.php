@@ -33,7 +33,6 @@ interface PointInterface
     /**
      * Checks if current coordinate is inside a given box.
      *
-     * @param \Imagine\Image\BoxInterface $box
      *
      * @return bool
      */

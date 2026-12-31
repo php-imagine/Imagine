@@ -26,7 +26,7 @@ class MatrixTest extends ImagineTestCase
     public function testMatrixHasAtLeastOneElement($width, $height, $exceptionMessage)
     {
         if ($exceptionMessage !== null) {
-            $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', $exceptionMessage);
+            $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, $exceptionMessage);
         }
 
         new Matrix($width, $height);
@@ -37,33 +37,33 @@ class MatrixTest extends ImagineTestCase
 
     public function dataProviderForTestMatrixHasAtLeastOneElement()
     {
-        return array(
-            array(0, 1, 'width has to be > 0'),
-            array(1, 0, 'height has to be > 0'),
-            array(1, 1, null),
-        );
+        return [
+            [0, 1, 'width has to be > 0'],
+            [1, 0, 'height has to be > 0'],
+            [1, 1, null],
+        ];
     }
 
     public function testMatrixComplainsIfYouGiveToMuchElements()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'there are more provided elements than space in the matrix');
-        new Matrix(1, 1, array(1, 1));
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'there are more provided elements than space in the matrix');
+        new Matrix(1, 1, [1, 1]);
     }
 
     public function testSizeIsRoundedBeforeCountingElements()
     {
-        $matrix = new Matrix(2.6, 2, array(1, 2, 3, 4));
+        $matrix = new Matrix(2.6, 2, [1, 2, 3, 4]);
         $this->assertSame(3, $matrix->getWidth());
         $this->assertSame(2, $matrix->getHeight());
-        $this->assertSame(array(1, 2, 3, 4, 0, 0), $matrix->getValueList());
+        $this->assertSame([1, 2, 3, 4, 0, 0], $matrix->getValueList());
 
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'there are more provided elements than space in the matrix');
-        new Matrix(2.4, 2.4, array(1, 2, 3, 4, 5));
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'there are more provided elements than space in the matrix');
+        new Matrix(2.4, 2.4, [1, 2, 3, 4, 5]);
     }
 
     public function testElementsGetCorrectlyArrangedAndFilledUp()
     {
-        $matrix = new Matrix(3, 3, array(1, 2, 3, 4, 5, 6));
+        $matrix = new Matrix(3, 3, [1, 2, 3, 4, 5, 6]);
 
         $this->assertEquals(1, $matrix->getElementAt(0, 0));
         $this->assertEquals(2, $matrix->getElementAt(1, 0));
@@ -102,12 +102,12 @@ class MatrixTest extends ImagineTestCase
 
     public function dataProviderForTestElementsOfNonSquareMatrices()
     {
-        return array(
-            array(3, 2),
-            array(2, 3),
-            array(5, 1),
-            array(1, 5),
-        );
+        return [
+            [3, 2],
+            [2, 3],
+            [5, 1],
+            [1, 5],
+        ];
     }
 
     /**
@@ -119,7 +119,7 @@ class MatrixTest extends ImagineTestCase
      */
     public function testMatrixCorrectlyGivesOutOfBoundExceptions($x, $y, $exceptionMessage)
     {
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException', $exceptionMessage);
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class, $exceptionMessage);
 
         $matrix = new Matrix(1, 1);
 
@@ -128,46 +128,46 @@ class MatrixTest extends ImagineTestCase
 
     public function dataProviderForTestMatrixCorrectlyGivesOutOfBoundExceptions()
     {
-        return array(
-            array(0, -1, 'There is no position (0, -1) in this matrix'),
-            array(-1, 0, 'There is no position (-1, 0) in this matrix'),
-            array(-1, -1, 'There is no position (-1, -1) in this matrix'),
-            array(0, 1, 'There is no position (0, 1) in this matrix'),
-            array(1, 0, 'There is no position (1, 0) in this matrix'),
-            array(1, 1, 'There is no position (1, 1) in this matrix'),
-        );
+        return [
+            [0, -1, 'There is no position (0, -1) in this matrix'],
+            [-1, 0, 'There is no position (-1, 0) in this matrix'],
+            [-1, -1, 'There is no position (-1, -1) in this matrix'],
+            [0, 1, 'There is no position (0, 1) in this matrix'],
+            [1, 0, 'There is no position (1, 0) in this matrix'],
+            [1, 1, 'There is no position (1, 1) in this matrix'],
+        ];
     }
 
     public function testNormalize()
     {
-        $matrix = new Matrix(3, 3, array(
+        $matrix = new Matrix(3, 3, [
             -1, -1, -1,
             -1, 16, -1,
             -1, -1, -1,
-        ));
+        ]);
         $normalizedMatrix = $matrix->normalize();
         $this->assertEquals(
-            array(-.125, -.125, -.125, -.125, 2, -.125, -.125, -.125, -.125),
+            [-.125, -.125, -.125, -.125, 2, -.125, -.125, -.125, -.125],
             $normalizedMatrix->getValueList()
         );
         $this->assertEquals(
-            array(
-                array(-.125, -.125, -.125),
-                array(-.125, 2, -.125),
-                array(-.125, -.125, -.125),
-            ),
+            [
+                [-.125, -.125, -.125],
+                [-.125, 2, -.125],
+                [-.125, -.125, -.125],
+            ],
             $normalizedMatrix->getMatrix()
         );
         $this->assertEquals(
-            array(-1, -1, -1, -1, 16, -1, -1, -1, -1),
+            [-1, -1, -1, -1, 16, -1, -1, -1, -1],
             $matrix->getValueList()
         );
         $this->assertEquals(
-            array(
-                array(-1, -1, -1),
-                array(-1, 16, -1),
-                array(-1, -1, -1),
-            ),
+            [
+                [-1, -1, -1],
+                [-1, 16, -1],
+                [-1, -1, -1],
+            ],
             $matrix->getMatrix()
         );
     }

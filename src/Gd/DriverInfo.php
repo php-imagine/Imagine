@@ -34,7 +34,7 @@ class DriverInfo extends AbstractInfo
         }
         $m = null;
         $driverRawVersion = PHP_VERSION;
-        $driverSemverVersion = defined('PHP_MAJOR_VERSION') ? implode('.', array(PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_RELEASE_VERSION)) : '';
+        $driverSemverVersion = implode('.', [PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_RELEASE_VERSION]);
         $engineRawVersion = GD_VERSION;
         $engineSemverVersion = preg_match('/^.*?(\d+\.\d+\.\d+)/', $engineRawVersion, $m) ? $m[1] : '';
         parent::__construct($driverRawVersion, $driverSemverVersion, $engineRawVersion, $engineSemverVersion);
@@ -132,8 +132,8 @@ class DriverInfo extends AbstractInfo
      */
     protected function buildSupportedFormats()
     {
-        $supportedFormats = array();
-        foreach (array(
+        $supportedFormats = [];
+        foreach ([
             'gif' => Format::ID_GIF,
             'jpeg' => Format::ID_JPEG,
             'png' => Format::ID_PNG,
@@ -142,7 +142,7 @@ class DriverInfo extends AbstractInfo
             'bmp' => Format::ID_BMP,
             'webp' => Format::ID_WEBP,
             'avif' => Format::ID_AVIF,
-        ) as $suffix => $formatID) {
+        ] as $suffix => $formatID) {
             if (function_exists("image{$suffix}") && function_exists("imagecreatefrom{$suffix}") && null !== $format = Format::get($formatID)) {
                 $supportedFormats[] = $format;
             }

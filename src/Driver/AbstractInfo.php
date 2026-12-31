@@ -98,7 +98,7 @@ abstract class AbstractInfo implements Info
      */
     public function requireFeature($features)
     {
-        $features = array_map('intval', is_array($features) ? $features : array($features));
+        $features = array_map('intval', is_array($features) ? $features : [$features]);
         foreach ($features as $feature) {
             $this->checkFeature($feature);
         }

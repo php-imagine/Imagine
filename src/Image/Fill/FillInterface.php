@@ -21,7 +21,6 @@ interface FillInterface
     /**
      * Gets color of the fill for the given position.
      *
-     * @param \Imagine\Image\PointInterface $position
      *
      * @return \Imagine\Image\Palette\Color\ColorInterface
      */

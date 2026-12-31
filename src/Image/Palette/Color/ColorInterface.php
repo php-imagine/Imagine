@@ -18,56 +18,56 @@ interface ColorInterface
      *
      * @var string
      */
-    const COLOR_RED = 'red';
+    public const COLOR_RED = 'red';
 
     /**
      * Channel name: green.
      *
      * @var string
      */
-    const COLOR_GREEN = 'green';
+    public const COLOR_GREEN = 'green';
 
     /**
      * Channel name: blue.
      *
      * @var string
      */
-    const COLOR_BLUE = 'blue';
+    public const COLOR_BLUE = 'blue';
 
     /**
      * Channel name: cyan.
      *
      * @var string
      */
-    const COLOR_CYAN = 'cyan';
+    public const COLOR_CYAN = 'cyan';
 
     /**
      * Channel name: magenta.
      *
      * @var string
      */
-    const COLOR_MAGENTA = 'magenta';
+    public const COLOR_MAGENTA = 'magenta';
 
     /**
      * Channel name: yellow.
      *
      * @var string
      */
-    const COLOR_YELLOW = 'yellow';
+    public const COLOR_YELLOW = 'yellow';
 
     /**
      * Channel name: key (black).
      *
      * @var string
      */
-    const COLOR_KEYLINE = 'keyline';
+    public const COLOR_KEYLINE = 'keyline';
 
     /**
      * Channel name: gray.
      *
      * @var string
      */
-    const COLOR_GRAY = 'gray';
+    public const COLOR_GRAY = 'gray';
 
     /**
      * Return the value of one of the component.

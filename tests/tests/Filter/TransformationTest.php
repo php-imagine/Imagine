@@ -144,11 +144,11 @@ class TransformationTest extends FilterTestCase
             ->add($filter2, -3)
             ->add($filter3);
 
-        $expected1 = array(
+        $expected1 = [
             $filter2,
             $filter3,
             $filter1,
-        );
+        ];
 
         $transformation2 = new Transformation();
         $transformation2
@@ -156,11 +156,11 @@ class TransformationTest extends FilterTestCase
             ->add($filter2)
             ->add($filter3);
 
-        $expected2 = array(
+        $expected2 = [
             $filter1,
             $filter2,
             $filter3,
-        );
+        ];
 
         $this->assertSame($expected1, $transformation1->getFilters());
         $this->assertSame($expected2, $transformation2->getFilters());
@@ -169,7 +169,7 @@ class TransformationTest extends FilterTestCase
     public function testGetEmptyFilters()
     {
         $transformation = new Transformation();
-        $this->assertSame(array(), $transformation->getFilters());
+        $this->assertSame([], $transformation->getFilters());
     }
 }
 

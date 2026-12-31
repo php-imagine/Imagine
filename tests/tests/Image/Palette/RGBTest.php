@@ -20,59 +20,59 @@ class RGBTest extends AbstractPaletteTest
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(new RGBColor($palette, array(23, 24, 0), 0), array(23, 24, 0), null),
-            array(new RGBColor($palette, array(23, 24, 0), 0), array(23, 24, 0), 0),
-            array(new RGBColor($palette, array(23, 24, 0), 3), array(23, 24, 0), 3),
-            array(new RGBColor($palette, array(130, 128, 168), 3), array(23, 24, 0, 34), 3),
-            array(new RGBColor($palette, array(255, 255, 255), 0), array(0, 0, 0, 0), null),
-            array(new RGBColor($palette, array(0, 0, 0), 0), array(0, 0, 0, 100), null),
-        );
+        return [
+            [new RGBColor($palette, [23, 24, 0], 0), [23, 24, 0], null],
+            [new RGBColor($palette, [23, 24, 0], 0), [23, 24, 0], 0],
+            [new RGBColor($palette, [23, 24, 0], 3), [23, 24, 0], 3],
+            [new RGBColor($palette, [130, 128, 168], 3), [23, 24, 0, 34], 3],
+            [new RGBColor($palette, [255, 255, 255], 0), [0, 0, 0, 0], null],
+            [new RGBColor($palette, [0, 0, 0], 0), [0, 0, 0, 100], null],
+        ];
     }
 
     public function provideColorAndAlpha()
     {
-        return array(
-            array(array(23, 24, 0), 50),
-        );
+        return [
+            [[23, 24, 0], 50],
+        ];
     }
 
     public function provideColorsForBlending()
     {
         $palette = $this->getPalette();
 
-        return array(
-            array(
-                new RGBColor($palette, array(118, 0, 0), 0),
-                new RGBColor($palette, array(230, 0, 0), 0),
-                new RGBColor($palette, array(128, 0, 0), 0),
+        return [
+            [
+                new RGBColor($palette, [118, 0, 0], 0),
+                new RGBColor($palette, [230, 0, 0], 0),
+                new RGBColor($palette, [128, 0, 0], 0),
                 1.1,
-            ),
-            array(
-                new RGBColor($palette, array(21, 11, 15), 0),
-                new RGBColor($palette, array(1, 2, 3), 0),
-                new RGBColor($palette, array(50, 25, 32), 0),
+            ],
+            [
+                new RGBColor($palette, [21, 11, 15], 0),
+                new RGBColor($palette, [1, 2, 3], 0),
+                new RGBColor($palette, [50, 25, 32], 0),
                 0.4,
-            ),
-            array(
-                new RGBColor($palette, array(20, 30, 40), 0),
-                new RGBColor($palette, array(20, 30, 40), 0),
-                new RGBColor($palette, array(200, 210, 220), 0),
+            ],
+            [
+                new RGBColor($palette, [20, 30, 40], 0),
+                new RGBColor($palette, [20, 30, 40], 0),
+                new RGBColor($palette, [200, 210, 220], 0),
                 0.0,
-            ),
-            array(
-                new RGBColor($palette, array((20 + 200) / 2, (30 + 210) / 2, (40 + 220) / 2), 0),
-                new RGBColor($palette, array(20, 30, 40), 0),
-                new RGBColor($palette, array(200, 210, 220), 0),
+            ],
+            [
+                new RGBColor($palette, [(20 + 200) / 2, (30 + 210) / 2, (40 + 220) / 2], 0),
+                new RGBColor($palette, [20, 30, 40], 0),
+                new RGBColor($palette, [200, 210, 220], 0),
                 0.5,
-            ),
-            array(
-                new RGBColor($palette, array(200, 210, 220), 0),
-                new RGBColor($palette, array(20, 30, 40), 0),
-                new RGBColor($palette, array(200, 210, 220), 0),
+            ],
+            [
+                new RGBColor($palette, [200, 210, 220], 0),
+                new RGBColor($palette, [20, 30, 40], 0),
+                new RGBColor($palette, [200, 210, 220], 0),
                 1.0,
-            ),
-        );
+            ],
+        ];
     }
 
     protected function getPalette()

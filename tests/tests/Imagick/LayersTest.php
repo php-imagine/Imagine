@@ -72,7 +72,7 @@ class LayersTest extends AbstractLayersTest
     public function testCount()
     {
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Imagick')->getMock();
+        $resource = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->atLeastOnce())
             ->method('getNumberImages')
@@ -92,7 +92,7 @@ class LayersTest extends AbstractLayersTest
             $this->markTestSkipped('This ImageMagick version can\'t create animated WebP images');
         }
         $filename = $this->getTemporaryFilename('.webp');
-        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, array('animated' => true));
+        $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif')->save($filename, ['animated' => true]);
         $data = file_get_contents($filename);
         $this->assertSame('RIFF', substr($data, 0, 4));
         $this->assertSame(3, substr_count($data, 'ANMF'));
@@ -111,31 +111,31 @@ class LayersTest extends AbstractLayersTest
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.webp');
         // ImageMagick would create one file for every frame
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         switch ($operation) {
             case 'animate':
                 $image->layers()->animate('webp', 200, 0);
                 break;
             case 'get':
-                $image->get('webp', array('animated' => true));
+                $image->get('webp', ['animated' => true]);
                 break;
             case 'save with format':
-                $image->save($filename . '.tmp', array('animated' => true, 'format' => 'webp'));
+                $image->save($filename . '.tmp', ['animated' => true, 'format' => 'webp']);
                 break;
             case 'save with extension':
-                $image->save($filename, array('animated' => true));
+                $image->save($filename, ['animated' => true]);
                 break;
         }
     }
 
     public function provideAnimatedWebpOperations()
     {
-        return array(
-            array('animate'),
-            array('get'),
-            array('save with format'),
-            array('save with extension'),
-        );
+        return [
+            ['animate'],
+            ['get'],
+            ['save with format'],
+            ['save with extension'],
+        ];
     }
 
     /**
@@ -147,7 +147,7 @@ class LayersTest extends AbstractLayersTest
     {
         try {
             $imagick = new \Imagick();
-            foreach (array('red', 'blue') as $color) {
+            foreach (['red', 'blue'] as $color) {
                 $imagick->newImage(1, 1, new \ImagickPixel($color), 'webp');
             }
             $imagick->setFormat('webp');
@@ -181,13 +181,13 @@ class LayersTest extends AbstractLayersTest
     public function testGetLayer()
     {
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Imagick')->getMock();
+        $resource = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getNumberImages')
             ->will($this->returnValue(2));
 
-        $layer = $this->getMockBuilder('\Imagick')->getMock();
+        $layer = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getImage')
@@ -196,7 +196,7 @@ class LayersTest extends AbstractLayersTest
         $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
 
         foreach ($layers as $layer) {
-            $this->assertInstanceOf('Imagine\Image\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
         }
     }
 

@@ -47,7 +47,7 @@ class ExifMetadataReader extends AbstractMetadataReader
             if (!in_array('data', stream_get_wrappers(), true)) {
                 return 'The data:// stream wrapper must be enabled';
             }
-            if (in_array(ini_get('allow_url_fopen'), array('', '0', 0), true)) {
+            if (in_array(ini_get('allow_url_fopen'), ['', '0', 0], true)) {
                 return 'The allow_url_fopen php.ini configuration key must be set to 1';
             }
         }
@@ -138,17 +138,17 @@ class ExifMetadataReader extends AbstractMetadataReader
     private function extract($path)
     {
         try {
-            $exifData = ErrorHandling::ignoring(-1, function () use ($path) {
+            $exifData = ErrorHandling::ignoring(-1, static function () use ($path) {
                 return @exif_read_data($path, null, true, false);
             });
         } catch (\Throwable $e) {
             $exifData = false;
         }
         if (!is_array($exifData)) {
-            return array();
+            return [];
         }
 
-        $metadata = array();
+        $metadata = [];
         foreach ($exifData as $prefix => $values) {
             if (is_array($values)) {
                 $prefix = strtolower($prefix);

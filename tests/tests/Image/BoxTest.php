@@ -43,12 +43,12 @@ class BoxTest extends ImagineTestCase
      */
     public function getSizes()
     {
-        return array(
-            array(1, 1),
-            array(10, 10),
-            array(15, 36),
-            array(\PHP_INT_MAX, \PHP_INT_MAX),
-        );
+        return [
+            [1, 1],
+            [10, 10],
+            [15, 36],
+            [\PHP_INT_MAX, \PHP_INT_MAX],
+        ];
     }
 
     /**
@@ -61,7 +61,7 @@ class BoxTest extends ImagineTestCase
      */
     public function testShouldThrowExceptionOnInvalidSize($width, $height)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         new Box($width, $height);
     }
 
@@ -72,12 +72,12 @@ class BoxTest extends ImagineTestCase
      */
     public function getInvalidSizes()
     {
-        return array(
-            array(0, 0),
-            array(15, 0),
-            array(0, 25),
-            array(-1, 4),
-        );
+        return [
+            [0, 0],
+            [15, 0],
+            [0, 25],
+            [-1, 4],
+        ];
     }
 
     /**
@@ -85,9 +85,6 @@ class BoxTest extends ImagineTestCase
      *
      * @dataProvider getSizeBoxStartAndExpected
      *
-     * @param BoxInterface $size
-     * @param BoxInterface $box
-     * @param PointInterface $start
      * @param bool $expected
      */
     public function testShouldDetermineIfASizeContainsABoxAtAStartPosition(
@@ -106,13 +103,13 @@ class BoxTest extends ImagineTestCase
      */
     public function getSizeBoxStartAndExpected()
     {
-        return array(
-            array(new Box(50, 50), new Box(30, 30), new Point(0, 0), true),
-            array(new Box(50, 50), new Box(30, 30), new Point(20, 20), true),
-            array(new Box(50, 50), new Box(30, 30), new Point(21, 21), false),
-            array(new Box(50, 50), new Box(30, 30), new Point(21, 20), false),
-            array(new Box(50, 50), new Box(30, 30), new Point(20, 22), false),
-        );
+        return [
+            [new Box(50, 50), new Box(30, 30), new Point(0, 0), true],
+            [new Box(50, 50), new Box(30, 30), new Point(20, 20), true],
+            [new Box(50, 50), new Box(30, 30), new Point(21, 21), false],
+            [new Box(50, 50), new Box(30, 30), new Point(21, 20), false],
+            [new Box(50, 50), new Box(30, 30), new Point(20, 22), false],
+        ];
     }
 
     /**
@@ -153,11 +150,11 @@ class BoxTest extends ImagineTestCase
 
     public function getSizesAndSquares()
     {
-        return array(
-            array(10, 15, 150),
-            array(2, 2, 4),
-            array(9, 8, 72),
-        );
+        return [
+            [10, 15, 150],
+            [2, 2, 4],
+            [9, 8, 72],
+        ];
     }
 
     /**
@@ -179,20 +176,20 @@ class BoxTest extends ImagineTestCase
 
     public function getDimensionsAndTargets()
     {
-        return array(
-            array(10, 50, 50, 250),
-            array(25, 40, 50, 80),
-        );
+        return [
+            [10, 50, 50, 250],
+            [25, 40, 50, 80],
+        ];
     }
 
     public function boxShouldRoundNumbersProvider()
     {
-        return array(
-            array(1.1, 5, '1x5 px'),
-            array(1.9, 5, '2x5 px'),
-            array(5, 1.1, '5x1 px'),
-            array(5, 1.9, '5x2 px'),
-        );
+        return [
+            [1.1, 5, '1x5 px'],
+            [1.9, 5, '2x5 px'],
+            [5, 1.1, '5x1 px'],
+            [5, 1.9, '5x2 px'],
+        ];
     }
 
     /**

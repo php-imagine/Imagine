@@ -52,7 +52,7 @@ class IsColorSimilar extends Constraint
     {
         parent::__construct();
         if (!$value instanceof ColorInterface) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $value);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $value);
         }
         $this->value = $value;
 
@@ -79,11 +79,11 @@ class IsColorSimilar extends Constraint
     protected function _matches($other)
     {
         if (!$other instanceof ColorInterface) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $other);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $other);
         }
         $pixelDefinition = $other->getPalette()->pixelDefinition();
         if ($pixelDefinition !== $this->pixelDefinition) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $other);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $other);
         }
 
         $distance = $this->calculateDistance($other);
@@ -120,16 +120,13 @@ class IsColorSimilar extends Constraint
     }
 
     /**
-     * @param \Imagine\Image\Palette\Color\ColorInterface $other
-     * @param ColorInterface $other
-     *
      * @return float
      */
     protected function calculateDistance(ColorInterface $other)
     {
         $squareSum = 0.0;
         foreach ($this->pixelDefinition as $color) {
-            $squareSum += pow($other->getValue($color) - $this->value->getValue($color), 2);
+            $squareSum += ($other->getValue($color) - $this->value->getValue($color)) ** 2;
         }
         if ($this->includeAlpha) {
             $myAlpha = $this->value->getAlpha();
@@ -140,16 +137,13 @@ class IsColorSimilar extends Constraint
             if ($otherAlpha === null) {
                 $otherAlpha = 100;
             }
-            $squareSum += pow(($otherAlpha - $myAlpha) * $this->channelMultiplier / 100, 2);
+            $squareSum += (($otherAlpha - $myAlpha) * $this->channelMultiplier / 100) ** 2;
         }
 
         return sqrt($squareSum);
     }
 
     /**
-     * @param \Imagine\Image\Palette\Color\ColorInterface $other
-     * @param ColorInterface $color
-     *
      * @return string
      */
     protected function stringify(ColorInterface $color)

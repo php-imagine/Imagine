@@ -36,7 +36,7 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToRGBThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToRGB($value);
     }
@@ -61,62 +61,62 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToCMYKThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToCMYK($value);
     }
 
     public function provideRGBdataToParse()
     {
-        return array(
-            array(array(255, 255, 0), 'ff0'),
-            array(array(255, 255, 0), '#ff0'),
-            array(array(205, 162, 52), 'CDA234'),
-            array(array(205, 162, 52), '#CDA234'),
-            array(array(205, 162, 52), 13476404),
-            array(array(124, 32, 125), array(124, 32, 125)),
-            array(array(138, 122, 107), array(10, 20, 30, 40)),
-            array(array(138, 122, 107), 'cmyk(10, 20, 30, 40)'),
-        );
+        return [
+            [[255, 255, 0], 'ff0'],
+            [[255, 255, 0], '#ff0'],
+            [[205, 162, 52], 'CDA234'],
+            [[205, 162, 52], '#CDA234'],
+            [[205, 162, 52], 13476404],
+            [[124, 32, 125], [124, 32, 125]],
+            [[138, 122, 107], [10, 20, 30, 40]],
+            [[138, 122, 107], 'cmyk(10, 20, 30, 40)'],
+        ];
     }
 
     public function provideCMYKdataToParse()
     {
-        return array(
-            array(array(0, 0, 0, 0), 'FFFFFF'),
-            array(array(0, 0, 0, 100), '000000'),
-            array(array(0, 21, 75, 20), 'CDA234'),
-            array(array(0, 21, 75, 20), '#CDA234'),
-            array(array(0, 21, 75, 20), 'cmyk(0, 21, 75, 20)'),
-            array(array(0, 21, 75, 20), 'cmyk(0,21,75,20)'),
-            array(array(0, 21, 75, 20), 'cmyk(0%, 21%, 75%, 20%)'),
-            array(array(0, 21, 75, 20), 'cmyk(0%,21%,75%,20%)'),
-            array(array(0, 21, 75, 20), 13476404),
-            array(array(100, 0, 100, 0), '#00FF00'),
-            array(array(24, 32, 75, 12), array(24, 32, 75, 12)),
-        );
+        return [
+            [[0, 0, 0, 0], 'FFFFFF'],
+            [[0, 0, 0, 100], '000000'],
+            [[0, 21, 75, 20], 'CDA234'],
+            [[0, 21, 75, 20], '#CDA234'],
+            [[0, 21, 75, 20], 'cmyk(0, 21, 75, 20)'],
+            [[0, 21, 75, 20], 'cmyk(0,21,75,20)'],
+            [[0, 21, 75, 20], 'cmyk(0%, 21%, 75%, 20%)'],
+            [[0, 21, 75, 20], 'cmyk(0%,21%,75%,20%)'],
+            [[0, 21, 75, 20], 13476404],
+            [[100, 0, 100, 0], '#00FF00'],
+            [[24, 32, 75, 12], [24, 32, 75, 12]],
+        ];
     }
 
     public function provideRGBdataThatFail()
     {
-        $result = array(
-            array(array(0, 1)),
-            array(array(0, 1, 0, 1, 0)),
-            array('1234'),
-            array('#1234'),
-            array('##fff'),
-            array('#gg0000'),
-            array('xyz'),
-            array('12345z'),
-            array('ff 000'),
-            array('-1-1-1'),
-            array("ff00\n0"),
-            array('cmyk(a, b, c, d)'),
-            array('cmyk(10x, 20, 30, 40)'),
-            array('cmyk(, 20, 30, 40)'),
-        );
+        $result = [
+            [[0, 1]],
+            [[0, 1, 0, 1, 0]],
+            ['1234'],
+            ['#1234'],
+            ['##fff'],
+            ['#gg0000'],
+            ['xyz'],
+            ['12345z'],
+            ['ff 000'],
+            ['-1-1-1'],
+            ["ff00\n0"],
+            ['cmyk(a, b, c, d)'],
+            ['cmyk(10x, 20, 30, 40)'],
+            ['cmyk(, 20, 30, 40)'],
+        ];
         if (function_exists('imagecreatetruecolor')) {
-            $result[] = array(imagecreatetruecolor(10, 10));
+            $result[] = [imagecreatetruecolor(10, 10)];
         }
 
         return $result;
@@ -124,17 +124,17 @@ class ColorParserTest extends ImagineTestCase
 
     public function provideCMYKdataThatFail()
     {
-        $result = array(
-            array(array(0, 1)),
-            array(array(0, 1, 0, 1, 0)),
-            array('1234'),
-            array('#1234'),
-            array('cmyk(a, b, c, d)'),
-            array('cmyk(10x, 20, 30, 40)'),
-            array('cmyk(, 20, 30, 40)'),
-        );
+        $result = [
+            [[0, 1]],
+            [[0, 1, 0, 1, 0]],
+            ['1234'],
+            ['#1234'],
+            ['cmyk(a, b, c, d)'],
+            ['cmyk(10x, 20, 30, 40)'],
+            ['cmyk(, 20, 30, 40)'],
+        ];
         if (function_exists('imagecreatetruecolor')) {
-            $result[] = array(imagecreatetruecolor(10, 10));
+            $result[] = [imagecreatetruecolor(10, 10)];
         }
 
         return $result;
@@ -160,34 +160,34 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToGrayscaleThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToGrayscale($value);
     }
 
     public function provideGrayscaledataToParse()
     {
-        return array(
-            array(array(23), array(23, 23, 23)),
-            array(array(0), array(0, 0, 0)),
-            array(array(255), array(255, 255, 255)),
-            array(array(23), array(23)),
-            array(array(0), array(0)),
-            array(array(255), array(255)),
-            array(array(136), '#888888'),
-            array(array(153), '999999'),
-            array(array(0), '#000000'),
-            array(array(255), 'FFFFFF'),
-        );
+        return [
+            [[23], [23, 23, 23]],
+            [[0], [0, 0, 0]],
+            [[255], [255, 255, 255]],
+            [[23], [23]],
+            [[0], [0]],
+            [[255], [255]],
+            [[136], '#888888'],
+            [[153], '999999'],
+            [[0], '#000000'],
+            [[255], 'FFFFFF'],
+        ];
     }
 
     public function provideGrayscaledataThatFail()
     {
-        return array(
-            array(array(23, 23, 24)),
-            array(array(0, 0, 1)),
-            array('#656666'),
-            array('777677'),
-        );
+        return [
+            [[23, 23, 24]],
+            [[0, 0, 1]],
+            ['#656666'],
+            ['777677'],
+        ];
     }
 }

@@ -30,7 +30,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testNegate()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_NEGATEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -50,7 +50,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testNegatePreservesAlpha()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_NEGATEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -77,7 +77,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
         $g = 90;
         $b = 240;
 
-        $image = $imagine->create(new Box(20, 20), $palette->color(array($r, $g, $b)));
+        $image = $imagine->create(new Box(20, 20), $palette->color([$r, $g, $b]));
         $image->effects()
             ->gamma(1.2);
 
@@ -91,7 +91,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testGrayscale()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_GRAYSCALEEFFECT)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -100,7 +100,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
         $g = 90;
         $b = 240;
 
-        $image = $imagine->create(new Box(20, 20), $palette->color(array($r, $g, $b)));
+        $image = $imagine->create(new Box(20, 20), $palette->color([$r, $g, $b]));
         $image->effects()
             ->grayscale();
 
@@ -121,7 +121,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testGrayscalePreservesTransparency()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_GRAYSCALEEFFECT)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         } else {
             try {
                 $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
@@ -151,11 +151,11 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     {
         $color = '#145af0';
 
-        return array(
-            array($color, -100, '#000000'),
-            array($color, 0, $color),
-            array($color, 100, '#ffffff'),
-        );
+        return [
+            [$color, -100, '#000000'],
+            [$color, 0, $color],
+            [$color, 100, '#ffffff'],
+        ];
     }
 
     /**
@@ -178,7 +178,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testColorize()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_COLORIZEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -221,15 +221,15 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testConvolution()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_CONVOLVEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $imagine = $this->getImagine();
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.gif');
-        $matrix = new Matrix(3, 3, array(
+        $matrix = new Matrix(3, 3, [
             0, 0.5, 0,
             0.5, 1, 0.5,
             0, 0.5, 0,
-        ));
+        ]);
         $image->effects()->convolve($matrix->normalize());
 
         $this->assertImageEquals(

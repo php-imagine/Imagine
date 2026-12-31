@@ -57,8 +57,6 @@ final class Image extends AbstractImage implements InfoProvider
      * Constructs a new Image instance.
      *
      * @param resource|\GdImage $resource
-     * @param \Imagine\Image\Palette\PaletteInterface $palette
-     * @param \Imagine\Image\Metadata\MetadataBag $metadata
      */
     public function __construct($resource, PaletteInterface $palette, MetadataBag $metadata)
     {
@@ -288,9 +286,9 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::save()
      */
-    final public function save($path = null, array $options = array())
+    final public function save($path = null, array $options = [])
     {
-        $originalPath = isset($this->metadata['filepath']) && is_string($this->metadata['filepath']) ? $this->metadata['filepath'] : null;
+        $originalPath = is_string($this->metadata['filepath'] ?? null) ? $this->metadata['filepath'] : null;
         if ($path === null) {
             $path = $originalPath;
         }
@@ -323,7 +321,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ManipulatorInterface::show()
      */
-    public function show($format, array $options = array())
+    public function show($format, array $options = [])
     {
         $formatInfo = static::getDriverInfo()->getSupportedFormats()->find($format);
         if ($formatInfo === null) {
@@ -344,7 +342,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @see \Imagine\Image\ImageInterface::get()
      */
-    public function get($format, array $options = array())
+    public function get($format, array $options = [])
     {
         $formatInfo = static::getDriverInfo()->getSupportedFormats()->find($format);
         if ($formatInfo === null) {
@@ -556,7 +554,7 @@ final class Image extends AbstractImage implements InfoProvider
     public function histogram()
     {
         $size = $this->getSize();
-        $colors = array();
+        $colors = [];
 
         for ($x = 0, $width = $size->getWidth(); $x < $width; $x++) {
             for ($y = 0, $height = $size->getHeight(); $y < $height; $y++) {
@@ -582,7 +580,7 @@ final class Image extends AbstractImage implements InfoProvider
         $index = imagecolorat($this->resource, $point->getX(), $point->getY());
         $info = imagecolorsforindex($this->resource, $index);
 
-        return $this->palette->color(array($info['red'], $info['green'], $info['blue']), max(min(100 - (int) round($info['alpha'] / 127 * 100), 100), 0));
+        return $this->palette->color([$info['red'], $info['green'], $info['blue']], max(min(100 - (int) round($info['alpha'] / 127 * 100), 100), 0));
     }
 
     /**
@@ -607,12 +605,12 @@ final class Image extends AbstractImage implements InfoProvider
     public function interlace($scheme)
     {
         /** @var array<string, int> $supportedInterlaceSchemes */
-        static $supportedInterlaceSchemes = array(
+        static $supportedInterlaceSchemes = [
             ImageInterface::INTERLACE_NONE => 0,
             ImageInterface::INTERLACE_LINE => 1,
             ImageInterface::INTERLACE_PLANE => 1,
             ImageInterface::INTERLACE_PARTITION => 1,
-        );
+        ];
 
         if (!array_key_exists($scheme, $supportedInterlaceSchemes)) {
             throw new InvalidArgumentException('Unsupported interlace type');
@@ -666,7 +664,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Performs save or show operation using one of GD's image... functions.
      *
-     * @param \Imagine\Image\Format $format
      * @param SaveOptions $options
      * @param string|null $filename
      *
@@ -686,8 +683,8 @@ final class Image extends AbstractImage implements InfoProvider
         $finalizedOptions = $this->finalizeOptions($format, $options);
         $maxColors = static::getMaxColorsOption($options, $format);
 
-        $alphaChannel = isset($options['alpha_channel']) ? $options['alpha_channel'] : ImageInterface::ALPHACHANNEL_ALWAYS;
-        if (!in_array($alphaChannel, array(ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO), true)) {
+        $alphaChannel = $options['alpha_channel'] ?? ImageInterface::ALPHACHANNEL_ALWAYS;
+        if (!in_array($alphaChannel, [ImageInterface::ALPHACHANNEL_ALWAYS, ImageInterface::ALPHACHANNEL_NEVER, ImageInterface::ALPHACHANNEL_AUTO], true)) {
             throw new InvalidArgumentException('alpha_channel option should be one of the ImageInterface::ALPHACHANNEL_... constants');
         }
         // Only the PNG writer of GD saves the alpha channel of opaque images
@@ -729,8 +726,8 @@ final class Image extends AbstractImage implements InfoProvider
                 $reducedCopy = $this->createCopyWithReducedColors($resource, $maxColors);
                 $resource = $reducedCopy;
             }
-            $args = array_merge(array(&$resource, $filename), $finalizedOptions);
-            ErrorHandling::throwingRuntimeException(E_WARNING | E_NOTICE, function () use ($saveFunction, $args) {
+            $args = array_merge([&$resource, $filename], $finalizedOptions);
+            ErrorHandling::throwingRuntimeException(E_WARNING | E_NOTICE, static function () use ($saveFunction, $args) {
                 if (call_user_func_array($saveFunction, $args) === false) {
                     throw new RuntimeException('Save operation failed');
                 }
@@ -841,7 +838,6 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
-     * @param \Imagine\Image\Format $format
      * @param SaveOptions $options
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -850,7 +846,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function finalizeOptions(Format $format, array $options)
     {
-        $result = array();
+        $result = [];
         switch ($format->getID()) {
             case Format::ID_AVIF:
                 // ranges from 0 (worst quality, smaller file) to 100 (best quality, larger file). If -1 is provided, the default value is used
@@ -938,7 +934,7 @@ final class Image extends AbstractImage implements InfoProvider
 
         if (isset($options['resolution-units']) && isset($options['resolution-x']) && function_exists('imageresolution')) {
             $resolutionX = $options['resolution-x'];
-            $resolutionY = isset($options['resolution-y']) ? $options['resolution-y'] : $resolutionX;
+            $resolutionY = $options['resolution-y'] ?? $resolutionX;
             switch ($options['resolution-units']) {
                 case ImageInterface::RESOLUTION_PIXELSPERCENTIMETER:
                     imageresolution($this->resource, (int) round($resolutionX * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER), (int) round($resolutionY * ImageInterface::RESOLUTION_PPC_TO_PPI_MULTIPLIER));
@@ -957,7 +953,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Generates a GD image.
      *
-     * @param \Imagine\Image\BoxInterface $size
      * @param string $operation the operation initiating the creation
      *
      * @throws \Imagine\Exception\RuntimeException
@@ -994,7 +989,6 @@ final class Image extends AbstractImage implements InfoProvider
     /**
      * Generates a GD color from Color instance.
      *
-     * @param \Imagine\Image\Palette\Color\ColorInterface $color
      *
      * @throws \Imagine\Exception\RuntimeException
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -1039,7 +1033,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_GD, $this, $initialKey);
         if (!$layers instanceof Layers) {
-            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Layers', get_class($layers)));
+            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, Layers::class, get_class($layers)));
         }
 
         return $layers;

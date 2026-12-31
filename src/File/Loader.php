@@ -23,7 +23,7 @@ class Loader implements LoaderInterface
      *
      * @var string
      */
-    const MINIMUM_CURL_VERSION = '7.34.0';
+    public const MINIMUM_CURL_VERSION = '7.34.0';
 
     /**
      * The file path.
@@ -200,7 +200,7 @@ class Loader implements LoaderInterface
         }
         $curlVersion = curl_version();
 
-        return isset($curlVersion['protocols']) && is_array($curlVersion['protocols']) && !in_array($scheme, $curlVersion['protocols'], true);
+        return is_array($curlVersion['protocols'] ?? null) && !in_array($scheme, $curlVersion['protocols'], true);
     }
 
     /**
@@ -306,7 +306,7 @@ class Loader implements LoaderInterface
      */
     protected function setCurlOptions($curl)
     {
-        if (!@curl_setopt($curl, CURLOPT_HTTPHEADER, array('Accept-Encoding: identity'))) {
+        if (!@curl_setopt($curl, CURLOPT_HTTPHEADER, ['Accept-Encoding: identity'])) {
             throw new RuntimeException('curl_setopt(CURLOPT_HTTPHEADER) failed.');
         }
         if (!@curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true)) {

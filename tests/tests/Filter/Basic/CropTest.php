@@ -24,9 +24,6 @@ class CropTest extends FilterTestCase
      * @covers \Imagine\Filter\Basic\Crop::apply
      *
      * @dataProvider getDataSet
-     *
-     * @param PointInterface $start
-     * @param BoxInterface $size
      */
     public function testShouldApplyCropAndReturnResult(PointInterface $start, BoxInterface $size)
     {
@@ -49,9 +46,9 @@ class CropTest extends FilterTestCase
      */
     public function getDataSet()
     {
-        return array(
-            array(new Point(0, 0), new Box(40, 50)),
-            array(new Point(0, 15), new Box(50, 32)),
-        );
+        return [
+            [new Point(0, 0), new Box(40, 50)],
+            [new Point(0, 15), new Box(50, 32)],
+        ];
     }
 }

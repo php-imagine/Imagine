@@ -21,7 +21,6 @@ interface FilterInterface
     /**
      * Applies scheduled transformation to an ImageInterface instance.
      *
-     * @param \Imagine\Image\ImageInterface $image
      *
      * @return \Imagine\Image\ImageInterface returns the processed ImageInterface instance
      */
