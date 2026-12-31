@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Add the `isFormatReadable()` method to the driver info: with the Imagick and Gmagick drivers, the supported formats may include formats that can't be read, for example PDF when Ghostscript is not installed (#990, @mlocati)
 - Add the `isFormatWritable()` method to the driver info: with the Imagick and Gmagick drivers, the supported formats may include formats that can be read but not written (#989, @mlocati)
 - Fix saving WebP images with the Imagick driver when the `webp_lossless` option is `false` (#978, @mlocati)
 - Fix drawing polygons with the GD driver in PHP 8+ when the array of the coordinates has string keys (#971, @mlocati)

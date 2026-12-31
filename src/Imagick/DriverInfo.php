@@ -175,6 +175,23 @@ class DriverInfo extends AbstractInfo
     }
 
     /**
+     * {@inheritdoc}
+     *
+     * @see \Imagine\Driver\AbstractInfo::canReadFormat()
+     */
+    protected function canReadFormat(Format $format)
+    {
+        try {
+            $imagick = new \Imagick();
+            $imagick->readImage($this->getFormatSamplePath($format));
+        } catch (\ImagickException $x) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * ImageMagick without the lcms delegate cannot handle profiles well.
      * This detection is needed because there is no way to directly check for lcms.
      *

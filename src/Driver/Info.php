@@ -230,7 +230,7 @@ interface Info
 
     /**
      * Get the list of the file formats that the driver may be able to read and write.
-     * To be sure that a format can be written, use isFormatWritable().
+     * To be sure that a format can be read or written, use isFormatReadable() and isFormatWritable().
      *
      * @return \Imagine\Image\FormatList
      */
@@ -238,7 +238,7 @@ interface Info
 
     /**
      * Check if a format is among the ones that the driver may be able to read and write.
-     * To be sure that the format can be written, use isFormatWritable().
+     * To be sure that the format can be read or written, use isFormatReadable() and isFormatWritable().
      *
      * @param \Imagine\Image\Format|string $format
      *
@@ -256,6 +256,17 @@ interface Info
      * @since 1.7.0
      */
     public function isFormatWritable($format);
+
+    /**
+     * Check if the driver can read a format (the graphics library may list formats that it can't actually read).
+     *
+     * @param \Imagine\Image\Format|string $format
+     *
+     * @return bool
+     *
+     * @since 1.7.0
+     */
+    public function isFormatReadable($format);
 
     /**
      * Check if a palette is supported.

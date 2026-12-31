@@ -29,6 +29,13 @@ class FormatTest extends ImagineTestCase
         ];
     }
 
+    public function testEveryFormatHasASample()
+    {
+        foreach (Format::getAll() as $format) {
+            $this->assertFileExists(IMAGINE_TEST_SRCFOLDER . '/resources/format-samples/sample.' . $format->getID());
+        }
+    }
+
     public function testAlternativeIDs()
     {
         $this->assertSame(Format::ID_JPEG, Format::get('JPG')->getID());
