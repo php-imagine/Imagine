@@ -435,6 +435,8 @@ final class Image extends AbstractImage implements InfoProvider
             });
             $this->prepareOutput($options, $path);
             $this->writeApplyingAlphaChannelOption($options, $writer);
+            // A copy of the image has been written: save() without a path must still use the last path
+            $this->imagick->setImageFilename($path);
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\ImagickException $e) {
@@ -1300,37 +1302,29 @@ final class Image extends AbstractImage implements InfoProvider
         $paletteName = $this->palette->name();
         // Frames of animations may rely on transparency to show the previous frames
         $isAnimation = ($options['animated'] ?? false) === true;
-        if ($alphaChannel === ImageInterface::ALPHACHANNEL_ALWAYS || $isAnimation || !isset($typesWithoutAlpha[$paletteName])) {
-            return $writer($this->imagick);
-        }
-        $isOpaque = $this->isOpaque();
-        if (!$isOpaque && $alphaChannel === ImageInterface::ALPHACHANNEL_AUTO) {
-            return $writer($this->imagick);
-        }
-        if ($isOpaque && method_exists($this->imagick, 'getType')) {
-            $originalType = $this->imagick->getType();
-            $this->imagick->setType($typesWithoutAlpha[$paletteName]);
-            try {
-                return $writer($this->imagick);
-            } finally {
-                $this->imagick->setType($originalType);
+        $removeAlpha = $alphaChannel !== ImageInterface::ALPHACHANNEL_ALWAYS && !$isAnimation && isset($typesWithoutAlpha[$paletteName]);
+        $isOpaque = $removeAlpha && $this->isOpaque();
+        if ($removeAlpha && !$isOpaque) {
+            if ($alphaChannel === ImageInterface::ALPHACHANNEL_AUTO) {
+                $removeAlpha = false;
+            } elseif (!defined('Imagick::ALPHACHANNEL_REMOVE')) {
+                throw new NotSupportedException('Saving images with transparency without the alpha channel requires ImageMagick version 6.7.5 or higher');
             }
         }
-        if (!$isOpaque && !defined('Imagick::ALPHACHANNEL_REMOVE')) {
-            throw new NotSupportedException('Saving images with transparency without the alpha channel requires ImageMagick version 6.7.5 or higher');
-        }
-        // We can't undo the changes after writing the image (Imagick::getType() requires ImageMagick 7): let's work on a copy
+        // ImageMagick may change the image it writes (for example when the format can't store its colors): let's write a copy
         $imagick = clone $this->imagick;
         try {
-            if (!$isOpaque) {
-                $background = new \ImagickPixel('white');
-                foreach ($imagick as $frame) {
-                    $frame->setImageBackgroundColor($background);
-                    $frame->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+            if ($removeAlpha) {
+                if (!$isOpaque) {
+                    $background = new \ImagickPixel('white');
+                    foreach ($imagick as $frame) {
+                        $frame->setImageBackgroundColor($background);
+                        $frame->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+                    }
+                    $imagick->setIteratorIndex($this->imagick->getIteratorIndex());
                 }
-                $imagick->setIteratorIndex($this->imagick->getIteratorIndex());
+                $imagick->setType($typesWithoutAlpha[$paletteName]);
             }
-            $imagick->setType($typesWithoutAlpha[$paletteName]);
 
             return $writer($imagick);
         } finally {

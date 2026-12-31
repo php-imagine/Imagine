@@ -348,6 +348,22 @@ class ImageTest extends AbstractImageTest
         $this->assertSame(0, $reloaded->getColorAt($transparentPoint)->getAlpha());
     }
 
+    public function testSaveWithoutPathUsesTheLastPath()
+    {
+        $first = $this->getTemporaryFilename('.png');
+        $second = $this->getTemporaryFilename('.jpg');
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(8, 8), $palette->color('0a78c8'));
+        $image->save($first);
+        $image->save($second, ['max_colors' => 16]);
+        $image->get('gif');
+        unlink($second);
+
+        $image->save();
+
+        $this->assertFileExists($second);
+    }
+
     public function testRotateWithCMYKBackgroundKeepsTheImageProperties()
     {
         $palette = new CMYK();
