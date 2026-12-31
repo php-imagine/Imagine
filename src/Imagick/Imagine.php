@@ -102,11 +102,15 @@ class Imagine extends AbstractImagine implements InfoProvider
 
             $imagick = new \Imagick();
             $imagick->newImage($width, $height, $pixel);
-            $imagick->setImageMatte(true);
+            // ImageMagick 6 alters the black channel when the alpha channel is removed from the images whose palette has no alpha
+            $supportsAlpha = $palette->supportsAlpha();
+            if ($supportsAlpha) {
+                $imagick->setImageMatte(true);
+            }
             $imagick->setImageBackgroundColor($pixel);
 
             // Setting image alpha requires ImageMagick version 6.3.1 or higher is required
-            if (version_compare(static::getDriverInfo()->getEngineVersion(), '6.3.1') >= 0) {
+            if ($supportsAlpha && version_compare(static::getDriverInfo()->getEngineVersion(), '6.3.1') >= 0) {
                 // setImageOpacity was replaced with setImageAlpha in php-imagick v3.4.3
                 if (method_exists($imagick, 'setImageAlpha')) {
                     $imagick->setImageAlpha($pixel->getColorValue(\Imagick::COLOR_ALPHA));
@@ -135,9 +139,13 @@ class Imagine extends AbstractImagine implements InfoProvider
     {
         try {
             $imagick = $this->readImageBlob($string);
-            $imagick->setImageMatte(true);
+            $palette = $this->createPalette($imagick);
+            // ImageMagick 6 alters the black channel when the alpha channel is removed from the images whose palette has no alpha
+            if ($palette->supportsAlpha()) {
+                $imagick->setImageMatte(true);
+            }
 
-            return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $imagick, $this->createPalette($imagick), $this->getMetadataReader()->readData($string));
+            return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $imagick, $palette, $this->getMetadataReader()->readData($string));
         } catch (\ImagickException $e) {
             throw new RuntimeException('Could not load image from string', $e->getCode(), $e);
         }
