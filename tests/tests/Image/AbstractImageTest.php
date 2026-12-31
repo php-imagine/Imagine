@@ -1004,6 +1004,31 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $reloaded->getColorAt(new Point(4, 4)));
     }
 
+    public function testUsePaletteWithoutAlphaBlendsTheImageOnWhite()
+    {
+        $driverInfo = $this->getDriverInfo();
+        try {
+            $driverInfo->requirePaletteSupport(new CMYK());
+            $driverInfo->requireFeature(Info::FEATURE_COLORPROFILES);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $imagine = $this->getImagine();
+        $rgb = new RGB();
+        // Transparent colors, and the colors they have on a white sheet
+        $cases = [
+            [$rgb->color('369', 50), $rgb->color('99b3cc')],
+            [$rgb->color('369', 0), $rgb->color('fff')],
+        ];
+        foreach ($cases as [$transparent, $blended]) {
+            $actual = $imagine->create(new Box(4, 4), $transparent)->usePalette(new CMYK())->getColorAt(new Point(2, 2));
+            $expected = $imagine->create(new Box(4, 4), $blended)->usePalette(new CMYK())->getColorAt(new Point(2, 2));
+            foreach ([ColorInterface::COLOR_CYAN, ColorInterface::COLOR_MAGENTA, ColorInterface::COLOR_YELLOW, ColorInterface::COLOR_KEYLINE] as $component) {
+                $this->assertLessThanOrEqual(1, abs($expected->getValue($component) - $actual->getValue($component)), "{$component} with alpha {$transparent->getAlpha()}");
+            }
+        }
+    }
+
     public function testCreateWithCMYKColor()
     {
         try {

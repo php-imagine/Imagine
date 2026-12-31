@@ -16,7 +16,6 @@ use Imagine\Image\Box;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
-use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
@@ -412,29 +411,5 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt(new Point(0, 0)));
         $this->assertSame('cmyk(10%, 20%, 30%, 40%)', (string) $image->getColorAt(new Point(1, 0)));
         $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(2, 0)));
-    }
-
-    public function testUsePaletteRemovesAlphaOnWhite()
-    {
-        $driverInfo = static::getDriverInfo();
-        try {
-            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORPROFILES);
-            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
-            $driverInfo->requireFeature(DriverInfo::FEATURE_GETCMYKCOLORSCORRECTLY);
-        } catch (NotSupportedException $x) {
-            $this->markTestSkipped($x->getMessage());
-        }
-        $rgb = new RGB();
-        $colors = [];
-        foreach ([100, 50, 0] as $alpha) {
-            $image = $this->getImagine()->create(new Box(4, 4), $rgb->color('369', $alpha));
-            $image->usePalette(new CMYK());
-            $colors[$alpha] = $image->getColorAt(new Point(2, 2));
-        }
-
-        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $colors[0]);
-        foreach ([ColorInterface::COLOR_CYAN, ColorInterface::COLOR_MAGENTA, ColorInterface::COLOR_YELLOW, ColorInterface::COLOR_KEYLINE] as $component) {
-            $this->assertLessThanOrEqual(1, abs($colors[100]->getValue($component) / 2 - $colors[50]->getValue($component)), $component);
-        }
     }
 }

@@ -877,6 +877,16 @@ final class Image extends AbstractImage implements InfoProvider
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
 
         try {
+            if (!$palette->supportsAlpha()) {
+                // Blending the colors after the conversion would give different results
+                $originalImageIndex = $this->imagick->getIteratorIndex();
+                foreach ($this->imagick as $frame) {
+                    if ($frame->getImageAlphaChannel()) {
+                        $this->removeAlphaChannel($frame, $this->palette);
+                    }
+                }
+                $this->imagick->setIteratorIndex($originalImageIndex);
+            }
             try {
                 $hasICCProfile = (bool) $this->imagick->getImageProfile('icc');
             } catch (\ImagickException $e) {
