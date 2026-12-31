@@ -24,6 +24,7 @@ use Imagine\Image\Metadata\ExifMetadataReader;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\Grayscale;
+use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\Point\Center;
@@ -966,6 +967,41 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $this->assertEquals('cmyk(99%, 0%, 31%, 23%)', (string) $color);
         $this->assertTrue($color->isOpaque());
+    }
+
+    public static function provideFormatsThatCanStoreCMYK()
+    {
+        return [
+            [Format::ID_JPEG],
+            [Format::ID_TIFF],
+        ];
+    }
+
+    /**
+     * @dataProvider provideFormatsThatCanStoreCMYK
+     *
+     * @param string $format
+     */
+    public function testCMYKImagesAreSavedAsCMYK($format)
+    {
+        $driverInfo = $this->getDriverInfo();
+        try {
+            $driverInfo->requirePaletteSupport(new CMYK());
+            $driverInfo->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        if (!$driverInfo->isFormatWritable($format) || !$driverInfo->isFormatReadable($format)) {
+            $this->markTestSkipped("The {$format} format is not supported");
+        }
+        $palette = new CMYK();
+        $imagine = $this->getImagine();
+        $image = $imagine->create(new Box(8, 8), $palette->color([20, 40, 60, 80]));
+
+        $reloaded = $imagine->load($image->get($format));
+
+        $this->assertSame(PaletteInterface::PALETTE_CMYK, $reloaded->palette()->name());
+        $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $reloaded->getColorAt(new Point(4, 4)));
     }
 
     public function testCreateWithCMYKColor()
