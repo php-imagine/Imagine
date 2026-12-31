@@ -327,7 +327,7 @@ class ImageTest extends AbstractImageTest
     public function testMaxColorsOnTransparentBmp()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         $image->get('bmp', ['max_colors' => 16]);
     }
 

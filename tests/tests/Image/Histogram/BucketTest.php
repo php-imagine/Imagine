@@ -27,7 +27,7 @@ class BucketTest extends ImagineTestCase
     protected function setUpBase()
     {
         $this->bucket = new Bucket(new Range(0, 63));
-        $this->assertInstanceOf('Countable', $this->bucket);
+        $this->assertInstanceOf(\Countable::class, $this->bucket);
     }
 
     /**

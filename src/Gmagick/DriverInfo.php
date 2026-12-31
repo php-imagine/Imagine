@@ -31,7 +31,7 @@ class DriverInfo extends AbstractInfo
      */
     protected function __construct()
     {
-        if (!class_exists('Gmagick') || !extension_loaded('gmagick')) {
+        if (!class_exists(\Gmagick::class) || !extension_loaded('gmagick')) {
             throw new NotSupportedException('Gmagick driver not installed');
         }
         $m = null;
@@ -40,7 +40,7 @@ class DriverInfo extends AbstractInfo
         $driverSemverVersion = preg_match('/^.*?(\d+\.\d+\.\d+)/', $driverRawVersion, $m) ? $m[1] : '';
         $gmagick = new \Gmagick();
         $engineVersion = $gmagick->getversion();
-        if (is_array($engineVersion) && isset($engineVersion['versionString']) && is_string($engineVersion['versionString'])) {
+        if (is_array($engineVersion) && is_string($engineVersion['versionString'] ?? null)) {
             if (preg_match('/^.*?(\d+\.\d+\.\d+(-\d+)?(\s+Q\d+)?)/i', $engineVersion['versionString'], $m)) {
                 $engineRawVersion = $m[1];
             } else {

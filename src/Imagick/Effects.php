@@ -206,7 +206,7 @@ class Effects implements EffectsInterface, InfoProvider
             throw new InvalidArgumentException(sprintf('A convolution matrix must be 3x3 (%dx%d provided).', $matrix->getWidth(), $matrix->getHeight()));
         }
         try {
-            if (class_exists('ImagickKernel', false) && version_compare(static::getDriverInfo()->getEngineVersion(), '7.0.0') >= 0) {
+            if (class_exists(\ImagickKernel::class, false) && version_compare(static::getDriverInfo()->getEngineVersion(), '7.0.0') >= 0) {
                 $kernel = \ImagickKernel::fromMatrix($matrix->getMatrix());
             } else {
                 $kernel = $matrix->getValueList();

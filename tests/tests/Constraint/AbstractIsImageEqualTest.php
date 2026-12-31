@@ -32,7 +32,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\Exception', $error, 'the first argument should be an ImageInterface instance');
+        $this->assertInstanceOf(\PHPUnit\Framework\Exception::class, $error, 'the first argument should be an ImageInterface instance');
         $this->assertRegularExpression('/^Argument #1 .* must be an? /', $error->getMessage());
 
         try {
@@ -41,7 +41,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\Exception', $error, 'the second argument should be an ImageInterface instance');
+        $this->assertInstanceOf(\PHPUnit\Framework\Exception::class, $error, 'the second argument should be an ImageInterface instance');
         $this->assertRegularExpression('/^Argument #1 .* must be an? /', $error->getMessage());
 
         try {
@@ -50,7 +50,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\Exception', $error, 'the third argument should be a number');
+        $this->assertInstanceOf(\PHPUnit\Framework\Exception::class, $error, 'the third argument should be a number');
         $this->assertRegularExpression('/^Argument #2 .* must be an? /', $error->getMessage());
 
         try {
@@ -59,7 +59,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\Exception', $error, 'the fourth argument should be an integer');
+        $this->assertInstanceOf(\PHPUnit\Framework\Exception::class, $error, 'the fourth argument should be an integer');
         $this->assertRegularExpression('/^Argument #4 .* must be an? /', $error->getMessage());
 
         try {
@@ -68,7 +68,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\Exception', $error, 'the fourth argument should be a positive integer');
+        $this->assertInstanceOf(\PHPUnit\Framework\Exception::class, $error, 'the fourth argument should be a positive integer');
         $this->assertRegularExpression('/^Argument #4 .* must be an? /', $error->getMessage());
 
         try {
@@ -77,7 +77,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('Imagine\Exception\InvalidArgumentException', $error, 'the fourth argument should be a positive integer');
+        $this->assertInstanceOf(\Imagine\Exception\InvalidArgumentException::class, $error, 'the fourth argument should be a positive integer');
         $this->assertRegularExpression('/^File .* does not exist.$/', $error->getMessage());
     }
 
@@ -120,7 +120,7 @@ abstract class AbstractIsImageEqualTest extends ImagineTestCase implements InfoP
         } catch (\Exception $x) {
             $error = $x;
         }
-        $this->assertInstanceOf('PHPUnit\Framework\ExpectationFailedException', $error, 'different images should be detected as different');
+        $this->assertInstanceOf(\PHPUnit\Framework\ExpectationFailedException::class, $error, 'different images should be detected as different');
     }
 
     /**

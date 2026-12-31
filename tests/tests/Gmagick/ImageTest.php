@@ -82,7 +82,7 @@ class ImageTest extends AbstractImageTest
     public function testMaxColorsOnTransparentImage()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         $image->get('png', ['max_colors' => 16]);
     }
 
@@ -96,7 +96,7 @@ class ImageTest extends AbstractImageTest
 
     public function jpegSamplingFactorsProvider()
     {
-        if (PHP_VERSION_ID < 50600 || (PHP_VERSION_ID >= 70300 && PHP_VERSION_ID < 70400)) {
+        if (PHP_VERSION_ID >= 70300 && PHP_VERSION_ID < 70400) {
             return parent::jpegSamplingFactorsProvider();
         }
 
@@ -115,13 +115,13 @@ class ImageTest extends AbstractImageTest
     {
         return [
             [
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\CMYK',
+                \Imagine\Image\Palette\RGB::class,
+                \Imagine\Image\Palette\CMYK::class,
                 [10, 10, 10],
             ],
             [
-                'Imagine\Image\Palette\CMYK',
-                'Imagine\Image\Palette\RGB',
+                \Imagine\Image\Palette\CMYK::class,
+                \Imagine\Image\Palette\RGB::class,
                 [10, 10, 10, 0],
             ],
         ];
@@ -135,8 +135,8 @@ class ImageTest extends AbstractImageTest
     public function providePalettes()
     {
         return [
-            ['Imagine\Image\Palette\RGB', [255, 0, 0]],
-            ['Imagine\Image\Palette\CMYK', [10, 0, 0, 0]],
+            [\Imagine\Image\Palette\RGB::class, [255, 0, 0]],
+            [\Imagine\Image\Palette\CMYK::class, [10, 0, 0, 0]],
         ];
     }
 

@@ -45,7 +45,7 @@ class RangeTest extends ImagineTestCase
 
     public function testShouldThrowExceptionIfEndIsSmallerThanStart()
     {
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException');
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class);
         new Range($this->end, $this->start);
     }
 }

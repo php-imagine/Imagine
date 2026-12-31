@@ -215,7 +215,7 @@ abstract class AbstractImage implements ImageInterface, ClassFactoryAwareInterfa
     {
         if (self::$allFilterValues === null) {
             $values = [];
-            $interface = new \ReflectionClass('Imagine\Image\ImageInterface');
+            $interface = new \ReflectionClass(ImageInterface::class);
             foreach ($interface->getConstants() as $name => $value) {
                 if (strpos($name, 'FILTER_') === 0 && is_string($value)) {
                     $values[] = $value;

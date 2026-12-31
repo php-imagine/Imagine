@@ -39,7 +39,7 @@ class ProfileTest extends ImagineTestCase
 
     public function testFromInvalidPath()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $file = __DIR__ . '/non-existent-profile.icc';
         Profile::fromPath($file);
     }

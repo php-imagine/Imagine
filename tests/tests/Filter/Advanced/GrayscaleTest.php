@@ -30,7 +30,7 @@ class GrayscaleTest extends FilterTestCase
         $imageWidth = $size->getWidth();
         $imageHeight = $size->getHeight();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(BoxInterface::class)->getMock();
         $size->expects($this->any())
             ->method('getWidth')
             ->will($this->returnValue($imageWidth));
@@ -52,7 +52,7 @@ class GrayscaleTest extends FilterTestCase
         $draw = $this->getDrawer();
         $draw->expects($this->exactly($imageWidth * $imageHeight))
             ->method('dot')
-            ->with($this->isInstanceOf('Imagine\\Image\\Point'), $this->equalTo($filteredColor));
+            ->with($this->isInstanceOf(\Imagine\Image\Point::class), $this->equalTo($filteredColor));
 
         $image->expects($this->exactly($imageWidth * $imageHeight))
               ->method('draw')

@@ -286,7 +286,7 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     public function testText()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $imagine = $this->getImagine();
         $image = $imagine->create(new Box(60, 60), $this->getColor('fff'));
@@ -322,7 +322,7 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     public function testText2()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_TEXTFUNCTIONS)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $path = IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf';
         $black = $this->getColor('000');

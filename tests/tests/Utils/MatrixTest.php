@@ -26,7 +26,7 @@ class MatrixTest extends ImagineTestCase
     public function testMatrixHasAtLeastOneElement($width, $height, $exceptionMessage)
     {
         if ($exceptionMessage !== null) {
-            $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', $exceptionMessage);
+            $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, $exceptionMessage);
         }
 
         new Matrix($width, $height);
@@ -46,7 +46,7 @@ class MatrixTest extends ImagineTestCase
 
     public function testMatrixComplainsIfYouGiveToMuchElements()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'there are more provided elements than space in the matrix');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'there are more provided elements than space in the matrix');
         new Matrix(1, 1, [1, 1]);
     }
 
@@ -57,7 +57,7 @@ class MatrixTest extends ImagineTestCase
         $this->assertSame(2, $matrix->getHeight());
         $this->assertSame([1, 2, 3, 4, 0, 0], $matrix->getValueList());
 
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'there are more provided elements than space in the matrix');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'there are more provided elements than space in the matrix');
         new Matrix(2.4, 2.4, [1, 2, 3, 4, 5]);
     }
 
@@ -119,7 +119,7 @@ class MatrixTest extends ImagineTestCase
      */
     public function testMatrixCorrectlyGivesOutOfBoundExceptions($x, $y, $exceptionMessage)
     {
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException', $exceptionMessage);
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class, $exceptionMessage);
 
         $matrix = new Matrix(1, 1);
 

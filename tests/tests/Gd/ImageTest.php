@@ -88,7 +88,7 @@ class ImageTest extends AbstractImageTest
     public function providePalettes()
     {
         return [
-            ['Imagine\Image\Palette\RGB', [255, 0, 0]],
+            [\Imagine\Image\Palette\RGB::class, [255, 0, 0]],
         ];
     }
 
@@ -101,8 +101,8 @@ class ImageTest extends AbstractImageTest
     {
         return [
             [
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\RGB',
+                \Imagine\Image\Palette\RGB::class,
+                \Imagine\Image\Palette\RGB::class,
                 [10, 10, 10],
             ],
         ];
@@ -113,7 +113,7 @@ class ImageTest extends AbstractImageTest
         $image = $this->getImagine()->create(new Box(1, 1));
         $image->__destruct();
         $image->__destruct();
-        $this->assertInstanceOf('Imagine\Gd\Image', $image);
+        $this->assertInstanceOf(\Imagine\Gd\Image::class, $image);
     }
 
     public function testResolutionInPixelsPerCentimeterIsRounded()
@@ -164,7 +164,7 @@ class ImageTest extends AbstractImageTest
     public function testMaxColorsOnTransparentImage()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.png');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(NotSupportedException::class);
         $image->get('png', ['max_colors' => 16]);
     }
 }

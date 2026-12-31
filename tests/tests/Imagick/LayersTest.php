@@ -72,7 +72,7 @@ class LayersTest extends AbstractLayersTest
     public function testCount()
     {
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Imagick')->getMock();
+        $resource = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->atLeastOnce())
             ->method('getNumberImages')
@@ -111,7 +111,7 @@ class LayersTest extends AbstractLayersTest
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.webp');
         // ImageMagick would create one file for every frame
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         switch ($operation) {
             case 'animate':
                 $image->layers()->animate('webp', 200, 0);
@@ -181,13 +181,13 @@ class LayersTest extends AbstractLayersTest
     public function testGetLayer()
     {
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Imagick')->getMock();
+        $resource = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getNumberImages')
             ->will($this->returnValue(2));
 
-        $layer = $this->getMockBuilder('\Imagick')->getMock();
+        $layer = $this->getMockBuilder(\Imagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getImage')
@@ -196,7 +196,7 @@ class LayersTest extends AbstractLayersTest
         $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
 
         foreach ($layers as $layer) {
-            $this->assertInstanceOf('Imagine\Image\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
         }
     }
 

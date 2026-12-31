@@ -431,7 +431,7 @@ class Layers extends AbstractLayers implements InfoProvider
     {
         $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_IMAGICK, $resource, $this->palette, new MetadataBag());
         if (!$image instanceof Image) {
-            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Image', get_class($image)));
+            throw new RuntimeException(sprintf('The images of %s must be instances of %s, %s created', __CLASS__, Image::class, get_class($image)));
         }
 
         return $image;

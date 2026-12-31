@@ -67,7 +67,7 @@ class IsImageEqual extends Constraint
             $expected = $this->imagine->open($expected);
         }
         if (!($expected instanceof ImageInterface)) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\ImageInterface');
+            throw InvalidArgumentFactory::create(1, ImageInterface::class);
         }
 
         if (!is_numeric($delta)) {
@@ -204,7 +204,7 @@ class IsImageEqual extends Constraint
                 $other = $this->imagine->open($other);
             }
             if (!$other instanceof ImageInterface) {
-                throw InvalidArgumentFactory::create(1, 'Imagine\Image\ImageInterface');
+                throw InvalidArgumentFactory::create(1, ImageInterface::class);
             }
             $this->calculatedDeltas[$otherKey] = $this->calculateDelta($other);
         }

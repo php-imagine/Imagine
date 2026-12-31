@@ -36,7 +36,7 @@ class IsBoxInRangeTest extends ImagineTestCase
      */
     public function testIsBoxInRangeShouldFail($minWidth, $maxWidth, $minHeight, $maxHeight, BoxInterface $actual)
     {
-        $this->isGoingToThrowException('PHPUnit\Framework\ExpectationFailedException');
+        $this->isGoingToThrowException(\PHPUnit\Framework\ExpectationFailedException::class);
         $this->assertBoxInRange($minWidth, $maxWidth, $minHeight, $maxHeight, $actual);
     }
 

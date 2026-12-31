@@ -52,7 +52,7 @@ class IsColorSimilar extends Constraint
     {
         parent::__construct();
         if (!$value instanceof ColorInterface) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $value);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $value);
         }
         $this->value = $value;
 
@@ -79,11 +79,11 @@ class IsColorSimilar extends Constraint
     protected function _matches($other)
     {
         if (!$other instanceof ColorInterface) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $other);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $other);
         }
         $pixelDefinition = $other->getPalette()->pixelDefinition();
         if ($pixelDefinition !== $this->pixelDefinition) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\Palette\Color\ColorInterface', $other);
+            throw InvalidArgumentFactory::create(1, ColorInterface::class, $other);
         }
 
         $distance = $this->calculateDistance($other);

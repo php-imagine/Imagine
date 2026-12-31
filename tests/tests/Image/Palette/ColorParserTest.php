@@ -36,7 +36,7 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToRGBThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToRGB($value);
     }
@@ -61,7 +61,7 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToCMYKThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToCMYK($value);
     }
@@ -160,7 +160,7 @@ class ColorParserTest extends ImagineTestCase
      */
     public function testParseToGrayscaleThatFails($value)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $parser = new ColorParser();
         $parser->parseToGrayscale($value);
     }

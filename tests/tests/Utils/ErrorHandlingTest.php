@@ -67,7 +67,7 @@ class ErrorHandlingTest extends ImagineTestCase
         } catch (RuntimeException $x) {
             $thrown = $x;
         }
-        $this->assertInstanceOf('Imagine\Exception\RuntimeException', $thrown);
+        $this->assertInstanceOf(RuntimeException::class, $thrown);
         $this->assertSame('Sample warning', $thrown->getMessage());
         $this->assertSame($errorHandler, $this->getCurrentErrorHandler());
     }

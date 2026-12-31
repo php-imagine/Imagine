@@ -28,7 +28,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testGetPalette()
     {
-        $this->assertInstanceOf('Imagine\Image\Palette\PaletteInterface', $this->getColor()->getPalette());
+        $this->assertInstanceOf(\Imagine\Image\Palette\PaletteInterface::class, $this->getColor()->getPalette());
     }
 
     /**

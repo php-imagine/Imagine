@@ -53,7 +53,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testPaletteIsRGBIfRGBImage()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->assertInstanceOf('Imagine\Image\Palette\RGB', $image->palette());
+        $this->assertInstanceOf(RGB::class, $image->palette());
     }
 
     public function testPaletteIsCMYKIfCMYKImage()
@@ -64,7 +64,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->markTestSkipped($x->getMessage());
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg');
-        $this->assertInstanceOf('Imagine\Image\Palette\CMYK', $image->palette());
+        $this->assertInstanceOf(CMYK::class, $image->palette());
     }
 
     public function testPaletteIsGrayIfGrayImage()
@@ -76,13 +76,13 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
             $this->markTestSkipped($x->getMessage());
         }
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-grayscale.jpg');
-        $this->assertInstanceOf('Imagine\Image\Palette\Grayscale', $image->palette());
+        $this->assertInstanceOf(Grayscale::class, $image->palette());
     }
 
     public function testDefaultPaletteCreationIsRGB()
     {
         $image = $this->getImagine()->create(new Box(10, 10));
-        $this->assertInstanceOf('Imagine\Image\Palette\RGB', $image->palette());
+        $this->assertInstanceOf(RGB::class, $image->palette());
     }
 
     /**
@@ -108,9 +108,9 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function providePalettes()
     {
         return [
-            ['Imagine\Image\Palette\RGB', [255, 0, 0]],
-            ['Imagine\Image\Palette\CMYK', [10, 0, 0, 0]],
-            ['Imagine\Image\Palette\Grayscale', [25]],
+            [RGB::class, [255, 0, 0]],
+            [CMYK::class, [10, 0, 0, 0]],
+            [Grayscale::class, [25]],
         ];
     }
 
@@ -190,7 +190,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testSaveWithoutPathFileFromImageCreationShouldFail()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $image = $this->getImagine()->create(new Box(20, 20));
         $image->save();
     }
@@ -210,33 +210,33 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         return [
             [
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\CMYK',
+                RGB::class,
+                CMYK::class,
                 [10, 10, 10],
             ],
             [
-                'Imagine\Image\Palette\RGB',
-                'Imagine\Image\Palette\Grayscale',
+                RGB::class,
+                Grayscale::class,
                 [10, 10, 10],
             ],
             [
-                'Imagine\Image\Palette\CMYK',
-                'Imagine\Image\Palette\RGB',
+                CMYK::class,
+                RGB::class,
                 [10, 10, 10, 0],
             ],
             [
-                'Imagine\Image\Palette\CMYK',
-                'Imagine\Image\Palette\Grayscale',
+                CMYK::class,
+                Grayscale::class,
                 [10, 10, 10, 0],
             ],
             [
-                'Imagine\Image\Palette\Grayscale',
-                'Imagine\Image\Palette\RGB',
+                Grayscale::class,
+                RGB::class,
                 [10],
             ],
             [
-                'Imagine\Image\Palette\Grayscale',
-                'Imagine\Image\Palette\CMYK',
+                Grayscale::class,
+                CMYK::class,
                 [10],
             ],
         ];
@@ -249,7 +249,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
                 $this->expectNotToPerformAssertions();
             }
         } else {
-            $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+            $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         }
         $this
             ->getImagine()
@@ -337,7 +337,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
 
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->resize(new Box(30, 30), 'no filter');
     }
 
@@ -380,7 +380,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Invalid setting specified');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Invalid setting specified');
         $image->thumbnail(new Box(20, 20), 'boumboum');
     }
 
@@ -388,7 +388,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     {
         $factory = $this->getImagine();
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Only one mode should be specified');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Only one mode should be specified');
         $image->thumbnail(new Box(20, 20), ImageInterface::THUMBNAIL_INSET | ImageInterface::THUMBNAIL_OUTBOUND);
     }
 
@@ -658,14 +658,14 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayersShouldBeTheOnesOfTheDriver()
     {
         $image = $this->getImagine()->create(new Box(1, 1));
-        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory = $this->getMockBuilder(\Imagine\Factory\ClassFactoryInterface::class)->getMock();
         $classFactory
             ->expects($this->any())
             ->method('createLayers')
-            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\LayersInterface')->getMock()))
+            ->will($this->returnValue($this->getMockBuilder(\Imagine\Image\LayersInterface::class)->getMock()))
         ;
         $image->setClassFactory($classFactory);
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $image->layers();
     }
 
@@ -820,7 +820,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $image = $factory->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
 
-        $this->assertInstanceOf('Imagine\\Image\\LayersInterface', $image->layers());
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $image->layers());
     }
 
     public function testCountAMonoLayeredImage()
@@ -841,7 +841,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayerOnMonoLayeredImage()
     {
         foreach ($this->getMonoLayeredImage()->layers() as $layer) {
-            $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
             $this->assertCount(1, $layer->layers());
         }
     }
@@ -849,7 +849,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testLayerOnMultiLayeredImage()
     {
         foreach ($this->getMultiLayeredImage()->layers() as $layer) {
-            $this->assertInstanceOf('Imagine\\Image\\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
             $this->assertCount(1, $layer->layers());
         }
     }
@@ -1008,7 +1008,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testMetadataReturnsMetadataInstance()
     {
-        $this->assertInstanceOf('Imagine\Image\Metadata\MetadataBag', $this->getMonoLayeredImage()->metadata());
+        $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $this->getMonoLayeredImage()->metadata());
     }
 
     public function cloneWorksProvider()
@@ -1490,7 +1490,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
     public function testShouldFailOpeningAnInvalidImageFile()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $this->getImagine()->open(__FILE__);
     }
 
@@ -1587,7 +1587,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testShowUnsupportedFormat()
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->show('not-a-format');
     }
 
@@ -1754,7 +1754,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testAlphaChannelOptionWithInvalidValue()
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->get('png', ['alpha_channel' => 'invalid']);
     }
 
@@ -1849,7 +1849,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     public function testMaxColorsWithInvalidValue($maxColors)
     {
         $image = $this->getImagine()->create(new Box(8, 8));
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->get('jpeg', ['max_colors' => $maxColors]);
     }
 

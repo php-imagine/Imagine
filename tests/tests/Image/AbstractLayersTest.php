@@ -39,14 +39,14 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
     public function testImagesShouldBeTheOnesOfTheDriver()
     {
         $layers = $this->getImagine()->create(new Box(1, 1))->layers();
-        $classFactory = $this->getMockBuilder('Imagine\Factory\ClassFactoryInterface')->getMock();
+        $classFactory = $this->getMockBuilder(\Imagine\Factory\ClassFactoryInterface::class)->getMock();
         $classFactory
             ->expects($this->any())
             ->method('createImage')
-            ->will($this->returnValue($this->getMockBuilder('Imagine\Image\ImageInterface')->getMock()))
+            ->will($this->returnValue($this->getMockBuilder(ImageInterface::class)->getMock()))
         ;
         $layers->setClassFactory($classFactory);
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $layers->get(0);
     }
 
@@ -164,12 +164,12 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $firstImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $secondImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
 
         $layers = $firstImage->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[$offset] = $secondImage;
     }
@@ -186,12 +186,12 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\OutOfBoundsException');
+        $this->isGoingToThrowException(\Imagine\Exception\OutOfBoundsException::class);
         $firstImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $secondImage = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
 
         $layers = $firstImage->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[$offset] = $secondImage;
     }
@@ -272,7 +272,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         }
         $image = $this->getImage();
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
@@ -300,7 +300,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         }
         $image = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/blue.gif');
@@ -379,7 +379,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.' . $extension);
         // The libraries would save only the first frame, or one file for every frame
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image->save($filename, ['animated' => true]);
     }
 
@@ -437,10 +437,10 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $image = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/pink.gif');
         $layers = $image->layers();
-        $this->assertInstanceOf('Imagine\Image\LayersInterface', $layers);
+        $this->assertInstanceOf(\Imagine\Image\LayersInterface::class, $layers);
 
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/yellow.gif');
         $layers[] = $this->getImage(IMAGINE_TEST_FIXTURESFOLDER . '/blue.gif');

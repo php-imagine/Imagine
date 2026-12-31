@@ -18,7 +18,7 @@ class NegationTest extends FilterTestCase
 {
     public function testApplyingNegation()
     {
-        $effects = $this->getMockBuilder('Imagine\Effects\EffectsInterface')->getMock();
+        $effects = $this->getMockBuilder(\Imagine\Effects\EffectsInterface::class)->getMock();
         $effects
             ->expects($this->once())
             ->method('negative')

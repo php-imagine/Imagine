@@ -200,7 +200,7 @@ class Loader implements LoaderInterface
         }
         $curlVersion = curl_version();
 
-        return isset($curlVersion['protocols']) && is_array($curlVersion['protocols']) && !in_array($scheme, $curlVersion['protocols'], true);
+        return is_array($curlVersion['protocols'] ?? null) && !in_array($scheme, $curlVersion['protocols'], true);
     }
 
     /**

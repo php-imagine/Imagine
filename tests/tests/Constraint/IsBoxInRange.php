@@ -63,7 +63,7 @@ class IsBoxInRange extends Constraint
     protected function _matches($other)
     {
         if (!$other instanceof BoxInterface) {
-            throw InvalidArgumentFactory::create(1, 'Imagine\Image\BoxInterface');
+            throw InvalidArgumentFactory::create(1, BoxInterface::class);
         }
 
         return

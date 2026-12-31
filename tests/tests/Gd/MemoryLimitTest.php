@@ -77,7 +77,7 @@ class MemoryLimitTest extends ImagineTestCase implements InfoProvider
         $image = $imagine->create(new Box(500, 500));
         $this->assertSame('500x500 px', (string) $image->getSize());
 
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', 'memory_limit');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class, 'memory_limit');
         $imagine->create(new Box(5000, 5000));
     }
 
@@ -89,7 +89,7 @@ class MemoryLimitTest extends ImagineTestCase implements InfoProvider
         $imagine = new Imagine();
         ini_set('memory_limit', '1G');
 
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', 'memory_limit');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class, 'memory_limit');
         $imagine->create(new Box(20000, 20000));
     }
 
@@ -106,7 +106,7 @@ class MemoryLimitTest extends ImagineTestCase implements InfoProvider
         $data = self::createPng(5000, 5000);
         $this->setAvailableMemory(8);
 
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException', 'memory_limit');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class, 'memory_limit');
         $imagine->load($data);
     }
 

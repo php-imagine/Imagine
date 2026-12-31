@@ -62,7 +62,7 @@ class StreamWrapperTest extends ImagineTestCase
         MemoryStreamWrapper::register();
         try {
             $loader = new Loader('imaginetest://bucket/missing.png');
-            $this->isGoingToThrowException('Imagine\Exception\NotFoundException');
+            $this->isGoingToThrowException(\Imagine\Exception\NotFoundException::class);
             $loader->getData();
         } finally {
             MemoryStreamWrapper::unregister();

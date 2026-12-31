@@ -61,7 +61,7 @@ class BoxTest extends ImagineTestCase
      */
     public function testShouldThrowExceptionOnInvalidSize($width, $height)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         new Box($width, $height);
     }
 

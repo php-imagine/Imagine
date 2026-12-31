@@ -65,7 +65,7 @@ class PointTest extends ImagineTestCase
      */
     public function testShouldThrowExceptionOnInvalidCoordinates($x, $y)
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         new Point($x, $y);
     }
 

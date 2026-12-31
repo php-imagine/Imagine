@@ -540,7 +540,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getAnimationLoops(array $options)
     {
-        return isset($options['animated'], $options['animated.loops']) && $options['animated'] === true ? (int) $options['animated.loops'] : 0;
+        return ($options['animated'] ?? false) === true ? (int) ($options['animated.loops'] ?? 0) : 0;
     }
 
     /**
@@ -551,7 +551,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function prepareOutput(array $options, $path = null)
     {
-        if (isset($options['animated']) && $options['animated'] === true) {
+        if (($options['animated'] ?? false) === true) {
             if (isset($options['format'])) {
                 $format = $options['format'];
             } else {
@@ -571,7 +571,7 @@ final class Image extends AbstractImage implements InfoProvider
         $this->setImagick($this->applyImageOptions($this->imagick, $options, $path));
 
         // flatten only if image has multiple layers
-        if ((!isset($options['flatten']) || $options['flatten'] === true) && $this->layers()->count() > 1) {
+        if (($options['flatten'] ?? true) === true && $this->layers()->count() > 1) {
             $this->flatten();
         }
 
@@ -1039,7 +1039,7 @@ final class Image extends AbstractImage implements InfoProvider
                 }
                 if (isset($options['png_compression_level']) || isset($options['png_compression_filter'])) {
                     // first digit: compression level (default: 7)
-                    $compression = isset($options['png_compression_level']) ? $options['png_compression_level'] * 10 : 70;
+                    $compression = ($options['png_compression_level'] ?? 7) * 10;
                     // second digit: compression filter (default: 5)
                     $compression += $options['png_compression_filter'] ?? 5;
                     $image->setimagecompressionquality($compression);
@@ -1283,7 +1283,7 @@ final class Image extends AbstractImage implements InfoProvider
         }
         $paletteName = $this->palette->name();
         // Frames of animations may rely on transparency to show the previous frames
-        $isAnimation = isset($options['animated']) && $options['animated'] === true;
+        $isAnimation = ($options['animated'] ?? false) === true;
         if ($alphaChannel === ImageInterface::ALPHACHANNEL_ALWAYS || $isAnimation || !isset($typesWithoutAlpha[$paletteName])) {
             return $writer($this->imagick);
         }
@@ -1538,7 +1538,7 @@ final class Image extends AbstractImage implements InfoProvider
         // the clone method has been deprecated in imagick 3.1.0b1.
         // we can't use phpversion('imagick') because it may return `@PACKAGE_VERSION@`
         // so, let's check if ImagickDraw has the setResolution method, which has been introduced in the same version 3.1.0b1
-        if (method_exists('ImagickDraw', 'setResolution')) {
+        if (method_exists(\ImagickDraw::class, 'setResolution')) {
             return clone $this->imagick;
         }
 
@@ -1556,7 +1556,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_IMAGICK, $this, $initialKey);
         if (!$layers instanceof Layers) {
-            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Layers', get_class($layers)));
+            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, Layers::class, get_class($layers)));
         }
 
         return $layers;

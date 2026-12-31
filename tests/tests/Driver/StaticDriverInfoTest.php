@@ -9,7 +9,7 @@ class StaticDriverInfoTest extends ImagineTestCase
 {
     public function testNotDuplicatedFeatureIDs()
     {
-        $class = new ReflectionClass('Imagine\Driver\Info');
+        $class = new ReflectionClass(\Imagine\Driver\Info::class);
         $featuresByID = [];
         $duplicatedFeatures = [];
         foreach ($class->getConstants() as $constantName => $constantValue) {

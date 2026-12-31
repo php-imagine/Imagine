@@ -44,7 +44,7 @@ class IsColorSimilarTest extends ImagineTestCase
      */
     public function testIsColorSimilarShouldFail(ColorInterface $color1, ColorInterface $color2, $maxDistance)
     {
-        $this->isGoingToThrowException('PHPUnit\Framework\ExpectationFailedException');
+        $this->isGoingToThrowException(\PHPUnit\Framework\ExpectationFailedException::class);
         $this->assertColorSimilar($color1, $color2, '', $maxDistance);
     }
 

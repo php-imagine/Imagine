@@ -12,7 +12,7 @@ class InvalidArgumentFactory
      */
     public static function create($argument, $type)
     {
-        if (class_exists('PHPUnit\Framework\InvalidArgumentException')) {
+        if (class_exists(\PHPUnit\Framework\InvalidArgumentException::class)) {
             return \PHPUnit\Framework\InvalidArgumentException::create($argument, $type);
         }
         if (class_exists('PHPUnit\Util\InvalidArgumentHelper')) {

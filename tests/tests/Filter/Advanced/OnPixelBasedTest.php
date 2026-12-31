@@ -30,7 +30,7 @@ class OnPixelBasedTest extends FilterTestCase
         $imageWidth = $size->getWidth();
         $imageHeight = $size->getHeight();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(\Imagine\Image\BoxInterface::class)->getMock();
         $size
             ->expects($this->exactly(1))
             ->method('getHeight')

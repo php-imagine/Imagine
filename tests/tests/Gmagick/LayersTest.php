@@ -73,7 +73,7 @@ class LayersTest extends AbstractLayersTest
     {
         $this->checkGmagickMockable();
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Gmagick')->getMock();
+        $resource = $this->getMockBuilder(\Gmagick::class)->getMock();
 
         $resource->expects($this->once())
             ->method('getnumberimages')
@@ -95,7 +95,7 @@ class LayersTest extends AbstractLayersTest
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/anima.gif');
         $filename = $this->getTemporaryFilename('.webp');
-        $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+        $this->isGoingToThrowException(\Imagine\Exception\NotSupportedException::class);
         switch ($operation) {
             case 'animate':
                 $image->layers()->animate('webp', 200, 0);
@@ -144,13 +144,13 @@ class LayersTest extends AbstractLayersTest
     {
         $this->checkGmagickMockable();
         $palette = new RGB();
-        $resource = $this->getMockBuilder('\Gmagick')->getMock();
+        $resource = $this->getMockBuilder(\Gmagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getnumberimages')
             ->will($this->returnValue(2));
 
-        $layer = $this->getMockBuilder('\Gmagick')->getMock();
+        $layer = $this->getMockBuilder(\Gmagick::class)->getMock();
 
         $resource->expects($this->any())
             ->method('getimage')
@@ -159,7 +159,7 @@ class LayersTest extends AbstractLayersTest
         $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
 
         foreach ($layers as $layer) {
-            $this->assertInstanceOf('Imagine\Image\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
         }
     }
 
@@ -174,25 +174,20 @@ class LayersTest extends AbstractLayersTest
      */
     protected function checkGmagickMockable()
     {
-        if (!method_exists('Gmagick', 'thresholdimage')) {
+        if (!method_exists(\Gmagick::class, 'thresholdimage')) {
             return;
         }
-        $method = new \ReflectionMethod('Gmagick', 'thresholdimage');
+        $method = new \ReflectionMethod(\Gmagick::class, 'thresholdimage');
         $parameters = $method->getParameters();
         if (!isset($parameters[1])) {
             return;
         }
         try {
             $parameters[1]->getDefaultValue();
-        } catch (\Error $x) {
-            if ($x->getMessage() === 'Undefined constant "CHANNEL_DEFAULT"') {
-                $this->markTestSkipped("Gmagick can't be mocked because of bug https://github.com/vitoc/gmagick/issues/55");
-            }
-        } catch (\Exception $x) {
-            if ($x->getMessage() === 'Undefined constant "CHANNEL_DEFAULT"') {
-                $this->markTestSkipped("Gmagick can't be mocked because of bug https://github.com/vitoc/gmagick/issues/55");
-            }
         } catch (\Throwable $x) {
+            if ($x->getMessage() === 'Undefined constant "CHANNEL_DEFAULT"') {
+                $this->markTestSkipped("Gmagick can't be mocked because of bug https://github.com/vitoc/gmagick/issues/55");
+            }
         }
     }
 }

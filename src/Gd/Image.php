@@ -288,7 +288,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     final public function save($path = null, array $options = [])
     {
-        $originalPath = isset($this->metadata['filepath']) && is_string($this->metadata['filepath']) ? $this->metadata['filepath'] : null;
+        $originalPath = is_string($this->metadata['filepath'] ?? null) ? $this->metadata['filepath'] : null;
         if ($path === null) {
             $path = $originalPath;
         }
@@ -1033,7 +1033,7 @@ final class Image extends AbstractImage implements InfoProvider
     {
         $layers = $this->getClassFactory()->createLayers(ClassFactoryInterface::HANDLE_GD, $this, $initialKey);
         if (!$layers instanceof Layers) {
-            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, __NAMESPACE__ . '\\Layers', get_class($layers)));
+            throw new RuntimeException(sprintf('The layers of %s must be instances of %s, %s created', __CLASS__, Layers::class, get_class($layers)));
         }
 
         return $layers;

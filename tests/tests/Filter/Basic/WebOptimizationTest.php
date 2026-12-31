@@ -24,7 +24,7 @@ class WebOptimizationTest extends FilterTestCase
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())
@@ -50,7 +50,7 @@ class WebOptimizationTest extends FilterTestCase
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())
@@ -87,7 +87,7 @@ class WebOptimizationTest extends FilterTestCase
 
         $image->expects($this->once())
             ->method('usePalette')
-            ->with($this->isInstanceOf('Imagine\Image\Palette\RGB'))
+            ->with($this->isInstanceOf(\Imagine\Image\Palette\RGB::class))
             ->will($this->returnValue($image));
 
         $image->expects($this->once())

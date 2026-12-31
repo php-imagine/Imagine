@@ -30,7 +30,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testNegate()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_NEGATEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -50,7 +50,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testNegatePreservesAlpha()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_NEGATEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -91,7 +91,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testGrayscale()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_GRAYSCALEEFFECT)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -121,7 +121,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testGrayscalePreservesTransparency()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_GRAYSCALEEFFECT)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         } else {
             try {
                 $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
@@ -178,7 +178,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testColorize()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_COLORIZEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $palette = new RGB();
         $imagine = $this->getImagine();
@@ -221,7 +221,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
     public function testConvolution()
     {
         if (!$this->getDriverInfo()->hasFeature(Info::FEATURE_CONVOLVEIMAGE)) {
-            $this->isGoingToThrowException('Imagine\Exception\NotSupportedException');
+            $this->isGoingToThrowException(NotSupportedException::class);
         }
         $imagine = $this->getImagine();
         $image = $imagine->open(IMAGINE_TEST_FIXTURESFOLDER . '/trans.gif');

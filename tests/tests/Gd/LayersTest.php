@@ -68,7 +68,7 @@ class LayersTest extends AbstractLayersTest
     public function testCount()
     {
         $resource = imagecreate(20, 20);
-        $palette = $this->getMockBuilder('Imagine\Image\Palette\PaletteInterface')->getMock();
+        $palette = $this->getMockBuilder(\Imagine\Image\Palette\PaletteInterface::class)->getMock();
         $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
 
         $this->assertCount(1, $layers);
@@ -77,11 +77,11 @@ class LayersTest extends AbstractLayersTest
     public function testGetLayer()
     {
         $resource = imagecreate(20, 20);
-        $palette = $this->getMockBuilder('Imagine\Image\Palette\PaletteInterface')->getMock();
+        $palette = $this->getMockBuilder(\Imagine\Image\Palette\PaletteInterface::class)->getMock();
         $layers = new Layers(new Image($resource, $palette, new MetadataBag()), $palette, $resource);
 
         foreach ($layers as $layer) {
-            $this->assertInstanceOf('Imagine\Image\ImageInterface', $layer);
+            $this->assertInstanceOf(ImageInterface::class, $layer);
         }
     }
 

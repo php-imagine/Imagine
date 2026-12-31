@@ -19,7 +19,7 @@ class CMYKTest extends AbstractColorTest
 {
     public function testDissolve()
     {
-        $this->isGoingToThrowException('Imagine\Exception\RuntimeException');
+        $this->isGoingToThrowException(\Imagine\Exception\RuntimeException::class);
         $this->getColor()->dissolve(1);
     }
 

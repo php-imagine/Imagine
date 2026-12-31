@@ -27,8 +27,8 @@ class ClassFactoryTest extends ImagineTestCase
     public function testCreateLayersShouldRejectImagesOfOtherDrivers($handle)
     {
         $classFactory = new ClassFactory();
-        $image = $this->getMockBuilder('Imagine\Image\ImageInterface')->getMock();
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $image = $this->getMockBuilder(\Imagine\Image\ImageInterface::class)->getMock();
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $classFactory->createLayers($handle, $image);
     }
 
@@ -40,7 +40,7 @@ class ClassFactoryTest extends ImagineTestCase
     public function testCreateDrawerShouldRejectResourcesOfOtherTypes($handle)
     {
         $classFactory = new ClassFactory();
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $classFactory->createDrawer($handle, new \stdClass());
     }
 
@@ -52,7 +52,7 @@ class ClassFactoryTest extends ImagineTestCase
     public function testCreateEffectsShouldRejectResourcesOfOtherTypes($handle)
     {
         $classFactory = new ClassFactory();
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $classFactory->createEffects($handle, new \stdClass());
     }
 
@@ -64,7 +64,7 @@ class ClassFactoryTest extends ImagineTestCase
     public function testCreateImageShouldRejectResourcesOfOtherTypes($handle)
     {
         $classFactory = new ClassFactory();
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class);
         $classFactory->createImage($handle, new \stdClass(), new RGB(), new MetadataBag());
     }
 

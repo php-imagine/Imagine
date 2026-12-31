@@ -18,12 +18,12 @@ class BorderTest extends FilterTestCase
 {
     public function testBorderImage()
     {
-        $color = $this->getMockBuilder('Imagine\\Image\\Palette\\Color\\ColorInterface')->getMock();
+        $color = $this->getMockBuilder(\Imagine\Image\Palette\Color\ColorInterface::class)->getMock();
         $width = 2;
         $height = 4;
         $image = $this->getImage();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(\Imagine\Image\BoxInterface::class)->getMock();
         $size->expects($this->once())
              ->method('getWidth')
              ->will($this->returnValue($width));

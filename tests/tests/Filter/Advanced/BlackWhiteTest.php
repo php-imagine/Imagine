@@ -32,7 +32,7 @@ class BlackWhiteTest extends FilterTestCase
         $rgb = new RGB();
         $image = $this->getImage();
 
-        $size = $this->getMockBuilder('Imagine\\Image\\BoxInterface')->getMock();
+        $size = $this->getMockBuilder(\Imagine\Image\BoxInterface::class)->getMock();
         $size
             ->expects($this->any())
             ->method('getWidth')

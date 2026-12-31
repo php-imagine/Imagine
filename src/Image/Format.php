@@ -136,7 +136,7 @@ class Format
         if (self::$all !== null) {
             return self::$all;
         }
-        $class = new ReflectionClass(get_called_class());
+        $class = new ReflectionClass(static::class);
         $formats = [];
         foreach ($class->getConstants() as $constantName => $constantValue) {
             if (strpos($constantName, 'ID_') === 0 && is_string($constantValue)) {

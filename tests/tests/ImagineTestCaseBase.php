@@ -96,18 +96,12 @@ abstract class ImagineTestCaseBase extends \PHPUnit\Framework\TestCase
         if ($suffix !== '' && $suffix[0] !== '.') {
             $suffix = '-' . $suffix;
         }
-        $s = get_called_class();
+        $s = static::class;
         if (strpos($s, 'Imagine\\Test\\') === 0) {
             $s = substr($s, 13);
         }
         $filenameBase = str_replace('\\', '-', $s);
-        if (PHP_VERSION_ID >= 50400) {
-            $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
-        } elseif (defined('DEBUG_BACKTRACE_IGNORE_ARGS')) {
-            $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-        } else {
-            $bt = debug_backtrace(false);
-        }
+        $bt = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
         if (isset($bt[1]['function'])) {
             $filenameBase .= '-' . $bt[1]['function'];
         }

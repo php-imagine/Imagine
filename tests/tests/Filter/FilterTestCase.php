@@ -17,26 +17,26 @@ abstract class FilterTestCase extends ImagineTestCase
 {
     protected function getImage()
     {
-        return $this->getMockBuilder('Imagine\\Image\\ImageInterface')->getMock();
+        return $this->getMockBuilder(\Imagine\Image\ImageInterface::class)->getMock();
     }
 
     protected function getImagine()
     {
-        return $this->getMockBuilder('Imagine\\Image\\ImagineInterface')->getMock();
+        return $this->getMockBuilder(\Imagine\Image\ImagineInterface::class)->getMock();
     }
 
     protected function getDrawer()
     {
-        return $this->getMockBuilder('Imagine\\Draw\\DrawerInterface')->getMock();
+        return $this->getMockBuilder(\Imagine\Draw\DrawerInterface::class)->getMock();
     }
 
     protected function getPalette()
     {
-        return $this->getMockBuilder('Imagine\\Image\\Palette\\PaletteInterface')->getMock();
+        return $this->getMockBuilder(\Imagine\Image\Palette\PaletteInterface::class)->getMock();
     }
 
     protected function getColor()
     {
-        return $this->getMockBuilder('Imagine\\Image\\Palette\\Color\\ColorInterface')->getMock();
+        return $this->getMockBuilder(\Imagine\Image\Palette\Color\ColorInterface::class)->getMock();
     }
 }

@@ -35,7 +35,7 @@ class RelativeResizeTest extends FilterTestCase
 
     public function testUnsupportedMethodIsNamedInTheException()
     {
-        $this->isGoingToThrowException('Imagine\Exception\InvalidArgumentException', 'Unsupported method: resize');
+        $this->isGoingToThrowException(\Imagine\Exception\InvalidArgumentException::class, 'Unsupported method: resize');
 
         new RelativeResize('resize', 200);
     }
