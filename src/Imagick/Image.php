@@ -26,6 +26,7 @@ use Imagine\Image\Fill\Gradient\Vertical;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
+use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Point;
@@ -384,13 +385,28 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            $pixel = $this->getColor($background);
+            if ($background instanceof CMYKColor && $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+                // ImageMagick doesn't fill the new areas with the right CMYK color: let's keep them transparent, and put the color behind them
+                $this->imagick->setImageMatte(true);
+                $this->imagick->rotateimage(new \ImagickPixel('transparent'), $angle);
+                $this->imagick->setImagePage(0, 0, 0, 0);
+                $layer = new \Imagick();
+                $layer->newImage($this->imagick->getImageWidth(), $this->imagick->getImageHeight(), new \ImagickPixel((string) $background));
+                $layer->compositeImage($this->imagick, \Imagick::COMPOSITE_OVER, 0, 0);
+                // Copying the pixels keeps the color profile, the resolution, and the other properties of the image
+                $this->imagick->setImageMatte(false);
+                $this->imagick->compositeImage($layer, \Imagick::COMPOSITE_COPY, 0, 0);
+                $layer->clear();
+                $layer->destroy();
+            } else {
+                $pixel = $this->getColor($background);
 
-            $this->imagick->rotateimage($pixel, $angle);
-            $this->imagick->setImagePage(0, 0, 0, 0);
+                $this->imagick->rotateimage($pixel, $angle);
+                $this->imagick->setImagePage(0, 0, 0, 0);
 
-            $pixel->clear();
-            $pixel->destroy();
+                $pixel->clear();
+                $pixel->destroy();
+            }
         } catch (\ImagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }

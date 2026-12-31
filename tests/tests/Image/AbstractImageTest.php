@@ -287,6 +287,44 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame(0, $color->getAlpha());
     }
 
+    public static function provideCMYKBackgrounds()
+    {
+        return [
+            [[100, 0, 0, 0], 'cmyk(100%, 0%, 0%, 0%)'],
+            [[0, 0, 0, 100], 'cmyk(0%, 0%, 0%, 100%)'],
+            [[20, 40, 60, 80], 'cmyk(20%, 40%, 60%, 80%)'],
+            [null, 'cmyk(0%, 0%, 0%, 0%)'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideCMYKBackgrounds
+     *
+     * @param int[]|null $background
+     * @param string $expected
+     */
+    public function testRotateWithCMYKBackground($background, $expected)
+    {
+        try {
+            $this->getDriverInfo()->requirePaletteSupport(new CMYK());
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(20, 20), $palette->color([0, 100, 100, 0]));
+        if ($background === null) {
+            $image->rotate(45);
+        } else {
+            $image->rotate(45, $palette->color($background));
+        }
+        $size = $image->getSize();
+
+        $this->assertSame($expected, (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame($expected, (string) $image->getColorAt(new Point($size->getWidth() - 1, $size->getHeight() - 1)));
+        $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+    }
+
     public function testRotateWithCrop()
     {
         $palette = new RGB();
