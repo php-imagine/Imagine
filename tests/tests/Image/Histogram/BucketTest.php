@@ -44,7 +44,7 @@ class BucketTest extends ImagineTestCase
         $this->assertEquals($count, $this->bucket->count());
     }
 
-    public function getCountAndValues()
+    public static function getCountAndValues()
     {
         return [
             [3, [12, 123, 232, 142, 152, 172, 93, 35, 44]],

@@ -147,7 +147,7 @@ abstract class AbstractEffectsTest extends ImagineTestCase implements InfoProvid
         $this->assertSame(0, $pixel->getAlpha());
     }
 
-    public function brightnessProvider()
+    public static function brightnessProvider()
     {
         $color = '#145af0';
 

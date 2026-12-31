@@ -13,7 +13,7 @@ abstract class AbstractDriverInfoTest extends ImagineTestCase implements InfoPro
      *
      * @return [string]
      */
-    abstract public function provideRequiredFileFormat();
+    abstract public static function provideRequiredFileFormat();
 
     /**
      * @dataProvider provideRequiredFileFormat

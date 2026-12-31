@@ -14,7 +14,6 @@ namespace Imagine\Test\Filter\Advanced;
 use Imagine\Filter\Advanced\Grayscale;
 use Imagine\Image\Box;
 use Imagine\Image\BoxInterface;
-use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Test\Filter\FilterTestCase;
 
 class GrayscaleTest extends FilterTestCase
@@ -24,8 +23,10 @@ class GrayscaleTest extends FilterTestCase
      *
      * @dataProvider getDataSet
      */
-    public function testCallback(BoxInterface $size, ColorInterface $color, ColorInterface $filteredColor)
+    public function testCallback(BoxInterface $size)
     {
+        $color = $this->getColor();
+        $filteredColor = $this->getColor();
         $image = $this->getImage();
         $imageWidth = $size->getWidth();
         $imageHeight = $size->getHeight();
@@ -67,12 +68,12 @@ class GrayscaleTest extends FilterTestCase
      *
      * @return array
      */
-    public function getDataSet()
+    public static function getDataSet()
     {
         return [
-            [new Box(20, 10), $this->getColor(), $this->getColor()],
-            [new Box(10, 15), $this->getColor(), $this->getColor()],
-            [new Box(12, 23), $this->getColor(), $this->getColor()],
+            [new Box(20, 10)],
+            [new Box(10, 15)],
+            [new Box(12, 23)],
         ];
     }
 }

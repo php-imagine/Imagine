@@ -17,7 +17,7 @@ use Imagine\Image\Palette\RGB as RGBPalette;
 
 class RGBTest extends AbstractColorTest
 {
-    public function provideOpaqueColors()
+    public static function provideOpaqueColors()
     {
         return [
             [new RGB(new RGBPalette(), [12, 123, 245], 100)],
@@ -26,43 +26,43 @@ class RGBTest extends AbstractColorTest
         ];
     }
 
-    public function provideNotOpaqueColors()
+    public static function provideNotOpaqueColors()
     {
         return [
-            [$this->getColor()],
+            [static::getColor()],
             [new RGB(new RGBPalette(), [12, 123, 245], 23)],
             [new RGB(new RGBPalette(), [0, 0, 0], 45)],
             [new RGB(new RGBPalette(), [255, 255, 255], 0)],
         ];
     }
 
-    public function provideGrayscaleData()
+    public static function provideGrayscaleData()
     {
         return [
-            ['#686868', $this->getColor()],
+            ['#686868', static::getColor()],
         ];
     }
 
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
         return [
-            [14, $this->getColor()],
+            [14, static::getColor()],
         ];
     }
 
-    protected function getColor()
+    protected static function getColor()
     {
         return new RGB(new RGBPalette(), [12, 123, 245], 14);
     }
 
-    public function provideColorAndValueComponents()
+    public static function provideColorAndValueComponents()
     {
         return [
             [[
                 ColorInterface::COLOR_RED => 12,
                 ColorInterface::COLOR_GREEN => 123,
                 ColorInterface::COLOR_BLUE => 245,
-            ], $this->getColor()],
+            ], static::getColor()],
         ];
     }
 }

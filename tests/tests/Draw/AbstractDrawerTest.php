@@ -27,7 +27,7 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
      */
     abstract protected function getImagine();
 
-    public function thicknessProvider()
+    public static function thicknessProvider()
     {
         return [
             [0],
@@ -36,10 +36,10 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
         ];
     }
 
-    public function thicknessAndFillProvider()
+    public static function thicknessAndFillProvider()
     {
         $result = [];
-        foreach ($this->thicknessProvider() as $thicknessData) {
+        foreach (self::thicknessProvider() as $thicknessData) {
             $result[] = array_merge($thicknessData, [false]);
             $result[] = array_merge($thicknessData, [true]);
         }

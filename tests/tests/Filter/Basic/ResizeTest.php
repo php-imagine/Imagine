@@ -42,7 +42,7 @@ class ResizeTest extends FilterTestCase
      *
      * @return array
      */
-    public function getDataSet()
+    public static function getDataSet()
     {
         return [
             [new Box(50, 15)],

@@ -66,7 +66,7 @@ class ColorParserTest extends ImagineTestCase
         $parser->parseToCMYK($value);
     }
 
-    public function provideRGBdataToParse()
+    public static function provideRGBdataToParse()
     {
         return [
             [[255, 255, 0], 'ff0'],
@@ -80,7 +80,7 @@ class ColorParserTest extends ImagineTestCase
         ];
     }
 
-    public function provideCMYKdataToParse()
+    public static function provideCMYKdataToParse()
     {
         return [
             [[0, 0, 0, 0], 'FFFFFF'],
@@ -97,7 +97,7 @@ class ColorParserTest extends ImagineTestCase
         ];
     }
 
-    public function provideRGBdataThatFail()
+    public static function provideRGBdataThatFail()
     {
         $result = [
             [[0, 1]],
@@ -122,7 +122,7 @@ class ColorParserTest extends ImagineTestCase
         return $result;
     }
 
-    public function provideCMYKdataThatFail()
+    public static function provideCMYKdataThatFail()
     {
         $result = [
             [[0, 1]],
@@ -165,7 +165,7 @@ class ColorParserTest extends ImagineTestCase
         $parser->parseToGrayscale($value);
     }
 
-    public function provideGrayscaledataToParse()
+    public static function provideGrayscaledataToParse()
     {
         return [
             [[23], [23, 23, 23]],
@@ -181,7 +181,7 @@ class ColorParserTest extends ImagineTestCase
         ];
     }
 
-    public function provideGrayscaledataThatFail()
+    public static function provideGrayscaledataThatFail()
     {
         return [
             [[23, 23, 24]],

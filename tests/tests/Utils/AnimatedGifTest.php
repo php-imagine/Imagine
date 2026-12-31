@@ -34,7 +34,7 @@ class AnimatedGifTest extends ImagineTestCase
         $this->assertSame(bin2hex($expected), bin2hex(file_get_contents($filename)));
     }
 
-    public function provideLoops()
+    public static function provideLoops()
     {
         $comment = "\x21\xFE" . self::subBlocks('NETSCAPE2.0 ' . AnimatedGif::LOOP_BLOCK_START . "\x09\x00\x00" . str_repeat('x', 300));
         $extension = "\x21\xFF\x0BIMAGINE1.00" . self::subBlocks("\x01\x09\x00");

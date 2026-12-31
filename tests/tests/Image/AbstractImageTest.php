@@ -105,7 +105,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals($palette, $image->palette());
     }
 
-    public function providePalettes()
+    public static function providePalettes()
     {
         return [
             [RGB::class, [255, 0, 0]],
@@ -206,7 +206,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertLessThan(strlen($lossless), strlen($lossy));
     }
 
-    public function provideFromAndToPalettes()
+    public static function provideFromAndToPalettes()
     {
         return [
             [
@@ -341,7 +341,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->resize(new Box(30, 30), 'no filter');
     }
 
-    public function provideFilters()
+    public static function provideFilters()
     {
         return [
             [ImageInterface::FILTER_UNDEFINED],
@@ -424,7 +424,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals($expectedH, $size->getHeight());
     }
 
-    public function provideDimensionsAndModesForThumbnailGeneration()
+    public static function provideDimensionsAndModesForThumbnailGeneration()
     {
         return [
             // support previous values of setting constants
@@ -778,7 +778,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
-    public function inOutResultProvider()
+    public static function inOutResultProvider()
     {
         return [
             ['trans', 'png', 'png'],
@@ -1011,7 +1011,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertInstanceOf(\Imagine\Image\Metadata\MetadataBag::class, $this->getMonoLayeredImage()->metadata());
     }
 
-    public function cloneWorksProvider()
+    public static function cloneWorksProvider()
     {
         return [
             [true],
@@ -1086,7 +1086,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(['x' => 150, 'y' => 120], $this->getImageResolution($saved));
     }
 
-    public function provideVariousSources()
+    public static function provideVariousSources()
     {
         $result = [
             [IMAGINE_TEST_FIXTURESFOLDER . '/100-percent-black.png'],
@@ -1155,7 +1155,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
     /**
      * @return array[]
      */
-    public function provideOpaqueGradients()
+    public static function provideOpaqueGradients()
     {
         $palette = new RGB();
         $start = $palette->color('#f00');
@@ -1203,7 +1203,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
-    public function imageAlphaLoadedProvider()
+    public static function imageAlphaLoadedProvider()
     {
         return [
             ['grayscale-alpha.png'],
@@ -1229,7 +1229,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals($expected, $this->getSamplingFactors($image));
     }
 
-    public function jpegSamplingFactorsProvider()
+    public static function jpegSamplingFactorsProvider()
     {
         return [
             [[1, 1, 1], [1, 1, 1]],
@@ -1237,7 +1237,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         ];
     }
 
-    public function pasteWithAlphaProvider()
+    public static function pasteWithAlphaProvider()
     {
         return [
             [0],
@@ -1439,7 +1439,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertColorSimilar($rgb->color('#e48f8f'), $image->getColorAt(new Point(1, 1)), '', 4);
     }
 
-    public function imageCompressionQualityProvider()
+    public static function imageCompressionQualityProvider()
     {
         try {
             $driverInfo = static::getDriverInfo();
@@ -1494,7 +1494,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->getImagine()->open(__FILE__);
     }
 
-    public function provideExensions()
+    public static function provideExensions()
     {
         return [
             ['jpg', ['format' => 'jpg']],
@@ -1522,7 +1522,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->getImagine()->create(new Box(8, 8))->save($filename, $options);
     }
 
-    public function provideSupportedFormats()
+    public static function provideSupportedFormats()
     {
         try {
             $driverInfo = static::getDriverInfo();
@@ -1591,7 +1591,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->show('not-a-format');
     }
 
-    public function provideSaveAndLoadFormats()
+    public static function provideSaveAndLoadFormats()
     {
         return [
             [Format::ID_TIFF, 'tiff'],
@@ -1669,7 +1669,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertTrue((bool) preg_match("/^\xFF\xD8\XFF\xE0..JFIF$/", $relevantOutputImageBytes), 'Exported image is not in JPEG format');
     }
 
-    public function provideAlphaChannelOptionsOmittingAlphaOfOpaqueImages()
+    public static function provideAlphaChannelOptionsOmittingAlphaOfOpaqueImages()
     {
         return [
             [ImageInterface::ALPHACHANNEL_AUTO],
@@ -1758,7 +1758,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->get('png', ['alpha_channel' => 'invalid']);
     }
 
-    public function provideFormatsWithPalette()
+    public static function provideFormatsWithPalette()
     {
         try {
             $driverInfo = static::getDriverInfo();
@@ -1831,7 +1831,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame($image->copy()->get('jpeg'), $image->copy()->get('jpeg', ['max_colors' => 16]));
     }
 
-    public function provideInvalidMaxColors()
+    public static function provideInvalidMaxColors()
     {
         return [
             [1],
@@ -1881,7 +1881,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $transparentPoint = new Point(0, 0);
         $this->assertLessThan(100, $image->getColorAt($transparentPoint)->getAlpha());
 
-        foreach ($this->provideFormatsWithPalette() as $case) {
+        foreach (static::provideFormatsWithPalette() as $case) {
             $data = $image->get($case[0], ['max_colors' => 16, 'alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER]);
             $this->assertColorsReduced(16, $data, "Format: {$case[0]}");
             $color = $imagine->load($data)->getColorAt($transparentPoint);

@@ -16,9 +16,9 @@ use Imagine\Image\Palette\RGB;
 
 class RGBTest extends AbstractPaletteTest
 {
-    public function provideColorAndAlphaTuples()
+    public static function provideColorAndAlphaTuples()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [new RGBColor($palette, [23, 24, 0], 0), [23, 24, 0], null],
@@ -30,16 +30,16 @@ class RGBTest extends AbstractPaletteTest
         ];
     }
 
-    public function provideColorAndAlpha()
+    public static function provideColorAndAlpha()
     {
         return [
             [[23, 24, 0], 50],
         ];
     }
 
-    public function provideColorsForBlending()
+    public static function provideColorsForBlending()
     {
-        $palette = $this->getPalette();
+        $palette = static::getPalette();
 
         return [
             [
@@ -75,7 +75,7 @@ class RGBTest extends AbstractPaletteTest
         ];
     }
 
-    protected function getPalette()
+    protected static function getPalette()
     {
         return new RGB();
     }

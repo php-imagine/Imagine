@@ -76,7 +76,7 @@ class BlackWhiteTest extends FilterTestCase
         $blackWhiteFilter->apply($image);
     }
 
-    public function getData()
+    public static function getData()
     {
         return [
             [150, [150, 150, 150], [0, 0, 0]],

@@ -44,7 +44,7 @@ class PointTest extends ImagineTestCase
      *
      * @return array
      */
-    public function getCoordinates()
+    public static function getCoordinates()
     {
         return [
             [0, 0, new Box(5, 5), true],
@@ -74,7 +74,7 @@ class PointTest extends ImagineTestCase
      *
      * @return array
      */
-    public function getInvalidCoordinates()
+    public static function getInvalidCoordinates()
     {
         return [
             [-1, 0],
@@ -104,7 +104,7 @@ class PointTest extends ImagineTestCase
         $this->assertEquals($y1, $shift->getY());
     }
 
-    public function getMoves()
+    public static function getMoves()
     {
         return [
             [0, 0, 5, 5, 5],

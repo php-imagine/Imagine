@@ -44,7 +44,7 @@ abstract class AbstractFontTest extends ImagineTestCase implements InfoProvider
         );
     }
 
-    public function fontWrapTextProvider()
+    public static function fontWrapTextProvider()
     {
         return [
             ['', 1, ''],

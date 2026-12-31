@@ -63,7 +63,7 @@ class OnPixelBasedTest extends FilterTestCase
      *
      * @return array
      */
-    public function getDataSet()
+    public static function getDataSet()
     {
         return [
             [new Box(1, 3), ['0,0', '0,1', '0,2']],

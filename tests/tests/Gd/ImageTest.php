@@ -73,7 +73,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::provideFilters()
      */
-    public function provideFilters()
+    public static function provideFilters()
     {
         return [
             [ImageInterface::FILTER_UNDEFINED],
@@ -85,7 +85,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::providePalettes()
      */
-    public function providePalettes()
+    public static function providePalettes()
     {
         return [
             [\Imagine\Image\Palette\RGB::class, [255, 0, 0]],
@@ -97,7 +97,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::provideFromAndToPalettes()
      */
-    public function provideFromAndToPalettes()
+    public static function provideFromAndToPalettes()
     {
         return [
             [

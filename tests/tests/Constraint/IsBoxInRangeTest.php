@@ -17,7 +17,7 @@ use Imagine\Test\ImagineTestCase;
 
 class IsBoxInRangeTest extends ImagineTestCase
 {
-    public function isBoxInRangeShouldFailProvider()
+    public static function isBoxInRangeShouldFailProvider()
     {
         return [
             [10, 20, 30, 40, new Box(1, 1)],
@@ -40,7 +40,7 @@ class IsBoxInRangeTest extends ImagineTestCase
         $this->assertBoxInRange($minWidth, $maxWidth, $minHeight, $maxHeight, $actual);
     }
 
-    public function isBoxInRangeShouldSucceedProvider()
+    public static function isBoxInRangeShouldSucceedProvider()
     {
         return [
             [10, 20, 30, 40, new Box(10, 30)],

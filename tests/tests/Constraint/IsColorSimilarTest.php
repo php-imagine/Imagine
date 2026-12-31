@@ -19,7 +19,7 @@ use Imagine\Test\ImagineTestCase;
 
 class IsColorSimilarTest extends ImagineTestCase
 {
-    public function isColorSimilarShouldFailProvider()
+    public static function isColorSimilarShouldFailProvider()
     {
         $rgb = new RGB();
         $grayscale = new Grayscale();
@@ -48,7 +48,7 @@ class IsColorSimilarTest extends ImagineTestCase
         $this->assertColorSimilar($color1, $color2, '', $maxDistance);
     }
 
-    public function isColorSimilarShouldSucceedProvider()
+    public static function isColorSimilarShouldSucceedProvider()
     {
         $rgb = new RGB();
         $grayscale = new Grayscale();

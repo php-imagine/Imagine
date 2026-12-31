@@ -15,6 +15,7 @@ use Imagine\Filter\Advanced\Canvas;
 use Imagine\Image\Box;
 use Imagine\Image\BoxInterface;
 use Imagine\Image\Palette\Color\ColorInterface;
+use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
 use Imagine\Test\Filter\FilterTestCase;
@@ -47,10 +48,10 @@ class CanvasTest extends FilterTestCase
      *
      * @return array
      */
-    public function getDataSet()
+    public static function getDataSet()
     {
         return [
-            [new Box(50, 15), new Point(10, 10), $this->getColor()],
+            [new Box(50, 15), new Point(10, 10), (new RGB())->color('fff')],
             [new Box(300, 25), new Point(15, 15)],
             [new Box(123, 23)],
         ];

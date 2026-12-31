@@ -94,7 +94,7 @@ class ImageTest extends AbstractImageTest
         $this->assertCount(count($image->layers()), $this->getImagine()->load($gif)->layers());
     }
 
-    public function jpegSamplingFactorsProvider()
+    public static function jpegSamplingFactorsProvider()
     {
         if (PHP_VERSION_ID >= 70300 && PHP_VERSION_ID < 70400) {
             return parent::jpegSamplingFactorsProvider();
@@ -111,7 +111,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::provideFromAndToPalettes()
      */
-    public function provideFromAndToPalettes()
+    public static function provideFromAndToPalettes()
     {
         return [
             [
@@ -132,7 +132,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::providePalettes()
      */
-    public function providePalettes()
+    public static function providePalettes()
     {
         return [
             [\Imagine\Image\Palette\RGB::class, [255, 0, 0]],
@@ -147,7 +147,7 @@ class ImageTest extends AbstractImageTest
      *
      * @see \Imagine\Test\Image\AbstractImageTest::pasteWithAlphaProvider()
      */
-    public function pasteWithAlphaProvider()
+    public static function pasteWithAlphaProvider()
     {
         return [
             [0],

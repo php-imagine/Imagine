@@ -28,7 +28,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testGetPalette()
     {
-        $this->assertInstanceOf(\Imagine\Image\Palette\PaletteInterface::class, $this->getColor()->getPalette());
+        $this->assertInstanceOf(\Imagine\Image\Palette\PaletteInterface::class, static::getColor()->getPalette());
     }
 
     /**
@@ -50,7 +50,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testDissolve()
     {
-        $color = $this->getColor();
+        $color = static::getColor();
         $alpha = $color->getAlpha();
         $signature = (string) $color;
 
@@ -69,7 +69,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testLighten()
     {
-        $color = $this->getColor();
+        $color = static::getColor();
 
         $data = [];
 
@@ -86,7 +86,7 @@ abstract class AbstractColorTest extends ImagineTestCase
 
     public function testDarken()
     {
-        $color = $this->getColor();
+        $color = static::getColor();
 
         $data = [];
 
@@ -132,18 +132,18 @@ abstract class AbstractColorTest extends ImagineTestCase
         $this->assertFalse($color->isOpaque());
     }
 
-    abstract public function provideColorAndValueComponents();
+    abstract public static function provideColorAndValueComponents();
 
-    abstract public function provideOpaqueColors();
+    abstract public static function provideOpaqueColors();
 
-    abstract public function provideNotOpaqueColors();
+    abstract public static function provideNotOpaqueColors();
 
-    abstract public function provideGrayscaleData();
+    abstract public static function provideGrayscaleData();
 
-    abstract public function provideColorAndAlphaTuples();
+    abstract public static function provideColorAndAlphaTuples();
 
     /**
      * @return \Imagine\Image\Palette\Color\ColorInterface
      */
-    abstract protected function getColor();
+    abstract protected static function getColor();
 }

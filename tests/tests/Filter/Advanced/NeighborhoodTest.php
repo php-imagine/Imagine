@@ -24,66 +24,64 @@ class NeighborhoodTest extends FilterTestCase
      * @dataProvider dataProviderForTestDoesNotRunOutOfBoundAndCalculatesCorrectColors
      *
      * @param \Imagine\Utils\Matrix $matrix
-     * @param \Imagine\Image\ImageInterface $image
+     * @param \Imagine\Utils\Matrix $expectedDraw
      */
-    public function testDoesNotRunOutOfBoundAndCalculatesCorrectColors($matrix, $image)
+    public function testDoesNotRunOutOfBoundAndCalculatesCorrectColors($matrix, $expectedDraw)
     {
+        $rgb = new RGB();
+
+        $image = $this->getImage();
+        $image
+            ->expects($this->any())
+            ->method('palette')
+            ->will($this->returnValue($rgb))
+        ;
+
+        $drawer = $this->getDrawer();
+
+        $calls = [];
+        for ($y = 0; $y < 3; $y++) {
+            for ($x = 0; $x < 3; $x++) {
+                $calls[] = [new Point($x + 1, $y + 1), $rgb->color($expectedDraw->getElementAt($x, $y))];
+            }
+        }
+
+        $invocationMocker = $drawer
+            ->expects($this->exactly(\count($calls)))
+            ->method('dot')
+        ;
+
+        $invocationMocker = call_user_func_array(
+            [$invocationMocker, 'withConsecutive'],
+            $calls
+        );
+
+        $image
+            ->expects($this->any())
+            ->method('draw')
+            ->will($this->returnValue($drawer))
+        ;
+
         $neighborhood = new Neighborhood($matrix);
         $neighborhood->apply($image);
     }
 
-    public function dataProviderForTestDoesNotRunOutOfBoundAndCalculatesCorrectColors()
+    public static function dataProviderForTestDoesNotRunOutOfBoundAndCalculatesCorrectColors()
     {
-        $tests = [];
-        {
-            $rgb = new RGB();
-            $matrix = new Matrix(3, 3, [
-                0, 1, 0,
-                1, -4, 1,
-                0, 1, 0,
-            ]);
-
-            $image = $this->getImage();
-            $image
-                ->expects($this->any())
-                ->method('palette')
-                ->will($this->returnValue($rgb))
-            ;
-
-            $drawer = $this->getDrawer();
-            $expectedDraw = new Matrix(3, 3, [
-                [168, 36, 255], [0, 0, 0], [197, 255, 255],
-                [180, 136, 0], [0, 0, 0], [86, 255, 56],
-                [0, 0, 16], [195, 251, 58], [0, 0, 0],
-            ]);
-
-            $calls = [];
-            for ($y = 0; $y < 3; $y++) {
-                for ($x = 0; $x < 3; $x++) {
-                    $calls[] = [new Point($x + 1, $y + 1), $rgb->color($expectedDraw->getElementAt($x, $y))];
-                }
-            }
-
-            $invocationMocker = $drawer
-                ->expects($this->exactly(\count($calls)))
-                ->method('dot')
-            ;
-
-            $invocationMocker = call_user_func_array(
-                [$invocationMocker, 'withConsecutive'],
-                $calls
-            );
-
-            $image
-                ->expects($this->any())
-                ->method('draw')
-                ->will($this->returnValue($drawer))
-            ;
-
-            $tests[] = [$matrix, $image];
-        }
-
-        return $tests;
+        return [
+            [
+                new Matrix(3, 3, [
+                    0, 1, 0,
+                    1, -4, 1,
+                    0, 1, 0,
+                ]),
+                new Matrix(3, 3, [
+                    [168, 36, 255], [0, 0, 0], [197, 255, 255],
+                    [180, 136, 0], [0, 0, 0], [86, 255, 56],
+                    [0, 0, 16], [195, 251, 58], [0, 0, 0],
+                ]),
+            ],
+        ];
     }
 
     /**

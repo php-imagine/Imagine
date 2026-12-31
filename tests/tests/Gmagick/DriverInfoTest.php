@@ -26,7 +26,7 @@ class DriverInfoTest extends AbstractDriverInfoTest
      *
      * @see \Imagine\Test\Driver\AbstractDriverInfoTest::provideRequiredFileFormat()
      */
-    public function provideRequiredFileFormat()
+    public static function provideRequiredFileFormat()
     {
         return [
             [Format::ID_GIF],

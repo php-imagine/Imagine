@@ -55,7 +55,7 @@ class MemoryLimitTest extends ImagineTestCase implements InfoProvider
         parent::tearDownBase();
     }
 
-    public function provideMemoryLimitFormats()
+    public static function provideMemoryLimitFormats()
     {
         return [
             [''],

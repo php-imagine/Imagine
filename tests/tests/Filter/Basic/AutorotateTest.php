@@ -51,7 +51,7 @@ class AutorotateTest extends FilterTestCase
         $this->assertSame([], $filter->getTransformations($image));
     }
 
-    public function provideMetadataAndRotations()
+    public static function provideMetadataAndRotations()
     {
         return [
             [null, false, new MetadataBag([])],

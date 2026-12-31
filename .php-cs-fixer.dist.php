@@ -144,6 +144,8 @@ return (new PhpCsFixer\Config())
         'pow_to_exponentiation' => true,
         // PHPUnit assertion method calls like `->assertSame(true, $foo)` should be written with dedicated method like `->assertTrue($foo)`.
         'php_unit_construct' => true,
+        // Data providers must be static.
+        'php_unit_data_provider_static' => ['force' => true],
         // PHPUnit assertions like `assertInternalType`, `assertFileExists`, should be used over `assertTrue`.
         'php_unit_dedicate_assert' => true,
         // PHPUnit annotations should be a FQCNs including a root namespace.

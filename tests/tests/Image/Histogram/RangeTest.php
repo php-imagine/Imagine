@@ -33,7 +33,7 @@ class RangeTest extends ImagineTestCase
         $this->assertEquals($contains, $range->contains($value));
     }
 
-    public function getExpectedResultsAndValues()
+    public static function getExpectedResultsAndValues()
     {
         return [
             [true, 12],

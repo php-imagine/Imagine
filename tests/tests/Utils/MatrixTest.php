@@ -35,7 +35,7 @@ class MatrixTest extends ImagineTestCase
         }
     }
 
-    public function dataProviderForTestMatrixHasAtLeastOneElement()
+    public static function dataProviderForTestMatrixHasAtLeastOneElement()
     {
         return [
             [0, 1, 'width has to be > 0'],
@@ -100,7 +100,7 @@ class MatrixTest extends ImagineTestCase
         $this->assertSame($expected, $matrix->getValueList());
     }
 
-    public function dataProviderForTestElementsOfNonSquareMatrices()
+    public static function dataProviderForTestElementsOfNonSquareMatrices()
     {
         return [
             [3, 2],
@@ -126,7 +126,7 @@ class MatrixTest extends ImagineTestCase
         $matrix->getElementAt($x, $y);
     }
 
-    public function dataProviderForTestMatrixCorrectlyGivesOutOfBoundExceptions()
+    public static function dataProviderForTestMatrixCorrectlyGivesOutOfBoundExceptions()
     {
         return [
             [0, -1, 'There is no position (0, -1) in this matrix'],

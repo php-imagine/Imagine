@@ -314,7 +314,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         ]);
     }
 
-    public function provideAnimationParameters()
+    public static function provideAnimationParameters()
     {
         return [
             [0, 0],
@@ -351,7 +351,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $this->assertSame($expectedRepetitions, self::getRepetitionsStoredInGif($data));
     }
 
-    public function provideAnimationLoops()
+    public static function provideAnimationLoops()
     {
         // A GIF file contains the number of repetitions after the first time the animation is played (0 means infinite)
         return [
@@ -383,7 +383,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $image->save($filename, ['animated' => true]);
     }
 
-    public function provideExtensionsOfFormatsThatCantBeAnimated()
+    public static function provideExtensionsOfFormatsThatCantBeAnimated()
     {
         return [
             ['png'],
@@ -413,7 +413,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         $this->assertCount(3, $this->getImagine()->load($data)->layers());
     }
 
-    public function provideExtensionsOfAnimatedGifs()
+    public static function provideExtensionsOfAnimatedGifs()
     {
         return [
             ['.gif'],
@@ -454,7 +454,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         ]);
     }
 
-    public function provideWrongAnimationParameters()
+    public static function provideWrongAnimationParameters()
     {
         return [
             [-1, 0],
@@ -464,7 +464,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         ];
     }
 
-    public function provideInvalidArguments()
+    public static function provideInvalidArguments()
     {
         return [
             ['lambda'],
@@ -474,7 +474,7 @@ abstract class AbstractLayersTest extends ImagineTestCase implements InfoProvide
         ];
     }
 
-    public function provideOutOfBoundsArguments()
+    public static function provideOutOfBoundsArguments()
     {
         return [
             [-1],

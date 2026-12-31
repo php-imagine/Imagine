@@ -73,7 +73,7 @@ abstract class LinearTest extends ImagineTestCase
         $this->assertSame(100, $this->fill->getLength());
     }
 
-    protected function getColor($color)
+    protected static function getColor($color)
     {
         static $palette;
 
@@ -102,5 +102,5 @@ abstract class LinearTest extends ImagineTestCase
     /**
      * @return array
      */
-    abstract public function getPointsAndColors();
+    abstract public static function getPointsAndColors();
 }
