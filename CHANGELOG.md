@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix drawing with CMYK colors on CMYK images with the Imagick driver: the shapes and the texts were drawn with wrong colors (#992, @mlocati)
 - Fix creating images with a CMYK color with the Imagick driver: the images were white instead of being filled with that color (#991, @mlocati)
 - Add the `isFormatReadable()` method to the driver info: with the Imagick and Gmagick drivers, the supported formats may include formats that can't be read, for example PDF when Ghostscript is not installed (#990, @mlocati)
 - Add the `isFormatWritable()` method to the driver info: with the Imagick and Gmagick drivers, the supported formats may include formats that can be read but not written (#989, @mlocati)
