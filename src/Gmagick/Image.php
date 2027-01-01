@@ -387,6 +387,21 @@ final class Image extends AbstractImage implements InfoProvider
                     }
                 }
                 break;
+            case 'jxl':
+                // GraphicsMagick fails to write JPEG XL images with a quality lower than 5 or with a quality of 100 (lossless)
+                if (!empty($options['jxl_lossless'])) {
+                    $image->setCompressionQuality(99);
+                } else {
+                    if (!isset($options['jxl_quality'])) {
+                        if (isset($options['quality'])) {
+                            $options['jxl_quality'] = $options['quality'];
+                        }
+                    }
+                    if (isset($options['jxl_quality'])) {
+                        $image->setCompressionQuality(max(5, min(99, $options['jxl_quality'])));
+                    }
+                }
+                break;
         }
         if (isset($options['resolution-units']) && isset($options['resolution-x']) && isset($options['resolution-y'])) {
             switch ($options['resolution-units']) {
@@ -432,10 +447,30 @@ final class Image extends AbstractImage implements InfoProvider
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             AnimatedGif::setLoopsInFile($path, $this->getAnimationLoops($options));
         } catch (\GmagickException $e) {
-            throw new RuntimeException('Save operation failed', $e->getCode(), $e);
+            throw $this->createWriteException('Save operation failed', $options, $path, $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Creates the exception to be thrown when GraphicsMagick fails to write the image.
+     *
+     * @param string $message
+     * @param SaveOptions $options
+     * @param string|null $path
+     *
+     * @return \Imagine\Exception\RuntimeException
+     */
+    private function createWriteException($message, array $options, $path, ?\GmagickException $previous = null)
+    {
+        $code = $previous === null ? 0 : $previous->getCode();
+        // We don't check this before writing: other GraphicsMagick versions may be able to do it
+        if ($this->getOutputFormatName($this->gmagick, $options, $path) === 'jxl' && ($options['alpha_channel'] ?? ImageInterface::ALPHACHANNEL_ALWAYS) !== ImageInterface::ALPHACHANNEL_NEVER) {
+            return new NotSupportedException($message . ': GraphicsMagick may be unable to write JPEG XL images that have an alpha channel (the alpha_channel option can remove it)', $code, $previous);
+        }
+
+        return new RuntimeException($message, $code, $previous);
     }
 
     /**
@@ -510,13 +545,13 @@ final class Image extends AbstractImage implements InfoProvider
             });
             // GraphicsMagick doesn't report an error when it lacks the encoder of some formats (like HEIC): it returns an empty string
             if (!is_string($data) || $data === '') {
-                throw new RuntimeException(sprintf('Get operation failed: no data has been created for the "%s" format', $format));
+                throw $this->createWriteException(sprintf('Get operation failed: no data has been created for the "%s" format', $format), $options, null);
             }
 
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
             return AnimatedGif::setLoops($data, $this->getAnimationLoops($options));
         } catch (\GmagickException $e) {
-            throw new RuntimeException('Get operation failed', $e->getCode(), $e);
+            throw $this->createWriteException('Get operation failed', $options, null, $e);
         }
     }
 
