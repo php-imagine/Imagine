@@ -11,9 +11,11 @@
 
 namespace Imagine\Test\Gmagick;
 
+use Imagine\Exception\NotSupportedException;
 use Imagine\Gmagick\DriverInfo;
 use Imagine\Gmagick\Imagine;
 use Imagine\Image\Box;
+use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Test\Image\AbstractImageTest;
@@ -171,5 +173,24 @@ class ImageTest extends AbstractImageTest
         $image->save();
 
         $this->assertFileExists($second);
+    }
+
+    public function testFailureToWriteJxlWithAlphaChannelIsExplained()
+    {
+        if (!static::getDriverInfo()->isFormatWritable(Format::ID_JXL)) {
+            $this->markTestSkipped('The JXL format is not supported');
+        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/xparent.gif');
+
+        $this->assertNotSame('', $image->get(Format::ID_JXL, ['alpha_channel' => ImageInterface::ALPHACHANNEL_NEVER]));
+        try {
+            $data = $image->get(Format::ID_JXL);
+        } catch (NotSupportedException $x) {
+            $this->assertNotFalse(strpos($x->getMessage(), 'alpha_channel'));
+
+            return;
+        }
+        // Some GraphicsMagick versions may be able to do it
+        $this->assertNotSame('', $data);
     }
 }

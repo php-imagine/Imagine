@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- The Gmagick driver now handles the `jxl_quality` and `jxl_lossless` options (GraphicsMagick can't write lossless JPEG XL images: the highest quality is used instead), and when saving a JPEG XL image fails it tells that the cause may be the alpha channel (#999, @mlocati)
 - Fix `usePalette()` from images with transparency to CMYK with the Gmagick driver: the transparency was kept, and the transparent areas were black in the saved JPEG files. The Gmagick and Imagick drivers now blend the image on white before converting the colors (#998, @mlocati)
 - Fix the colors of the CMYK images whose transparency is removed by the Imagick driver (CMYK files with an alpha channel, and `usePalette()` from RGB to CMYK): the black was wrong with ImageMagick 6, and the transparent areas were dark instead of white with ImageMagick 7 (#997, @mlocati)
 - Fix `save()`, `get()` and `show()` with the Imagick and Gmagick drivers: with some formats they changed the image in memory (for example, its colors were reduced to 256 after saving a GIF, it became black and white after saving a WBMP, and CMYK images became RGB), and `get()` made the image forget the path used by `save()` when called without a path (#995, @mlocati)

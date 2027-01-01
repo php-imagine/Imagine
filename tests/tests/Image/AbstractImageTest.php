@@ -1609,7 +1609,8 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
 
         $filenameSmall = $this->getTemporaryFilename('small.' . $format);
         $filenameBig = $this->getTemporaryFilename('big.' . $format);
-        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/xparent.gif');
+        // An opaque image: not every driver can write transparency in every format
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/large.jpg');
         $image->copy()->save($filenameSmall, ['format' => $format] + $smallSizeOptions);
         $image->copy()->save($filenameBig, ['format' => $format] + $bigSizeOptions);
         $this->assertLessThan(filesize($filenameBig), filesize($filenameSmall));
