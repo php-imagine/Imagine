@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix rotating CMYK images with the Gmagick driver: it always failed with a `GmagickPixelException` (#1004, @mlocati)
 - Fix creating images with a CMYK color with the Gmagick driver: the color was different from the requested one, and the images contained a color profile (#1003, @mlocati)
 - Fix `getColorAt()` and `histogram()` on CMYK images with the Gmagick driver: the black was always 0 (#1002, @mlocati)
 - Fix opening CMYK images that have an alpha channel with the Gmagick driver: the transparency was kept (so it was ignored when saving JPEG files), and pasting those images cleared the black channel. The images are now blended on white, as the Imagick driver does (#1000, @mlocati)
