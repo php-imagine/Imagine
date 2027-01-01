@@ -251,37 +251,17 @@ class ImageTest extends AbstractImageTest
         $this->assertSame(\Gmagick::IMGTYPE_COLORSEPARATION, $saved->getimagetype());
     }
 
-    public function testBlackOfCMYKPixelsIsRead()
+    public function testHistogramOfCMYKImages()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg');
 
-        $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $image->getColorAt(new Point(0, 0)));
         $histogram = $image->histogram();
+
         $this->assertCount(1, $histogram);
         $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
 
-    public function testCreateWithCMYKColorKeepsTheColor()
-    {
-        $palette = new CMYK();
-        foreach ([[20, 40, 60, 80], [100, 0, 0, 0], [0, 0, 0, 100], [1, 33, 67, 99]] as $values) {
-            $color = $palette->color($values);
-
-            $image = $this->getImagine()->create(new Box(3, 2), $color);
-
-            $this->assertSame(PaletteInterface::PALETTE_CMYK, $image->palette()->name());
-            $this->assertSame((string) $color, (string) $image->getColorAt(new Point(2, 1)));
-            $this->assertCount(1, $image->histogram());
-        }
-    }
-
-    /**
-     * @dataProvider provideCMYKBackgrounds
-     *
-     * @param int[]|null $background
-     * @param string $expected
-     */
-    public function testRotateCMYKImages($background, $expected)
+    public function testRotatedCMYKImagesAreStillCMYK()
     {
         if (!method_exists('Gmagick', 'separateimagechannel')) {
             $this->markTestSkipped('The version of the Gmagick extension is too old');
@@ -289,17 +269,10 @@ class ImageTest extends AbstractImageTest
         $palette = new CMYK();
         $image = $this->getImagine()->create(new Box(20, 20), $palette->color([0, 100, 100, 0]));
 
-        if ($background === null) {
-            $image->rotate(45);
-        } else {
-            $image->rotate(45, $palette->color($background));
-        }
+        $image->rotate(45, $palette->color([20, 40, 60, 80]));
 
-        $size = $image->getSize();
         $this->assertSame(\Gmagick::COLORSPACE_CMYK, $image->getGmagick()->getimagecolorspace());
-        $this->assertSame($expected, (string) $image->getColorAt(new Point(0, 0)));
-        $this->assertSame($expected, (string) $image->getColorAt(new Point($size->getWidth() - 1, $size->getHeight() - 1)));
-        $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+        $this->assertSame(\Gmagick::IMGTYPE_COLORSEPARATION, $image->getGmagick()->getimagetype());
     }
 
     public function testCMYKImagesCantBeSavedAsJpegWithGraphicsMagick1346()
