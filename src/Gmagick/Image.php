@@ -1447,6 +1447,101 @@ final class Image extends AbstractImage implements InfoProvider
 
         $this->gmagick->setimagecolorspace($colorspaceMapping[$palette->name()]);
         $this->palette = $palette;
+        if (!$palette->supportsAlpha()) {
+            $this->removeAlphaChannelFromCMYKFrames();
+        }
+    }
+
+    /**
+     * Removes the alpha channel from the CMYK frames, as if they were on a white sheet.
+     *
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function removeAlphaChannelFromCMYKFrames()
+    {
+        if (!method_exists($this->gmagick, 'separateimagechannel') || !defined('Gmagick::IMGTYPE_COLORSEPARATIONMATTE')) {
+            return;
+        }
+        $index = $this->gmagick->getimageindex();
+        try {
+            for ($i = 0, $count = $this->gmagick->getnumberimages(); $i < $count; $i++) {
+                $this->gmagick->setimageindex($i);
+                if ($this->gmagick->getimagecolorspace() !== \Gmagick::COLORSPACE_CMYK) {
+                    continue;
+                }
+                $frame = $this->gmagick->getimage();
+                try {
+                    if (self::hasCMYKFrameAlphaChannel($frame)) {
+                        $this->removeAlphaChannelFromCMYKFrame($frame);
+                    }
+                } finally {
+                    $frame->destroy();
+                }
+            }
+        } finally {
+            $this->gmagick->setimageindex($index);
+        }
+    }
+
+    /**
+     * @throws \GmagickException
+     *
+     * @return bool
+     */
+    private static function hasCMYKFrameAlphaChannel(\Gmagick $frame)
+    {
+        $pixel = $frame->getimage();
+        try {
+            $pixel->cropimage(1, 1, 0, 0);
+            $type = $pixel->getimagetype();
+            if ($type !== \Gmagick::IMGTYPE_COLORSEPARATIONMATTE) {
+                // GraphicsMagick does not report the alpha channel of the images without black
+                $pixel->negateimage(false, \Gmagick::CHANNEL_BLACK);
+                $type = $pixel->getimagetype();
+            }
+
+            return $type === \Gmagick::IMGTYPE_COLORSEPARATIONMATTE;
+        } finally {
+            $pixel->destroy();
+        }
+    }
+
+    /**
+     * Removes the alpha channel from the current frame.
+     *
+     * @param \Gmagick $frame a copy of the current frame
+     *
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function removeAlphaChannelFromCMYKFrame(\Gmagick $frame)
+    {
+        $copies = [];
+        try {
+            $flattened = $copies[] = new \Gmagick();
+            $flattened->newimage($frame->getimagewidth(), $frame->getimageheight(), '#ffffff');
+            $flattened->setimagecolorspace(\Gmagick::COLORSPACE_CMYK);
+            // GraphicsMagick clears the black channel when it blends CMYK images that have an alpha channel
+            $flattened->compositeimage($frame, \Gmagick::COMPOSITE_OVER, 0, 0);
+            $black = $copies[] = $frame->getimage();
+            $black->separateimagechannel(\Gmagick::CHANNEL_BLACK);
+            $alpha = $copies[] = $frame->getimage();
+            $alpha->separateimagechannel(\Gmagick::CHANNEL_MATTE);
+            $alpha->negateimage(false, \Gmagick::CHANNEL_ALL);
+            $black->compositeimage($alpha, \Gmagick::COMPOSITE_MULTIPLY, 0, 0);
+            $flattened->compositeimage($black, \Gmagick::COMPOSITE_COPYBLACK, 0, 0);
+            // Separating a channel is the only way to drop the alpha channel keeping the color profile and the other properties of the image
+            $this->gmagick->separateimagechannel(\Gmagick::CHANNEL_CYAN);
+            $this->gmagick->setimagecolorspace(\Gmagick::COLORSPACE_CMYK);
+            $this->gmagick->compositeimage($flattened, \Gmagick::COMPOSITE_COPY, 0, 0);
+        } finally {
+            foreach ($copies as $copy) {
+                $copy->destroy();
+            }
+        }
     }
 
     /**
