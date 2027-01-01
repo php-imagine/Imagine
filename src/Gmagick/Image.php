@@ -1503,6 +1503,20 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public static function packCMYKColor(ColorInterface $color)
     {
+        return pack('C4', ...self::getCMYKValues($color));
+    }
+
+    /**
+     * Get the cyan, magenta, yellow and black of a color, from 0 to 255.
+     *
+     * @internal
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     *
+     * @return int[]
+     */
+    public static function getCMYKValues(ColorInterface $color)
+    {
         if ($color->getPalette()->name() !== PaletteInterface::PALETTE_CMYK) {
             if (!$color->isOpaque()) {
                 throw new NotSupportedException('The Gmagick driver doesn\'t support transparent colors on CMYK images');
@@ -1513,13 +1527,12 @@ final class Image extends AbstractImage implements InfoProvider
             $color = self::$cmykPalette->color((string) $color);
         }
 
-        return pack(
-            'C4',
+        return [
             (int) round($color->getValue(ColorInterface::COLOR_CYAN) * 255 / 100),
             (int) round($color->getValue(ColorInterface::COLOR_MAGENTA) * 255 / 100),
             (int) round($color->getValue(ColorInterface::COLOR_YELLOW) * 255 / 100),
-            (int) round($color->getValue(ColorInterface::COLOR_KEYLINE) * 255 / 100)
-        );
+            (int) round($color->getValue(ColorInterface::COLOR_KEYLINE) * 255 / 100),
+        ];
     }
 
     /**

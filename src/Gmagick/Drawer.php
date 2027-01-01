@@ -67,7 +67,7 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $arc = new \GmagickDraw();
 
-            $arc->setstrokecolor(new \GmagickPixel((string) $color));
+            $arc->setstrokecolor($this->createPixel($color));
             $arc->setstrokewidth($thickness);
             $arc->setfillcolor('transparent');
             $arc->arc(
@@ -108,11 +108,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $chord = new \GmagickDraw();
 
-            $chord->setstrokecolor(new \GmagickPixel((string) $color));
+            $chord->setstrokecolor($this->createPixel($color));
             $chord->setstrokewidth($thickness);
 
             if ($fill) {
-                $chord->setfillcolor(new \GmagickPixel((string) $color));
+                $chord->setfillcolor($this->createPixel($color));
             } else {
                 $x1 = (int) round($x + $width / 2 * cos(deg2rad($start)));
                 $y1 = (int) round($y + $height / 2 * sin(deg2rad($start)));
@@ -165,11 +165,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $ellipse = new \GmagickDraw();
 
-            $ellipse->setstrokecolor(new \GmagickPixel((string) $color));
+            $ellipse->setstrokecolor($this->createPixel($color));
             $ellipse->setstrokewidth($thickness);
 
             if ($fill) {
-                $ellipse->setfillcolor(new \GmagickPixel((string) $color));
+                $ellipse->setfillcolor($this->createPixel($color));
             } else {
                 $ellipse->setfillcolor('transparent');
             }
@@ -207,9 +207,9 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $line = new \GmagickDraw();
 
-            $line->setstrokecolor(new \GmagickPixel((string) $color));
+            $line->setstrokecolor($this->createPixel($color));
             $line->setstrokewidth($thickness);
-            $line->setfillcolor(new \GmagickPixel((string) $color));
+            $line->setfillcolor($this->createPixel($color));
             $line->line(
                 $start->getX(),
                 $start->getY(),
@@ -285,7 +285,7 @@ final class Drawer implements DrawerInterface, InfoProvider
                 $point->destroy();
             } elseif ($color->isOpaque()) {
                 $point = new \GmagickDraw();
-                $point->setfillcolor(new \GmagickPixel((string) $color));
+                $point->setfillcolor($this->createPixel($color));
                 $point->point($x, $y);
                 $this->gmagick->drawimage($point);
             } else {
@@ -322,11 +322,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $rectangle = new \GmagickDraw();
 
-            $rectangle->setstrokecolor(new \GmagickPixel((string) $color));
+            $rectangle->setstrokecolor($this->createPixel($color));
             $rectangle->setstrokewidth($thickness);
 
             if ($fill) {
-                $rectangle->setfillcolor(new \GmagickPixel((string) $color));
+                $rectangle->setfillcolor($this->createPixel($color));
             } else {
                 $rectangle->setfillcolor('transparent');
             }
@@ -361,11 +361,11 @@ final class Drawer implements DrawerInterface, InfoProvider
         try {
             $polygon = new \GmagickDraw();
 
-            $polygon->setstrokecolor(new \GmagickPixel((string) $color));
+            $polygon->setstrokecolor($this->createPixel($color));
             $polygon->setstrokewidth($thickness);
 
             if ($fill) {
-                $polygon->setfillcolor(new \GmagickPixel((string) $color));
+                $polygon->setfillcolor($this->createPixel($color));
             } else {
                 $polygon->setfillcolor('transparent');
             }
@@ -399,7 +399,7 @@ final class Drawer implements DrawerInterface, InfoProvider
              * ensure font resolution is the same as GD's hard-coded 96
              */
             $text->setfontsize((int) ($font->getSize() * (96 / 72)));
-            $text->setfillcolor(new \GmagickPixel((string) $font->getColor()));
+            $text->setfillcolor($this->createPixel($font->getColor()));
 
             if ($width !== null) {
                 $string = $font->wrapText($string, $width, $angle);
@@ -438,6 +438,11 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function drawImage(\GmagickDraw $draw, ColorInterface $color, ?array $annotation = null)
     {
+        if ($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK) {
+            $this->drawCMYKImage($draw, $color, $annotation);
+
+            return;
+        }
         $alpha = $color->isOpaque() ? null : $color->getAlpha();
         if ($alpha === null) {
             $layer = $this->gmagick;
@@ -458,5 +463,65 @@ final class Drawer implements DrawerInterface, InfoProvider
             $this->gmagick->compositeimage($faded, \Gmagick::COMPOSITE_DEFAULT, 0, 0);
             $faded->destroy();
         }
+    }
+
+    /**
+     * Draws on a CMYK image.
+     *
+     * GraphicsMagick has no syntax for CMYK colors, and it converts to RGB the CMYK images it draws on: let's draw a mask, and use it to blend the color in the channels, one by one.
+     *
+     * @param \Imagine\Image\Palette\Color\ColorInterface $color the color to be used instead of the white set in $draw
+     * @param array{float|int, float|int, float|int, string}|null $annotation
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function drawCMYKImage(\GmagickDraw $draw, ColorInterface $color, ?array $annotation)
+    {
+        $values = Image::getCMYKValues($color);
+        $width = $this->gmagick->getimagewidth();
+        $height = $this->gmagick->getimageheight();
+        $channels = [
+            [\Gmagick::CHANNEL_CYAN, \Gmagick::COMPOSITE_COPYCYAN],
+            [\Gmagick::CHANNEL_MAGENTA, \Gmagick::COMPOSITE_COPYMAGENTA],
+            [\Gmagick::CHANNEL_YELLOW, \Gmagick::COMPOSITE_COPYYELLOW],
+            [\Gmagick::CHANNEL_BLACK, \Gmagick::COMPOSITE_COPYBLACK],
+        ];
+        $layers = [];
+        try {
+            $mask = $layers[] = new \Gmagick();
+            $mask->newimage($width, $height, '#000000');
+            if ($annotation === null) {
+                $mask->drawimage($draw);
+            } else {
+                $mask->annotateimage($draw, $annotation[0], $annotation[1], $annotation[2], $annotation[3]);
+            }
+            foreach ($channels as $index => [$channel, $composite]) {
+                $plane = $layers[] = $this->gmagick->getimage();
+                $plane->separateimagechannel($channel);
+                $overlay = $layers[] = new \Gmagick();
+                $overlay->newimage($width, $height, '#' . str_repeat(sprintf('%02x', $values[$index]), 3));
+                $overlay->compositeimage($mask, \Gmagick::COMPOSITE_COPYOPACITY, 0, 0);
+                $plane->compositeimage($overlay, \Gmagick::COMPOSITE_OVER, 0, 0);
+                $this->gmagick->compositeimage($plane, $composite, 0, 0);
+            }
+        } finally {
+            foreach ($layers as $layer) {
+                $layer->destroy();
+            }
+        }
+    }
+
+    /**
+     * @throws \GmagickPixelException
+     *
+     * @return \GmagickPixel
+     */
+    private function createPixel(ColorInterface $color)
+    {
+        // The CMYK images are drawn through a white mask
+        return new \GmagickPixel($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK ? '#ffffff' : (string) $color);
     }
 }
