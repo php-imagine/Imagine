@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix drawing shapes and texts on CMYK images with the Gmagick driver: it always failed with a `GmagickPixelException`. The Gmagick driver now supports the `FEATURE_GETCMYKCOLORSCORRECTLY` feature (#1006, @mlocati)
 - Fix `fill()` and `draw()->dot()` on CMYK images with the Gmagick driver: they always failed with a `GmagickPixelException` (#1005, @mlocati)
 - Fix rotating CMYK images with the Gmagick driver: it always failed with a `GmagickPixelException` (#1004, @mlocati)
 - Fix creating images with a CMYK color with the Gmagick driver: the color was different from the requested one, and the images contained a color profile (#1003, @mlocati)
