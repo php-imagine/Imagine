@@ -259,4 +259,18 @@ class ImageTest extends AbstractImageTest
         $this->assertCount(1, $histogram);
         $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
+
+    public function testCreateWithCMYKColorKeepsTheColor()
+    {
+        $palette = new CMYK();
+        foreach ([[20, 40, 60, 80], [100, 0, 0, 0], [0, 0, 0, 100], [1, 33, 67, 99]] as $values) {
+            $color = $palette->color($values);
+
+            $image = $this->getImagine()->create(new Box(3, 2), $color);
+
+            $this->assertSame(PaletteInterface::PALETTE_CMYK, $image->palette()->name());
+            $this->assertSame((string) $color, (string) $image->getColorAt(new Point(2, 1)));
+            $this->assertCount(1, $image->histogram());
+        }
+    }
 }

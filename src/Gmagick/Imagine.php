@@ -94,11 +94,9 @@ class Imagine extends AbstractImagine implements InfoProvider
             // Gmagick does not support creation of CMYK GmagickPixel
             // see https://bugs.php.net/bug.php?id=64466
             if ($color instanceof CMYKColor) {
-                $switchPalette = $palette;
-                $palette = new RGB();
-                $colorString = (string) $palette->color((string) $color);
+                $rgb = new RGB();
+                $colorString = (string) $rgb->color((string) $color);
             } else {
-                $switchPalette = null;
                 $colorString = (string) $color;
             }
             $pixel = new \GmagickPixel($colorString);
@@ -114,18 +112,40 @@ class Imagine extends AbstractImagine implements InfoProvider
                 $fillString .= sprintf('%02x', (int) round((100 - $color->getAlpha()) * 255 / 100));
             }
             $gmagick->newimage($width, $height, $fillString);
-            $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_TRANSPARENT);
+            if ($color instanceof CMYKColor) {
+                self::fillWithCMYKColor($gmagick, $color);
+            } else {
+                $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_TRANSPARENT);
+            }
             $gmagick->setimagebackgroundcolor($pixel);
 
-            $image = $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GMAGICK, $gmagick, $palette, new MetadataBag());
-
-            if ($switchPalette) {
-                $image->usePalette($switchPalette);
-            }
-
-            return $image;
+            return $this->getClassFactory()->createImage(ClassFactoryInterface::HANDLE_GMAGICK, $gmagick, $palette, new MetadataBag());
         } catch (\GmagickException $e) {
             throw new RuntimeException('Could not create empty image', $e->getCode(), $e);
+        }
+    }
+
+    /**
+     * Converts an image to CMYK and fills it with a color (GraphicsMagick has no syntax for CMYK colors: the pixels are read from their raw values).
+     *
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private static function fillWithCMYKColor(\Gmagick $gmagick, CMYKColor $color)
+    {
+        $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_CMYK);
+        $values = array_map(static function ($value) {
+            return (int) round($value * 255 / 100);
+        }, [$color->getCyan(), $color->getMagenta(), $color->getYellow(), $color->getKeyline()]);
+        $layer = new \Gmagick();
+        try {
+            // With a MAXVAL of 100 GraphicsMagick would not scale the black
+            $layer->readimageblob("P7\nWIDTH 1\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE CMYK\nENDHDR\n" . pack('C4', ...$values));
+            $layer->scaleimage($gmagick->getimagewidth(), $gmagick->getimageheight());
+            $gmagick->compositeimage($layer, \Gmagick::COMPOSITE_COPY, 0, 0);
+        } finally {
+            $layer->destroy();
         }
     }
 
