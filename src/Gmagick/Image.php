@@ -23,6 +23,7 @@ use Imagine\Image\Fill\FillInterface;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
+use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Point;
@@ -57,6 +58,11 @@ final class Image extends AbstractImage implements InfoProvider
      * @var array<string, int>|null
      */
     private static $colorspaceMapping = null;
+
+    /**
+     * @var \Imagine\Image\Palette\CMYK|null
+     */
+    private static $cmykPalette = null;
 
     /**
      * Constructs a new Image instance.
@@ -1052,6 +1058,9 @@ final class Image extends AbstractImage implements InfoProvider
         $width = $size->getWidth();
         $height = $size->getHeight();
         try {
+            if ($this->palette->name() === PaletteInterface::PALETTE_CMYK) {
+                return $this->fillCMYK($fill, $width, $height);
+            }
             // GraphicsMagick doesn't draw points with different opacities reliably: we build the pixels of a PAM image
             $pixels = '';
             $isOpaque = true;
@@ -1080,6 +1089,35 @@ final class Image extends AbstractImage implements InfoProvider
             $layer->destroy();
         } catch (\GmagickException $e) {
             throw new RuntimeException('Fill operation failed', $e->getCode(), $e);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Fill a CMYK image.
+     *
+     * @param int $width
+     * @param int $height
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return $this
+     */
+    private function fillCMYK(FillInterface $fill, $width, $height)
+    {
+        $pixels = '';
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                $pixels .= self::packCMYKColor($fill->getColor(new Point($x, $y)));
+            }
+        }
+        $layer = self::createFromCMYKPixels($width, $height, $pixels);
+        try {
+            $this->gmagick->compositeimage($layer, \Gmagick::COMPOSITE_COPY, 0, 0);
+        } finally {
+            $layer->destroy();
         }
 
         return $this;
@@ -1452,6 +1490,58 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $string;
+    }
+
+    /**
+     * Get the raw values of a CMYK pixel, to be used with createFromCMYKPixels().
+     *
+     * @internal
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     *
+     * @return string
+     */
+    public static function packCMYKColor(ColorInterface $color)
+    {
+        if ($color->getPalette()->name() !== PaletteInterface::PALETTE_CMYK) {
+            if (!$color->isOpaque()) {
+                throw new NotSupportedException('The Gmagick driver doesn\'t support transparent colors on CMYK images');
+            }
+            if (self::$cmykPalette === null) {
+                self::$cmykPalette = new CMYK();
+            }
+            $color = self::$cmykPalette->color((string) $color);
+        }
+
+        return pack(
+            'C4',
+            (int) round($color->getValue(ColorInterface::COLOR_CYAN) * 255 / 100),
+            (int) round($color->getValue(ColorInterface::COLOR_MAGENTA) * 255 / 100),
+            (int) round($color->getValue(ColorInterface::COLOR_YELLOW) * 255 / 100),
+            (int) round($color->getValue(ColorInterface::COLOR_KEYLINE) * 255 / 100)
+        );
+    }
+
+    /**
+     * Create a CMYK image from the raw values of its pixels (GraphicsMagick has no syntax for CMYK colors).
+     *
+     * @internal
+     *
+     * @param int $width
+     * @param int $height
+     * @param string $pixels the values returned by packCMYKColor() for every pixel
+     *
+     * @throws \GmagickException
+     *
+     * @return \Gmagick
+     */
+    public static function createFromCMYKPixels($width, $height, $pixels)
+    {
+        $gmagick = new \Gmagick();
+        // With a MAXVAL of 100 GraphicsMagick would not scale the black
+        $gmagick->readimageblob("P7\nWIDTH {$width}\nHEIGHT {$height}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE CMYK\nENDHDR\n{$pixels}");
+
+        return $gmagick;
     }
 
     /**

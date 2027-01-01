@@ -278,7 +278,12 @@ final class Drawer implements DrawerInterface, InfoProvider
         $y = $position->getY();
 
         try {
-            if ($color->isOpaque()) {
+            if ($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK) {
+                // GraphicsMagick has no syntax for CMYK colors, and it converts to RGB the CMYK images it draws on
+                $point = Image::createFromCMYKPixels(1, 1, Image::packCMYKColor($color));
+                $this->gmagick->compositeimage($point, \Gmagick::COMPOSITE_COPY, $x, $y);
+                $point->destroy();
+            } elseif ($color->isOpaque()) {
                 $point = new \GmagickDraw();
                 $point->setfillcolor(new \GmagickPixel((string) $color));
                 $point->point($x, $y);
