@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix using CMYK colors on RGB and grayscale images with the Gmagick driver (`fill()`, `rotate()`, shapes and texts): it always failed with a `GmagickPixelException`. The colors are now converted to RGB (#1009, @mlocati)
 - The Gmagick driver now throws a `NotSupportedException` when saving CMYK images as JPEG with GraphicsMagick 1.3.46, which would silently write RGB files (#1007, @mlocati)
 - Fix drawing shapes and texts on CMYK images with the Gmagick driver: it always failed with a `GmagickPixelException`. The Gmagick driver now supports the `FEATURE_GETCMYKCOLORSCORRECTLY` feature (#1006, @mlocati)
 - Fix `fill()` and `draw()->dot()` on CMYK images with the Gmagick driver: they always failed with a `GmagickPixelException` (#1005, @mlocati)
