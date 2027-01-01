@@ -1172,7 +1172,13 @@ final class Image extends AbstractImage implements InfoProvider
                 throw new InvalidArgumentException(sprintf('Color %s is not mapped in Gmagick', $color));
             }
 
-            return $pixel->getcolorvalue($colorMapping[$color]) * $multiplier;
+            $value = $pixel->getcolorvalue($colorMapping[$color]);
+            if ($color === ColorInterface::COLOR_KEYLINE && $value === 0.0 && defined('Gmagick::COLOR_OPACITY')) {
+                // GraphicsMagick returns the black of the CMYK pixels as their opacity
+                $value = $pixel->getcolorvalue(\Gmagick::COLOR_OPACITY);
+            }
+
+            return $value * $multiplier;
         }, $this->palette->pixelDefinition()), $alpha);
     }
 
