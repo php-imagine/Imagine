@@ -17,6 +17,7 @@ use Imagine\Gmagick\Imagine;
 use Imagine\Image\Box;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
+use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Test\Image\AbstractImageTest;
@@ -219,6 +220,34 @@ class ImageTest extends AbstractImageTest
         $this->assertSame([80, 40, 20, 20], $this->getCMYKAt($image->getGmagick(), 0));
         $this->assertSame([40, 20, 10, 10], $this->getCMYKAt($image->getGmagick(), 1));
         $this->assertSame([0, 0, 0, 0], $this->getCMYKAt($image->getGmagick(), 2));
+    }
+
+    public function testUsePaletteToCMYKRemovesTheAlphaChannel()
+    {
+        $format = Format::ID_TIFF;
+        $driverInfo = static::getDriverInfo();
+        try {
+            $driverInfo->requirePaletteSupport(new CMYK());
+            $driverInfo->requireFeature(DriverInfo::FEATURE_COLORPROFILES);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        if (!$driverInfo->isFormatWritable($format) || !$driverInfo->isFormatReadable($format)) {
+            $this->markTestSkipped("The {$format} format is not supported");
+        }
+        if (!method_exists('Gmagick', 'separateimagechannel') || !method_exists('Gmagick', 'getimagechannelextrema')) {
+            $this->markTestSkipped('The version of the Gmagick extension is too old');
+        }
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(3, 1), $palette->color('111', 50));
+
+        $image->usePalette(new CMYK());
+
+        $saved = new \Gmagick();
+        $saved->readimageblob($image->get($format));
+        // GraphicsMagick reports the alpha channel only if the image has some black
+        $this->assertGreaterThan(0, $this->getCMYKAt($saved, 0)[3]);
+        $this->assertSame(\Gmagick::IMGTYPE_COLORSEPARATION, $saved->getimagetype());
     }
 
     /**
