@@ -302,6 +302,19 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
+    public function testCMYKImagesCantBeSavedAsJpegWithGraphicsMagick1346()
+    {
+        if (static::getDriverInfo()->getEngineVersion() !== '1.3.46') {
+            $this->markTestSkipped('This test is only for GraphicsMagick 1.3.46');
+        }
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(2, 2), $palette->color([20, 40, 60, 80]));
+
+        $this->assertNotSame('', $image->get(Format::ID_TIFF));
+        $this->isGoingToThrowException(NotSupportedException::class);
+        $image->get(Format::ID_JPEG);
+    }
+
     public function testFillCMYKImages()
     {
         $palette = new CMYK();

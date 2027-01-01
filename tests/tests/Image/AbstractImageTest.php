@@ -147,7 +147,11 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $suffix[] = array_pop($tmp);
         $suffix[] = implode('-', $color);
         $filename = $this->getTemporaryFilename(implode('-', $suffix) . '.jpg');
-        $image->save($filename);
+        try {
+            $image->save($filename);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
 
         $image = $this->getImagine()->open($filename);
 
@@ -997,8 +1001,13 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $palette = new CMYK();
         $imagine = $this->getImagine();
         $image = $imagine->create(new Box(8, 8), $palette->color([20, 40, 60, 80]));
+        try {
+            $data = $image->get($format);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
 
-        $reloaded = $imagine->load($image->get($format));
+        $reloaded = $imagine->load($data);
 
         $this->assertSame(PaletteInterface::PALETTE_CMYK, $reloaded->palette()->name());
         $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $reloaded->getColorAt(new Point(4, 4)));
@@ -1751,7 +1760,11 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
         $palette = new CMYK();
         $image = $this->getImagine()->create(new Box(8, 8), $palette->color([20, 40, 60, 80]));
-        $image->get($format);
+        try {
+            $image->get($format);
+        } catch (NotSupportedException $x) {
+            // The image must not change even when it can't be written
+        }
 
         $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt(new Point(4, 4)));
     }

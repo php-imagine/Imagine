@@ -653,6 +653,13 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function write(array $options, $path, $formatName, $maxColors, $writer)
     {
+        if ($this->palette->name() === PaletteInterface::PALETTE_CMYK && static::getDriverInfo()->getEngineVersion() === '1.3.46') {
+            $format = Format::get($formatName);
+            if ($format !== null && $format->getID() === Format::ID_JPEG) {
+                // It would silently write an RGB file (fixed in GraphicsMagick 1.3.47)
+                throw new NotSupportedException('GraphicsMagick 1.3.46 can\'t write CMYK images as JPEG: you need another GraphicsMagick version, or another format');
+            }
+        }
         $copies = [];
         try {
             $gmagick = $this->createGmagickWithoutAlphaChannel($options, $path);
