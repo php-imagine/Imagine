@@ -20,6 +20,7 @@ use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
+use Imagine\Image\Point;
 use Imagine\Test\Image\AbstractImageTest;
 
 /**
@@ -203,7 +204,7 @@ class ImageTest extends AbstractImageTest
         if (!$driverInfo->isFormatWritable($format) || !$driverInfo->isFormatReadable($format)) {
             $this->markTestSkipped("The {$format} format is not supported");
         }
-        if (!method_exists('Gmagick', 'separateimagechannel') || !method_exists('Gmagick', 'getimagechannelextrema')) {
+        if (!method_exists('Gmagick', 'separateimagechannel')) {
             $this->markTestSkipped('The version of the Gmagick extension is too old');
         }
         $gmagick = new \Gmagick();
@@ -216,10 +217,9 @@ class ImageTest extends AbstractImageTest
 
         $this->assertSame(PaletteInterface::PALETTE_CMYK, $image->palette()->name());
         $this->assertSame(\Gmagick::IMGTYPE_COLORSEPARATION, $image->getGmagick()->getimagetype());
-        // getColorAt() can't be used: the Gmagick driver fails to read the black channel
-        $this->assertSame([80, 40, 20, 20], $this->getCMYKAt($image->getGmagick(), 0));
-        $this->assertSame([40, 20, 10, 10], $this->getCMYKAt($image->getGmagick(), 1));
-        $this->assertSame([0, 0, 0, 0], $this->getCMYKAt($image->getGmagick(), 2));
+        $this->assertSame('cmyk(80%, 40%, 20%, 20%)', (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame('cmyk(40%, 20%, 10%, 10%)', (string) $image->getColorAt(new Point(1, 0)));
+        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(2, 0)));
     }
 
     public function testUsePaletteToCMYKRemovesTheAlphaChannel()
@@ -235,7 +235,7 @@ class ImageTest extends AbstractImageTest
         if (!$driverInfo->isFormatWritable($format) || !$driverInfo->isFormatReadable($format)) {
             $this->markTestSkipped("The {$format} format is not supported");
         }
-        if (!method_exists('Gmagick', 'separateimagechannel') || !method_exists('Gmagick', 'getimagechannelextrema')) {
+        if (!method_exists('Gmagick', 'separateimagechannel')) {
             $this->markTestSkipped('The version of the Gmagick extension is too old');
         }
         $palette = new RGB();
@@ -243,32 +243,20 @@ class ImageTest extends AbstractImageTest
 
         $image->usePalette(new CMYK());
 
+        // GraphicsMagick reports the alpha channel only if the image has some black
+        $this->assertGreaterThan(0, $image->getColorAt(new Point(0, 0))->getKeyline());
         $saved = new \Gmagick();
         $saved->readimageblob($image->get($format));
-        // GraphicsMagick reports the alpha channel only if the image has some black
-        $this->assertGreaterThan(0, $this->getCMYKAt($saved, 0)[3]);
         $this->assertSame(\Gmagick::IMGTYPE_COLORSEPARATION, $saved->getimagetype());
     }
 
-    /**
-     * @param int $x
-     *
-     * @return int[] the percentages of cyan, magenta, yellow and black
-     */
-    private function getCMYKAt(\Gmagick $gmagick, $x)
+    public function testBlackOfCMYKPixelsIsRead()
     {
-        $depth = $gmagick->getquantumdepth();
-        $max = (1 << $depth['quantumDepthLong']) - 1;
-        $result = [];
-        foreach ([\Gmagick::CHANNEL_CYAN, \Gmagick::CHANNEL_MAGENTA, \Gmagick::CHANNEL_YELLOW, \Gmagick::CHANNEL_BLACK] as $channel) {
-            $pixel = clone $gmagick;
-            $pixel->cropimage(1, 1, $x, 0);
-            $pixel->separateimagechannel($channel);
-            $extrema = $pixel->getimagechannelextrema(\Gmagick::CHANNEL_RED);
-            $result[] = (int) round($extrema['maxima'] * 100 / $max);
-            $pixel->destroy();
-        }
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/pixel-CMYK.jpg');
 
-        return $result;
+        $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $image->getColorAt(new Point(0, 0)));
+        $histogram = $image->histogram();
+        $this->assertCount(1, $histogram);
+        $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
 }

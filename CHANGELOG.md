@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix `getColorAt()` and `histogram()` on CMYK images with the Gmagick driver: the black was always 0 (#1002, @mlocati)
 - Fix opening CMYK images that have an alpha channel with the Gmagick driver: the transparency was kept (so it was ignored when saving JPEG files), and pasting those images cleared the black channel. The images are now blended on white, as the Imagick driver does (#1000, @mlocati)
 - The Gmagick driver now handles the `jxl_quality` and `jxl_lossless` options (GraphicsMagick can't write lossless JPEG XL images: the highest quality is used instead), and when saving a JPEG XL image fails it tells that the cause may be the alpha channel (#999, @mlocati)
 - Fix `usePalette()` from images with transparency to CMYK with the Gmagick driver: the transparency was kept, and the transparent areas were black in the saved JPEG files. The Gmagick and Imagick drivers now blend the image on white before converting the colors (#998, @mlocati)
