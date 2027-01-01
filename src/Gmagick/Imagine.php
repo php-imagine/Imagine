@@ -135,13 +135,8 @@ class Imagine extends AbstractImagine implements InfoProvider
     private static function fillWithCMYKColor(\Gmagick $gmagick, CMYKColor $color)
     {
         $gmagick->setimagecolorspace(\Gmagick::COLORSPACE_CMYK);
-        $values = array_map(static function ($value) {
-            return (int) round($value * 255 / 100);
-        }, [$color->getCyan(), $color->getMagenta(), $color->getYellow(), $color->getKeyline()]);
-        $layer = new \Gmagick();
+        $layer = Image::createFromCMYKPixels(1, 1, Image::packCMYKColor($color));
         try {
-            // With a MAXVAL of 100 GraphicsMagick would not scale the black
-            $layer->readimageblob("P7\nWIDTH 1\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE CMYK\nENDHDR\n" . pack('C4', ...$values));
             $layer->scaleimage($gmagick->getimagewidth(), $gmagick->getimageheight());
             $gmagick->compositeimage($layer, \Gmagick::COMPOSITE_COPY, 0, 0);
         } finally {
