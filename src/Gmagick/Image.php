@@ -299,16 +299,71 @@ final class Image extends AbstractImage implements InfoProvider
             if ($background === null) {
                 $background = $this->palette->color('fff');
             }
-            $pixel = $this->getColor($background);
+            if ($this->palette->name() === PaletteInterface::PALETTE_CMYK) {
+                $this->rotateCMYK($angle, $background);
+            } else {
+                $pixel = $this->getColor($background);
 
-            $this->gmagick->rotateimage($pixel, $angle);
+                $this->gmagick->rotateimage($pixel, $angle);
 
-            unset($pixel);
+                unset($pixel);
+            }
         } catch (\GmagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Rotates the current frame of a CMYK image.
+     *
+     * GraphicsMagick has no syntax for CMYK colors, and it marks the rotated CMYK images as RGB: let's rotate the channels one by one.
+     *
+     * @param int $angle
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function rotateCMYK($angle, ColorInterface $background)
+    {
+        if (!method_exists($this->gmagick, 'separateimagechannel')) {
+            throw new NotSupportedException('The version of Gmagick extension is too old: it can not rotate CMYK images');
+        }
+        if ($background->getPalette()->name() !== PaletteInterface::PALETTE_CMYK) {
+            $background = $this->palette->color((string) $background);
+        }
+        $channels = [
+            [\Gmagick::CHANNEL_MAGENTA, ColorInterface::COLOR_MAGENTA, \Gmagick::COMPOSITE_COPYMAGENTA],
+            [\Gmagick::CHANNEL_YELLOW, ColorInterface::COLOR_YELLOW, \Gmagick::COMPOSITE_COPYYELLOW],
+            [\Gmagick::CHANNEL_BLACK, ColorInterface::COLOR_KEYLINE, \Gmagick::COMPOSITE_COPYBLACK],
+            // The image itself becomes the cyan plane, so that it keeps its color profile and its other properties
+            [\Gmagick::CHANNEL_CYAN, ColorInterface::COLOR_CYAN, \Gmagick::COMPOSITE_COPYCYAN],
+        ];
+        $planes = [];
+        try {
+            foreach ($channels as [$channel, $component, $composite]) {
+                if ($channel === \Gmagick::CHANNEL_CYAN) {
+                    $plane = $this->gmagick;
+                } else {
+                    $plane = $planes[$composite] = $this->gmagick->getimage();
+                }
+                $plane->separateimagechannel($channel);
+                $gray = sprintf('%02x', (int) round($background->getValue($component) * 255 / 100));
+                $plane->rotateimage(new \GmagickPixel("#{$gray}{$gray}{$gray}"), $angle);
+            }
+            $planes[\Gmagick::COMPOSITE_COPYCYAN] = $this->gmagick->getimage();
+            $this->gmagick->setimagecolorspace(\Gmagick::COLORSPACE_CMYK);
+            foreach ($planes as $composite => $plane) {
+                $this->gmagick->compositeimage($plane, $composite, 0, 0);
+            }
+        } finally {
+            foreach ($planes as $plane) {
+                $plane->destroy();
+            }
+        }
     }
 
     /**

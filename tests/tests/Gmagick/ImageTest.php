@@ -273,4 +273,31 @@ class ImageTest extends AbstractImageTest
             $this->assertCount(1, $image->histogram());
         }
     }
+
+    /**
+     * @dataProvider provideCMYKBackgrounds
+     *
+     * @param int[]|null $background
+     * @param string $expected
+     */
+    public function testRotateCMYKImages($background, $expected)
+    {
+        if (!method_exists('Gmagick', 'separateimagechannel')) {
+            $this->markTestSkipped('The version of the Gmagick extension is too old');
+        }
+        $palette = new CMYK();
+        $image = $this->getImagine()->create(new Box(20, 20), $palette->color([0, 100, 100, 0]));
+
+        if ($background === null) {
+            $image->rotate(45);
+        } else {
+            $image->rotate(45, $palette->color($background));
+        }
+
+        $size = $image->getSize();
+        $this->assertSame(\Gmagick::COLORSPACE_CMYK, $image->getGmagick()->getimagecolorspace());
+        $this->assertSame($expected, (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame($expected, (string) $image->getColorAt(new Point($size->getWidth() - 1, $size->getHeight() - 1)));
+        $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+    }
 }
