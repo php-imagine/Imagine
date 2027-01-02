@@ -25,6 +25,8 @@ use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
+use Imagine\Image\Palette\Color\Gray as GrayColor;
+use Imagine\Image\Palette\Color\RGB as RGBColor;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
@@ -1077,9 +1079,13 @@ final class Image extends AbstractImage implements InfoProvider
             // GraphicsMagick doesn't draw points with different opacities reliably: we build the pixels of a PAM image
             $pixels = '';
             $isOpaque = true;
+            $isGray = $this->palette->name() === PaletteInterface::PALETTE_GRAYSCALE;
             for ($y = 0; $y < $height; $y++) {
                 for ($x = 0; $x < $width; $x++) {
                     $color = $fill->getColor(new Point($x, $y));
+                    if ($isGray) {
+                        $color = self::getGrayColor($color);
+                    }
                     $rgb = (string) $color;
                     if ($rgb[0] !== '#') {
                         $rgb = self::getRGBString($color);
@@ -1449,7 +1455,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getColor(ColorInterface $color)
     {
-        return self::createPixel($color);
+        return self::createPixel($this->palette->name() === PaletteInterface::PALETTE_GRAYSCALE ? self::getGrayColor($color) : $color);
     }
 
     /**
@@ -1500,6 +1506,28 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $string;
+    }
+
+    /**
+     * Get the gray to be used in place of a color (the images with a grayscale palette must contain only grays).
+     *
+     * @internal
+     *
+     * @return \Imagine\Image\Palette\Color\ColorInterface
+     */
+    public static function getGrayColor(ColorInterface $color)
+    {
+        if ($color instanceof GrayColor) {
+            return $color;
+        }
+        if (!$color instanceof RGBColor) {
+            if (self::$rgbPalette === null) {
+                self::$rgbPalette = new RGB();
+            }
+            $color = self::$rgbPalette->color((string) $color);
+        }
+
+        return $color->grayscale();
     }
 
     /**

@@ -28,6 +28,8 @@ use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 use Imagine\Image\Palette\Color\ColorInterface;
+use Imagine\Image\Palette\Color\Gray as GrayColor;
+use Imagine\Image\Palette\Color\RGB as RGBColor;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
@@ -757,10 +759,14 @@ final class Image extends AbstractImage implements InfoProvider
             } else {
                 $iterator = $this->imagick->getPixelIterator();
                 $isCMYK = $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK;
+                $isGray = $this->palette->name() === PaletteInterface::PALETTE_GRAYSCALE;
 
                 foreach ($iterator as $y => $pixels) {
                     foreach ($pixels as $x => $pixel) {
                         $color = $fill->getColor(new Point($x, $y));
+                        if ($isGray) {
+                            $color = self::getGrayColor($color);
+                        }
                         $string = (string) $color;
                         if (!$isCMYK && $string[0] !== '#') {
                             $string = self::getRGBString($color);
@@ -1442,6 +1448,10 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getColorString(ColorInterface $color)
     {
+        if ($this->palette->name() === PaletteInterface::PALETTE_GRAYSCALE) {
+            return (string) self::getGrayColor($color);
+        }
+
         return $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK ? (string) $color : self::getRGBString($color);
     }
 
@@ -1463,6 +1473,28 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $string;
+    }
+
+    /**
+     * Get the gray to be used in place of a color (the images with a grayscale palette must contain only grays).
+     *
+     * @internal
+     *
+     * @return \Imagine\Image\Palette\Color\ColorInterface
+     */
+    public static function getGrayColor(ColorInterface $color)
+    {
+        if ($color instanceof GrayColor) {
+            return $color;
+        }
+        if (!$color instanceof RGBColor) {
+            if (self::$rgbPalette === null) {
+                self::$rgbPalette = new RGB();
+            }
+            $color = self::$rgbPalette->color((string) $color);
+        }
+
+        return $color->grayscale();
     }
 
     /**

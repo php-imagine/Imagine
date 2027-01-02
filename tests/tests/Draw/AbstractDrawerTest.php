@@ -15,7 +15,10 @@ use Imagine\Driver\Info;
 use Imagine\Driver\InfoProvider;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Image\Box;
+use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
+use Imagine\Image\Palette\Grayscale;
+use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\Point\Center;
@@ -354,6 +357,107 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
 
         $this->assertArrayHasKey('#291f14', $colors);
         $this->assertArrayHasKey('#ffffff', $colors);
+    }
+
+    /**
+     * @dataProvider provideShapesForCMYK
+     *
+     * @param callable $draw
+     * @param \Imagine\Image\Point $drawn
+     * @param \Imagine\Image\Point $notDrawn
+     */
+    public function testDrawWithColorsOnGrayscaleImages($draw, $drawn, $notDrawn)
+    {
+        $image = $this->createGrayscaleImage(40, 40, 'fff');
+        $draw($image->draw(), (new RGB())->color('f00'));
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $this->assertSame('#4c4c4c', (string) $reloaded->getColorAt($drawn));
+        $this->assertSame('#ffffff', (string) $reloaded->getColorAt($notDrawn));
+    }
+
+    /**
+     * @dataProvider provideShapesForCMYK
+     *
+     * @param callable $draw
+     * @param \Imagine\Image\Point $drawn
+     * @param \Imagine\Image\Point $notDrawn
+     */
+    public function testDrawWithTransparentColorsOnGrayscaleImages($draw, $drawn, $notDrawn)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $image = $this->createGrayscaleImage(40, 40, 'fff');
+        $draw($image->draw(), (new RGB())->color('f00', 50));
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $color = (string) $reloaded->getColorAt($drawn);
+        $this->assertNotSame('#ffffff', $color);
+        $this->assertSame(substr($color, 1, 2) . substr($color, 1, 2), substr($color, 3));
+        $this->assertSame('#ffffff', (string) $reloaded->getColorAt($notDrawn));
+    }
+
+    public function testDrawWithCMYKColorOnGrayscaleImages()
+    {
+        $palette = $this->getCMYKPalette();
+        $image = $this->createGrayscaleImage(3, 3, 'fff');
+        $image->draw()->dot(new Point(1, 1), $palette->color([20, 40, 60, 80]));
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $this->assertSame('#212121', (string) $reloaded->getColorAt(new Point(1, 1)));
+    }
+
+    public function testTextWithColorOnGrayscaleImages()
+    {
+        $image = $this->createGrayscaleImage(40, 40, 'fff');
+        $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf', 30, (new RGB())->color('f00'));
+        $image->draw()->text('H', $font, new Point(5, 0));
+        $reloaded = $this->reloadGrayscaleImage($image);
+        $colors = [];
+        foreach ($reloaded->histogram() as $color) {
+            $colors[(string) $color] = true;
+        }
+
+        $this->assertArrayHasKey('#4c4c4c', $colors);
+        $this->assertArrayHasKey('#ffffff', $colors);
+    }
+
+    /**
+     * @param int $width
+     * @param int $height
+     * @param string $gray
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function createGrayscaleImage($width, $height, $gray)
+    {
+        $palette = new Grayscale();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($palette);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+
+        return $this->getImagine()->create(new Box($width, $height), $palette->color($gray));
+    }
+
+    /**
+     * Reload an image with a grayscale palette, because getColorAt() reads only one of its channels.
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function reloadGrayscaleImage(ImageInterface $image)
+    {
+        $reloaded = $this->getImagine()->load($image->get('png'));
+        // The other drivers reload it with an RGB palette, so that every channel is checked
+        if ($this->getDriverInfo()->hasFeature(Info::FEATURE_DETECTGRAYCOLORSPACE)) {
+            $this->assertSame(PaletteInterface::PALETTE_GRAYSCALE, $reloaded->palette()->name());
+        }
+
+        return $reloaded;
     }
 
     /**

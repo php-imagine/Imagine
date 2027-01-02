@@ -291,7 +291,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             } else {
                 // GraphicsMagick replaces the pixel instead of blending it
                 $point = new \Gmagick();
-                $point->newimage(1, 1, Image::getColorString($color));
+                $point->newimage(1, 1, Image::getColorString($this->adaptColor($color)));
                 $this->gmagick->compositeimage($point, \Gmagick::COMPOSITE_DEFAULT, $x, $y);
                 $point->destroy();
             }
@@ -450,7 +450,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             // Depending on its version, GraphicsMagick ignores the opacity of the colors, applies it twice, or makes the transparent pixels opaque:
             // we draw with the opaque color, and we fade the result
             $layer = new \Gmagick();
-            $layer->newimage($this->gmagick->getimagewidth(), $this->gmagick->getimageheight(), (string) $color . 'ff');
+            $layer->newimage($this->gmagick->getimagewidth(), $this->gmagick->getimageheight(), (string) $this->adaptColor($color) . 'ff');
         }
         if ($annotation === null) {
             $layer->drawimage($draw);
@@ -522,6 +522,14 @@ final class Drawer implements DrawerInterface, InfoProvider
     private function createPixel(ColorInterface $color)
     {
         // The CMYK images are drawn through a white mask
-        return new \GmagickPixel($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK ? '#ffffff' : Image::getRGBString($color));
+        return new \GmagickPixel($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK ? '#ffffff' : Image::getRGBString($this->adaptColor($color)));
+    }
+
+    /**
+     * @return \Imagine\Image\Palette\Color\ColorInterface
+     */
+    private function adaptColor(ColorInterface $color)
+    {
+        return $this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_GRAY ? Image::getGrayColor($color) : $color;
     }
 }
