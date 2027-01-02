@@ -26,6 +26,7 @@ use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\PaletteInterface;
+use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
 use Imagine\Image\ProfileInterface;
@@ -63,6 +64,11 @@ final class Image extends AbstractImage implements InfoProvider
      * @var \Imagine\Image\Palette\CMYK|null
      */
     private static $cmykPalette = null;
+
+    /**
+     * @var \Imagine\Image\Palette\RGB|null
+     */
+    private static $rgbPalette = null;
 
     /**
      * Constructs a new Image instance.
@@ -1075,8 +1081,8 @@ final class Image extends AbstractImage implements InfoProvider
                 for ($x = 0; $x < $width; $x++) {
                     $color = $fill->getColor(new Point($x, $y));
                     $rgb = (string) $color;
-                    if (!preg_match('/^#[0-9a-f]{6}$/', $rgb)) {
-                        return $this->fillByDrawing($fill);
+                    if ($rgb[0] !== '#') {
+                        $rgb = self::getRGBString($color);
                     }
                     if ($color->isOpaque()) {
                         $alpha = 255;
@@ -1126,29 +1132,6 @@ final class Image extends AbstractImage implements InfoProvider
         } finally {
             $layer->destroy();
         }
-
-        return $this;
-    }
-
-    /**
-     * Fill the image with colors that can't be represented in PAM images (like CMYK colors).
-     *
-     *
-     * @throws \GmagickException
-     *
-     * @return $this
-     */
-    private function fillByDrawing(FillInterface $fill)
-    {
-        $draw = new \GmagickDraw();
-        $size = $this->getSize();
-        for ($x = 0, $w = $size->getWidth(); $x < $w; $x++) {
-            for ($y = 0, $h = $size->getHeight(); $y < $h; $y++) {
-                $draw->setfillcolor($this->getColor($fill->getColor(new Point($x, $y))));
-                $draw->point($x, $y);
-            }
-        }
-        $this->gmagick->drawimage($draw);
 
         return $this;
     }
@@ -1490,10 +1473,30 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public static function getColorString(ColorInterface $color)
     {
-        $string = (string) $color;
+        $string = self::getRGBString($color);
         if (!$color->isOpaque()) {
             // GraphicsMagick wants the opacity (that is, the opposite of the alpha) as the fourth channel
             $string .= sprintf('%02x', (int) round((100 - $color->getAlpha()) * 255 / 100));
+        }
+
+        return $string;
+    }
+
+    /**
+     * Get the #rrggbb representation of a color (GraphicsMagick has no syntax for CMYK colors).
+     *
+     * @internal
+     *
+     * @return string
+     */
+    public static function getRGBString(ColorInterface $color)
+    {
+        $string = (string) $color;
+        if ($string[0] !== '#') {
+            if (self::$rgbPalette === null) {
+                self::$rgbPalette = new RGB();
+            }
+            $string = (string) self::$rgbPalette->color($string);
         }
 
         return $string;

@@ -522,6 +522,6 @@ final class Drawer implements DrawerInterface, InfoProvider
     private function createPixel(ColorInterface $color)
     {
         // The CMYK images are drawn through a white mask
-        return new \GmagickPixel($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK ? '#ffffff' : (string) $color);
+        return new \GmagickPixel($this->gmagick->getimagecolorspace() === \Gmagick::COLORSPACE_CMYK ? '#ffffff' : Image::getRGBString($color));
     }
 }
