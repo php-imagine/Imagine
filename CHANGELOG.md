@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix `strip()` and `profile()` on images with more than one frame with the Imagick and Gmagick drivers: they worked only on one frame, so the other ones kept their metadata and their color profile (#1023, @mlocati)
 - Fix `usePalette()` on images with more than one frame with the Imagick and Gmagick drivers: only one frame was converted, and the frames returned by `layers()` could still use the previous palette (#1022, @mlocati)
 - `flipHorizontally()` and `flipVertically()` now flip every frame of the images with more than one frame (for example the animated GIF files) with the Imagick and Gmagick drivers: only one frame was flipped. With the Imagick driver, `crop()` and `resize()` now keep the changes previously made to the single frames (#1021, @mlocati)
 - The Gmagick driver now reduces the frames of the opaque animations to the area that changes, after `crop()`, `resize()` and `rotate()`: the saved files are smaller. The frames that are identical to the previous one are removed, and the previous one is shown for a longer time (#1020, @mlocati)

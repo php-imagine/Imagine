@@ -207,13 +207,19 @@ final class Image extends AbstractImage implements InfoProvider
     public function strip()
     {
         try {
-            try {
-                $this->profile($this->palette->profile());
-            } catch (\Exception $e) {
-                // here we discard setting the profile as the previous incorporated profile
-                // is corrupted, let's now strip the image
+            $this->detachLayers();
+            $index = $this->gmagick->getimageindex();
+            for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count; $offset++) {
+                $this->gmagick->setimageindex($offset);
+                try {
+                    $this->profileFrame($this->palette->profile());
+                } catch (\Exception $e) {
+                    // here we discard setting the profile as the previous incorporated profile
+                    // is corrupted, let's now strip the image
+                }
+                $this->gmagick->stripimage();
             }
-            $this->gmagick->stripimage();
+            $this->gmagick->setimageindex($index);
         } catch (\GmagickException $e) {
             throw new RuntimeException('Strip operation failed', $e->getCode(), $e);
         }
@@ -1443,11 +1449,7 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            if ($this->layers !== null) {
-                // Let's keep the changes made to the single layers (which are bound to the current palette)
-                $this->layers->merge();
-                $this->layers = null;
-            }
+            $this->detachLayers();
             $index = $this->gmagick->getimageindex();
             for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count; $offset++) {
                 $this->gmagick->setimageindex($offset);
@@ -1456,9 +1458,9 @@ final class Image extends AbstractImage implements InfoProvider
                     $this->removeTransparency();
                 }
                 if (self::getEmbeddedColorProfile($this->gmagick) === '') {
-                    $this->profile($this->palette->profile());
+                    $this->profileFrame($this->palette->profile());
                 }
-                $this->profile($palette->profile());
+                $this->profileFrame($palette->profile());
                 $this->gmagick->setimagecolorspace($colorspaceMapping[$palette->name()]);
             }
             $this->gmagick->setimageindex($index);
@@ -1488,6 +1490,30 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function profile(ProfileInterface $profile)
     {
+        $this->detachLayers();
+        try {
+            $index = $this->gmagick->getimageindex();
+            for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count; $offset++) {
+                $this->gmagick->setimageindex($offset);
+                $this->profileFrame($profile);
+            }
+            $this->gmagick->setimageindex($index);
+        } catch (\GmagickException $e) {
+            throw new RuntimeException(sprintf('Unable to add profile %s to image', $profile->name()), $e->getCode(), $e);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Assign a color profile to the current frame, converting its colors if it already has one.
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
+     */
+    private function profileFrame(ProfileInterface $profile)
+    {
         try {
             $this->gmagick->profileimage('ICM', $profile->data());
         } catch (\GmagickException $e) {
@@ -1497,8 +1523,19 @@ final class Image extends AbstractImage implements InfoProvider
 
             throw new RuntimeException(sprintf('Unable to add profile %s to image', $profile->name()), $e->getCode(), $e);
         }
+    }
 
-        return $this;
+    /**
+     * Apply to the image the changes made to its single layers, which won't be bound to the image anymore (their copies of the frames would otherwise replace the frames we are going to change).
+     *
+     * @return void
+     */
+    private function detachLayers()
+    {
+        if ($this->layers !== null) {
+            $this->layers->merge();
+            $this->layers = null;
+        }
     }
 
     /**

@@ -299,6 +299,25 @@ class ImageTest extends AbstractImageTest
         $this->assertSame(bin2hex('NETSCAPE2.0' . "\x03\x01\x02\x00\x00"), bin2hex(substr($data, (int) strpos($data, 'NETSCAPE2.0'), 16)));
     }
 
+    public function testStripRemovesTheMetadataOfEveryFrame()
+    {
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(10, 10), $palette->color('f00'));
+        $image->layers()->add($this->getImagine()->create(new Box(10, 10), $palette->color('0f0')));
+        $image->layers()->add($this->getImagine()->create(new Box(10, 10), $palette->color('00f')));
+        foreach ($image->getImagick() as $frame) {
+            $frame->setImageProperty('comment', 'Hello');
+        }
+
+        $image->strip();
+
+        $comments = [];
+        foreach ($image->getImagick() as $frame) {
+            $comments[] = (string) $frame->getImageProperty('comment');
+        }
+        $this->assertSame(['', '', ''], $comments);
+    }
+
     public static function provideOperationsOnEveryFrame()
     {
         return [

@@ -380,13 +380,18 @@ final class Image extends AbstractImage implements InfoProvider
     public function strip()
     {
         try {
-            try {
-                $this->profile($this->palette->profile());
-            } catch (\Exception $e) {
-                // here we discard setting the profile as the previous incorporated profile
-                // is corrupted, let's now strip the image
+            $this->detachLayers();
+            $originalImageIndex = $this->imagick->getIteratorIndex();
+            foreach ($this->imagick as $frame) {
+                try {
+                    $this->profileFrame($frame, $this->palette->profile());
+                } catch (\Exception $e) {
+                    // here we discard setting the profile as the previous incorporated profile
+                    // is corrupted, let's now strip the image
+                }
+                $frame->stripImage();
             }
-            $this->imagick->stripImage();
+            $this->imagick->setIteratorIndex($originalImageIndex);
         } catch (\ImagickException $e) {
             throw new RuntimeException('Strip operation failed', $e->getCode(), $e);
         }
@@ -1040,11 +1045,7 @@ final class Image extends AbstractImage implements InfoProvider
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
 
         try {
-            if ($this->layers !== null) {
-                // Let's keep the changes made to the single layers (which are bound to the current palette)
-                $this->layers->merge();
-                $this->layers = null;
-            }
+            $this->detachLayers();
             $originalImageIndex = $this->imagick->getIteratorIndex();
             foreach ($this->imagick as $frame) {
                 if (!$palette->supportsAlpha() && $frame->getImageAlphaChannel()) {
@@ -1056,11 +1057,10 @@ final class Image extends AbstractImage implements InfoProvider
                 } catch (\ImagickException $e) {
                     $hasICCProfile = false;
                 }
-                // The iterator moves the current frame of the image
                 if (!$hasICCProfile) {
-                    $this->profile($this->palette->profile());
+                    $this->profileFrame($frame, $this->palette->profile());
                 }
-                $this->profile($palette->profile());
+                $this->profileFrame($frame, $palette->profile());
             }
             $this->imagick->setIteratorIndex($originalImageIndex);
             $this->setColorspace($palette);
@@ -1088,14 +1088,45 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function profile(ProfileInterface $profile)
     {
+        $this->detachLayers();
+        $originalImageIndex = $this->imagick->getIteratorIndex();
+        foreach ($this->imagick as $frame) {
+            $this->profileFrame($frame, $profile);
+        }
+        $this->imagick->setIteratorIndex($originalImageIndex);
+
+        return $this;
+    }
+
+    /**
+     * Assign a color profile to a frame, converting its colors if it already has one.
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
+     */
+    private function profileFrame(\Imagick $frame, ProfileInterface $profile)
+    {
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORPROFILES);
         try {
-            $this->imagick->profileImage('icc', $profile->data());
+            $frame->profileImage('icc', $profile->data());
         } catch (\ImagickException $e) {
             throw new RuntimeException(sprintf('Unable to add profile %s to image', $profile->name()), $e->getCode(), $e);
         }
+    }
 
-        return $this;
+    /**
+     * Apply to the image the changes made to its single layers, which won't be bound to the image anymore (their copies of the frames would otherwise replace the frames we are going to change).
+     *
+     * @return void
+     */
+    private function detachLayers()
+    {
+        if ($this->layers !== null) {
+            $this->layers->merge();
+            $this->layers = null;
+        }
     }
 
     /**

@@ -221,6 +221,66 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
+    public static function provideOperationsOnColorProfiles()
+    {
+        return [
+            ['profile'],
+            ['strip'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideOperationsOnColorProfiles
+     *
+     * @param string $operation
+     */
+    public function testColorProfilesAreAppliedToEveryFrame($operation)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COLORPROFILES]);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new RGB();
+        $adobeRGB = Profile::fromPath(IMAGINE_TEST_SRCFOLDER . '/resources/Adobe/RGB/AdobeRGB1998.icc');
+        // strip() converts the colors to the default profile of the palette before removing the profiles
+        $apply = static function (ImageInterface $image) use ($operation, $adobeRGB, $palette) {
+            $image->profile($adobeRGB);
+
+            return $operation === 'profile' ? $image->profile($palette->profile()) : $image->strip();
+        };
+        $size = new Box(10, 10);
+        $point = new Point(5, 5);
+        $expected = [];
+        $image = null;
+        foreach (['c81e1e', '1ec81e', '1e1ec8'] as $color) {
+            $expected[] = (string) $apply($this->getImagine()->create($size, $palette->color($color)))->getColorAt($point);
+            $frame = $this->getImagine()->create($size, $palette->color($color));
+            if ($image === null) {
+                $image = $frame;
+            } else {
+                $image->layers()->add($frame);
+            }
+        }
+        $this->assertNotSame('#c81e1e', $expected[0]);
+        // The layers that have already been read must not replace the frames later
+        foreach ($image->layers() as $frame) {
+            $this->assertSame((string) $size, (string) $frame->getSize());
+        }
+
+        $apply($image);
+
+        $this->assertCount(count($expected), $image->layers());
+        foreach ($image->layers() as $index => $frame) {
+            $this->assertSame($expected[$index], (string) $frame->getColorAt($point), "Color of frame {$index}");
+        }
+        $filename = $this->getTemporaryFilename('.tiff');
+        $image->save($filename, ['flatten' => false]);
+        foreach ($this->getImagine()->open($filename)->layers() as $index => $frame) {
+            $this->assertSame($expected[$index], (string) $frame->getColorAt($point), "Color of saved frame {$index}");
+        }
+    }
+
     public function testUsePaletteKeepsGrays()
     {
         $rgb = new RGB();
