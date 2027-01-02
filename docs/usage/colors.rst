@@ -39,6 +39,18 @@ You can switch your palette at any moment, for example to turn a CMYK image in R
 .. NOTE::
     Switching to a palette is the same a changing the colorspace.
 
+The colors are converted with the ICC profiles of the two palettes.
+The default profile of the grayscale palette has the same tone curve of sRGB, so that the grays of the image are not changed.
+If you need something else (for example a grayscale image to be printed), you can use your own profile:
+
+.. code-block:: php
+
+   <?php
+
+   $palette = new Imagine\Image\Palette\Grayscale();
+   $palette->useProfile(Imagine\Image\Profile::fromPath('/path/to/profile.icc'));
+   $image->usePalette($palette);
+
 About colorspaces support
 +++++++++++++++++++++++++
 

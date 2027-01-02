@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- The default ICC profile of the grayscale palette is now a gray with the tone curve of sRGB instead of a profile for offset printing: `usePalette()` no longer changes the grays of the images (`#808080` became `#5b5b5b`, and the 44 darkest levels became black). To get the previous results, call `useProfile()` with the `src/resources/colormanagement.org/ISOcoated_v2_grey1c_bas.ICC` profile (#1014, @mlocati)
 - Fix saving PNG files with the Imagick driver when ImageMagick 7 is built without HDRI (for example on Windows): in grayscale images the fully transparent pixels could become opaque (#1012, @mlocati)
 - Fix using CMYK colors on RGB and grayscale images with the Imagick driver (`fill()`, `rotate()`, shapes and texts): depending on the ImageMagick version, the resulting color was wrong (often black). The colors are now converted to RGB (#1010, @mlocati)
 - Fix using CMYK colors on RGB and grayscale images with the Gmagick driver (`fill()`, `rotate()`, shapes and texts): it always failed with a `GmagickPixelException`. The colors are now converted to RGB (#1009, @mlocati)

@@ -160,6 +160,30 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertInstanceOf($to, $image->palette());
     }
 
+    public function testUsePaletteKeepsGrays()
+    {
+        $rgb = new RGB();
+        $gray = new Grayscale();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($gray);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $levels = [0, 16, 128, 255];
+        $image = $this->getImagine()->create(new Box(count($levels), 1), $rgb->color('fff'));
+        foreach ($levels as $x => $level) {
+            $image->draw()->dot(new Point($x, 0), $rgb->color([$level, $level, $level]));
+        }
+
+        foreach ([$gray, $rgb] as $palette) {
+            $image->usePalette($palette);
+            foreach ($levels as $x => $level) {
+                // The builds of the graphics libraries with 8 bits per channel are less precise
+                $this->assertColorSimilar($palette->color([$level, $level, $level]), $image->getColorAt(new Point($x, 0)), "Palette: {$palette->name()}", 4);
+            }
+        }
+    }
+
     public function testSaveWithoutFormatShouldSaveInOriginalFormat()
     {
         if (!extension_loaded('exif')) {
