@@ -13,15 +13,12 @@ namespace Imagine\Test\Imagick;
 
 use Imagine\Exception\NotSupportedException;
 use Imagine\Image\Box;
-use Imagine\Image\Fill\FillInterface;
-use Imagine\Image\Fill\Gradient\Horizontal;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
-use Imagine\Image\PointInterface;
 use Imagine\Imagick\DriverInfo;
 use Imagine\Imagick\Imagine;
 use Imagine\Test\Image\AbstractImageTest;
@@ -414,44 +411,5 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $image->getColorAt(new Point(0, 0)));
         $this->assertSame('cmyk(10%, 20%, 30%, 40%)', (string) $image->getColorAt(new Point(1, 0)));
         $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(2, 0)));
-    }
-
-    public function testFillRGBImagesWithCMYKGradient()
-    {
-        $palette = new CMYK();
-        $image = $this->getImagine()->create(new Box(11, 2), (new RGB())->color('f00'));
-
-        $image->fill(new Horizontal(10, $palette->color([0, 0, 0, 0]), $palette->color([20, 40, 60, 80])));
-
-        $this->assertSame('#ffffff', (string) $image->getColorAt(new Point(0, 0)));
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(10, 1)));
-    }
-
-    public function testFillRGBImagesWithCMYKColors()
-    {
-        $image = $this->getImagine()->create(new Box(11, 2), (new RGB())->color('f00'));
-        $fill = new class() implements FillInterface {
-            public function getColor(PointInterface $position)
-            {
-                return (new CMYK())->color([20, 40, 60, 80]);
-            }
-        };
-
-        $image->fill($fill);
-
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(10, 1)));
-        $this->assertCount(1, $image->histogram());
-    }
-
-    public function testRotateRGBImagesWithCMYKBackground()
-    {
-        $image = $this->getImagine()->create(new Box(20, 20), (new RGB())->color('f00'));
-
-        $image->rotate(45, (new CMYK())->color([20, 40, 60, 80]));
-
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
-        $size = $image->getSize();
-        $this->assertSame('#ff0000', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 }

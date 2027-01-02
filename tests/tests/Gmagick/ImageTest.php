@@ -316,29 +316,4 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(50%, 0%, 0%, 30%)', (string) $image->getColorAt(new Point(1, 2)));
         $this->assertCount(2, $image->histogram());
     }
-
-    public function testFillRGBImagesWithCMYKColors()
-    {
-        $palette = new CMYK();
-        $image = $this->getImagine()->create(new Box(11, 2), (new RGB())->color('f00'));
-
-        $image->fill(new Horizontal(11, $palette->color([20, 40, 60, 80]), $palette->color([20, 40, 60, 80])));
-
-        $this->assertSame(\Gmagick::COLORSPACE_RGB, $image->getGmagick()->getimagecolorspace());
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(10, 1)));
-        $this->assertCount(1, $image->histogram());
-    }
-
-    public function testRotateRGBImagesWithCMYKBackground()
-    {
-        $image = $this->getImagine()->create(new Box(20, 20), (new RGB())->color('f00'));
-
-        $image->rotate(45, (new CMYK())->color([20, 40, 60, 80]));
-
-        $this->assertSame(\Gmagick::COLORSPACE_RGB, $image->getGmagick()->getimagecolorspace());
-        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
-        $size = $image->getSize();
-        $this->assertSame('#ff0000', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
-    }
 }

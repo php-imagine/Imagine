@@ -16,6 +16,7 @@ use Imagine\Driver\InfoProvider;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Filter\Basic\Autorotate;
 use Imagine\Image\Box;
+use Imagine\Image\Fill\FillInterface;
 use Imagine\Image\Fill\Gradient\Horizontal;
 use Imagine\Image\Fill\Gradient\Vertical;
 use Imagine\Image\Format;
@@ -28,6 +29,7 @@ use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\Point\Center;
+use Imagine\Image\PointInterface;
 use Imagine\Image\PointSigned;
 use Imagine\Image\Profile;
 use Imagine\Test\ImagineTestCase;
@@ -328,6 +330,18 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame($expected, (string) $image->getColorAt(new Point(0, 0)));
         $this->assertSame($expected, (string) $image->getColorAt(new Point($size->getWidth() - 1, $size->getHeight() - 1)));
         $this->assertSame('cmyk(0%, 100%, 100%, 0%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+    }
+
+    public function testRotateRGBImagesWithCMYKBackground()
+    {
+        $palette = $this->getCMYKPalette();
+        $image = $this->getImagine()->create(new Box(20, 20), (new RGB())->color('f00'));
+
+        $image->rotate(45, $palette->color([20, 40, 60, 80]));
+
+        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
+        $size = $image->getSize();
+        $this->assertSame('#ff0000', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
     public function testRotateWithCrop()
@@ -1268,6 +1282,50 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $reloaded = $imagine->load($image->get('png'));
         $this->assertColorSimilar($palette->color('#f00', 20), $reloaded->getColorAt(new Point(0, 0)), '', 1);
         $this->assertColorSimilar($palette->color('#19e600', 74), $reloaded->getColorAt(new Point(9, 0)), '', 1);
+    }
+
+    public function testFillRGBImagesWithCMYKGradient()
+    {
+        $palette = $this->getCMYKPalette();
+        $image = $this->getImagine()->create(new Box(11, 2), (new RGB())->color('f00'));
+
+        $image->fill(new Horizontal(10, $palette->color([0, 0, 0, 0]), $palette->color([20, 40, 60, 80])));
+
+        $this->assertSame('#ffffff', (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(10, 1)));
+    }
+
+    public function testFillRGBImagesWithCMYKColors()
+    {
+        $this->getCMYKPalette();
+        $image = $this->getImagine()->create(new Box(11, 2), (new RGB())->color('f00'));
+        $fill = new class() implements FillInterface {
+            public function getColor(PointInterface $position)
+            {
+                return (new CMYK())->color([20, 40, 60, 80]);
+            }
+        };
+
+        $image->fill($fill);
+
+        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame('#291f14', (string) $image->getColorAt(new Point(10, 1)));
+        $this->assertCount(1, $image->histogram());
+    }
+
+    /**
+     * @return \Imagine\Image\Palette\CMYK
+     */
+    private function getCMYKPalette()
+    {
+        $palette = new CMYK();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($palette);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+
+        return $palette;
     }
 
     /**
