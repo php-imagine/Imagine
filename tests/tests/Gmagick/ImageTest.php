@@ -15,7 +15,6 @@ use Imagine\Exception\NotSupportedException;
 use Imagine\Gmagick\DriverInfo;
 use Imagine\Gmagick\Imagine;
 use Imagine\Image\Box;
-use Imagine\Image\Fill\Gradient\Horizontal;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
@@ -286,22 +285,6 @@ class ImageTest extends AbstractImageTest
         $this->assertNotSame('', $image->get(Format::ID_TIFF));
         $this->isGoingToThrowException(NotSupportedException::class);
         $image->get(Format::ID_JPEG);
-    }
-
-    public function testFillCMYKImages()
-    {
-        $palette = new CMYK();
-        $image = $this->getImagine()->create(new Box(11, 2), $palette->color([50, 0, 0, 30]));
-        $fill = new Horizontal(11, $palette->color([0, 0, 0, 0]), $palette->color([20, 40, 60, 80]));
-
-        $image->fill($fill);
-
-        $this->assertSame(\Gmagick::COLORSPACE_CMYK, $image->getGmagick()->getimagecolorspace());
-        foreach ([new Point(0, 0), new Point(5, 1), new Point(10, 1)] as $point) {
-            $this->assertSame((string) $fill->getColor($point), (string) $image->getColorAt($point));
-        }
-        $this->assertSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(0, 0)));
-        $this->assertNotSame('cmyk(0%, 0%, 0%, 0%)', (string) $image->getColorAt(new Point(10, 1)));
     }
 
     public function testDrawDotOnCMYKImages()

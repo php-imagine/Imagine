@@ -26,6 +26,7 @@ use Imagine\Image\Fill\Gradient\Vertical;
 use Imagine\Image\Format;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Metadata\MetadataBag;
+use Imagine\Image\Palette\CMYK;
 use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\Color\Gray as GrayColor;
@@ -73,6 +74,11 @@ final class Image extends AbstractImage implements InfoProvider
      * @var \Imagine\Image\Palette\RGB|null
      */
     private static $rgbPalette = null;
+
+    /**
+     * @var \Imagine\Image\Palette\CMYK|null
+     */
+    private static $cmykPalette = null;
 
     /**
      * @var bool|null
@@ -756,9 +762,10 @@ final class Image extends AbstractImage implements InfoProvider
         try {
             if ($fill instanceof Linear && $this->canApplyFastLinear($fill)) {
                 $this->applyFastLinear($fill);
+            } elseif ($this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+                $this->fillCMYK($fill);
             } else {
                 $iterator = $this->imagick->getPixelIterator();
-                $isCMYK = $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK;
                 $isGray = $this->palette->name() === PaletteInterface::PALETTE_GRAYSCALE;
 
                 foreach ($iterator as $y => $pixels) {
@@ -768,7 +775,7 @@ final class Image extends AbstractImage implements InfoProvider
                             $color = self::getGrayColor($color);
                         }
                         $string = (string) $color;
-                        if (!$isCMYK && $string[0] !== '#') {
+                        if ($string[0] !== '#') {
                             $string = self::getRGBString($color);
                         }
 
@@ -784,6 +791,44 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         return $this;
+    }
+
+    /**
+     * Fill a CMYK image.
+     *
+     * @throws \ImagickException
+     *
+     * @return void
+     */
+    private function fillCMYK(FillInterface $fill)
+    {
+        $size = $this->getSize();
+        $width = $size->getWidth();
+        $height = $size->getHeight();
+        $hasAlpha = (bool) $this->imagick->getImageAlphaChannel();
+        $map = $hasAlpha ? 'CMYKA' : 'CMYK';
+        // The pixel iterator stores the CMYK colors as if they were RGB: we set the channels directly
+        for ($y = 0; $y < $height; $y++) {
+            $row = [];
+            for ($x = 0; $x < $width; $x++) {
+                $color = $fill->getColor(new Point($x, $y));
+                $alpha = $color->getAlpha();
+                if (!$color instanceof CMYKColor) {
+                    if (self::$cmykPalette === null) {
+                        self::$cmykPalette = new CMYK();
+                    }
+                    $color = self::$cmykPalette->color((string) $color);
+                }
+                $row[] = $color->getCyan() / 100;
+                $row[] = $color->getMagenta() / 100;
+                $row[] = $color->getYellow() / 100;
+                $row[] = $color->getKeyline() / 100;
+                if ($hasAlpha) {
+                    $row[] = ($alpha ?? 100) / 100;
+                }
+            }
+            $this->imagick->importImagePixels(0, $y, $width, 1, $map, \Imagick::PIXEL_DOUBLE, $row);
+        }
     }
 
     /**
@@ -1507,6 +1552,10 @@ final class Image extends AbstractImage implements InfoProvider
     {
         // Other linear gradients may measure the distance in their own way
         if (!$fill instanceof Horizontal && !$fill instanceof Vertical) {
+            return false;
+        }
+        // ImageMagick 6 generates the gradients in RGB: composing them over CMYK images gives wrong colors
+        if ($this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK && version_compare(static::getDriverInfo()->getEngineVersion(), '7') < 0) {
             return false;
         }
         $length = $fill->getLength();
