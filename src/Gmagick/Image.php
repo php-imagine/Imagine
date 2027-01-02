@@ -313,20 +313,53 @@ final class Image extends AbstractImage implements InfoProvider
             if ($background === null) {
                 $background = $this->palette->color('fff');
             }
-            if ($this->palette->name() === PaletteInterface::PALETTE_CMYK) {
-                $this->rotateCMYK($angle, $background);
+            $count = $this->layers()->count();
+            if ($count > 1) {
+                // The frames may be smaller than the image, and placed at an offset
+                static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COALESCELAYERS);
+                // Let's keep the changes made to the single layers
+                $this->layers()->merge();
+                $index = $this->gmagick->getimageindex();
+                $this->gmagick = $this->gmagick->coalesceimages();
+                $this->layers = null;
+                for ($offset = 0; $offset < $count; $offset++) {
+                    $this->gmagick->setimageindex($offset);
+                    $this->rotateFrame($angle, $background);
+                }
+                $this->gmagick->setimageindex($index);
             } else {
-                $pixel = $this->getColor($background);
-
-                $this->gmagick->rotateimage($pixel, $angle);
-
-                unset($pixel);
+                $this->rotateFrame($angle, $background);
             }
         } catch (\GmagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Rotate the current frame.
+     *
+     * @param int $angle
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function rotateFrame($angle, ColorInterface $background)
+    {
+        if ($this->palette->name() === PaletteInterface::PALETTE_CMYK) {
+            $this->rotateCMYK($angle, $background);
+        } else {
+            $pixel = $this->getColor($background);
+
+            $this->gmagick->rotateimage($pixel, $angle);
+
+            unset($pixel);
+        }
+        // GraphicsMagick may leave a page offset (for example when rotating by 90 degrees)
+        $this->gmagick->setimagepage(0, 0, 0, 0);
     }
 
     /**
