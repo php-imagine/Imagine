@@ -2,6 +2,7 @@
 /docs export-ignore
 /src/resources/Adobe/Profile[[:space:]]Information.md export-ignore
 /src/resources/format-samples/README.md export-ignore
+/src/resources/imagine/README.md export-ignore
 /tests export-ignore
 /phpunit.xml.dist export-ignore
 /MAINTAINERS.md export-ignore
