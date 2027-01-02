@@ -404,7 +404,13 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            if ($background instanceof CMYKColor && $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+            if ($this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+                if (!$background instanceof CMYKColor) {
+                    if (self::$cmykPalette === null) {
+                        self::$cmykPalette = new CMYK();
+                    }
+                    $background = self::$cmykPalette->color((string) $background);
+                }
                 // ImageMagick doesn't fill the new areas with the right CMYK color: let's keep them transparent, and put the color behind them
                 $this->imagick->setImageMatte(true);
                 $this->imagick->rotateimage(new \ImagickPixel('transparent'), $angle);
