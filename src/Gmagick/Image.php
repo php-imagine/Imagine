@@ -171,7 +171,9 @@ final class Image extends AbstractImage implements InfoProvider
     public function flipHorizontally()
     {
         try {
-            $this->gmagick->flopimage();
+            $this->applyToEveryFrame(function () {
+                $this->gmagick->flopimage();
+            });
         } catch (\GmagickException $e) {
             throw new RuntimeException('Horizontal flip operation failed', $e->getCode(), $e);
         }
@@ -187,7 +189,9 @@ final class Image extends AbstractImage implements InfoProvider
     public function flipVertically()
     {
         try {
-            $this->gmagick->flipimage();
+            $this->applyToEveryFrame(function () {
+                $this->gmagick->flipimage();
+            });
         } catch (\GmagickException $e) {
             throw new RuntimeException('Vertical flip operation failed', $e->getCode(), $e);
         }

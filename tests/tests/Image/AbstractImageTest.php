@@ -400,7 +400,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $result = [];
         // The frames of these images are smaller than the image, and they are placed at an offset (anima3.gif has transparent areas, anima2.gif is opaque)
         foreach (['anima3.gif', 'anima2.gif'] as $file) {
-            foreach (['crop', 'resize', 'rotate 90', 'rotate 45'] as $operation) {
+            foreach (['crop', 'resize', 'rotate 90', 'rotate 45', 'flip horizontally', 'flip vertically'] as $operation) {
                 $result[] = [$operation, $file];
             }
         }
@@ -429,8 +429,12 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
                     return $image->resize(new Box(150, 100));
                 case 'rotate 90':
                     return $image->rotate(90, (new RGB())->color('f00'));
-                default:
+                case 'rotate 45':
                     return $image->rotate(45, (new RGB())->color('f00'));
+                case 'flip horizontally':
+                    return $image->flipHorizontally();
+                default:
+                    return $image->flipVertically();
             }
         };
         $file = IMAGINE_TEST_FIXTURESFOLDER . '/' . $file;
@@ -462,7 +466,23 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
-    public function testRotateKeepsTheChangesToTheFrames()
+    public static function provideOperationsOnFrames()
+    {
+        return [
+            ['crop', new Box(10, 6)],
+            ['resize', new Box(10, 5)],
+            ['rotate', new Box(10, 20)],
+            ['flip horizontally', new Box(20, 10)],
+            ['flip vertically', new Box(20, 10)],
+        ];
+    }
+
+    /**
+     * @dataProvider provideOperationsOnFrames
+     *
+     * @param string $operation
+     */
+    public function testOperationsKeepTheChangesToTheFrames($operation, Box $expectedSize)
     {
         try {
             $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
@@ -476,13 +496,29 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $image->layers()->add($this->getImagine()->create($size, $palette->color('00f')));
         $image->layers()[1]->paste($this->getImagine()->create($size, $palette->color('ff0')), new Point(0, 0));
 
-        $image->rotate(90);
+        switch ($operation) {
+            case 'crop':
+                $image->crop(new Point(5, 2), new Box(10, 6));
+                break;
+            case 'resize':
+                $image->resize(new Box(10, 5));
+                break;
+            case 'rotate':
+                $image->rotate(90);
+                break;
+            case 'flip horizontally':
+                $image->flipHorizontally();
+                break;
+            default:
+                $image->flipVertically();
+                break;
+        }
 
         $this->assertCount(3, $image->layers());
         foreach (['#ff0000', '#ffff00', '#0000ff'] as $index => $expected) {
             $frame = $image->layers()[$index];
-            $this->assertEquals(new Box(10, 20), $frame->getSize(), "Size of frame {$index}");
-            $this->assertSame($expected, (string) $frame->getColorAt(new Point(5, 10)), "Color of frame {$index}");
+            $this->assertEquals($expectedSize, $frame->getSize(), "Size of frame {$index}");
+            $this->assertSame($expected, (string) $frame->getColorAt(new Point($expectedSize->getWidth() >> 1, $expectedSize->getHeight() >> 1)), "Color of frame {$index}");
         }
     }
 
