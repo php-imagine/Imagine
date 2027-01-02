@@ -100,11 +100,15 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function __clone()
     {
+        // At this point we still share the Gmagick instance and the layers with the original image
+        $this->mergeLayers();
+        $layersKey = $this->layers === null ? null : $this->layers->key();
+        $this->layers = null;
         parent::__clone();
         $this->gmagick = clone $this->gmagick;
         $this->palette = clone $this->palette;
-        if ($this->layers !== null) {
-            $this->layers = $this->createLayers($this->layers->key());
+        if ($layersKey !== null) {
+            $this->layers = $this->createLayers($layersKey);
         }
     }
 
@@ -126,6 +130,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function getGmagick()
     {
+        $this->detachLayers();
+
         return $this->gmagick;
     }
 
@@ -237,6 +243,8 @@ final class Image extends AbstractImage implements InfoProvider
         if (!$image instanceof self) {
             throw new InvalidArgumentException(sprintf('Gmagick\Image can only paste() Gmagick\Image instances, %s given', get_class($image)));
         }
+        $this->detachLayers();
+        $image->mergeLayers();
 
         $alpha = (int) round($alpha);
         if ($alpha < 0 || $alpha > 100) {
@@ -352,6 +360,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyToEveryFrame(callable $operation)
     {
+        $this->detachLayers();
         $count = $this->layers()->count();
         if ($count < 2) {
             $operation();
@@ -360,8 +369,6 @@ final class Image extends AbstractImage implements InfoProvider
         }
         // The frames may be smaller than the image, and placed at an offset
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COALESCELAYERS);
-        // Let's keep the changes made to the single layers
-        $this->layers()->merge();
         $index = $this->gmagick->getimageindex();
         $this->gmagick = $this->gmagick->coalesceimages();
         $this->layers = null;
@@ -1088,6 +1095,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function draw()
     {
+        $this->detachLayers();
+
         return $this->getClassFactory()->createDrawer(ClassFactoryInterface::HANDLE_GMAGICK, $this->gmagick);
     }
 
@@ -1098,6 +1107,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function effects()
     {
+        $this->detachLayers();
+
         return $this->getClassFactory()->createEffects(ClassFactoryInterface::HANDLE_GMAGICK, $this->gmagick);
     }
 
@@ -1108,6 +1119,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function getSize()
     {
+        $this->mergeLayers();
         try {
             $i = $this->gmagick->getimageindex();
             $this->gmagick->setimageindex(0); //rewind
@@ -1138,6 +1150,7 @@ final class Image extends AbstractImage implements InfoProvider
         if ($size != $maskSize) {
             throw new InvalidArgumentException(sprintf('The given mask doesn\'t match current image\'s size, current mask\'s dimensions are %s, while image\'s dimensions are %s', $maskSize, $size));
         }
+        $this->detachLayers();
 
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_NEGATEIMAGE);
 
@@ -1192,6 +1205,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function fill(FillInterface $fill)
     {
+        $this->detachLayers();
         $size = $this->getSize();
         $width = $size->getWidth();
         $height = $size->getHeight();
@@ -1291,6 +1305,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function histogram()
     {
+        $this->mergeLayers();
         try {
             $pixels = $this->gmagick->getimagehistogram();
         } catch (\GmagickException $e) {
@@ -1464,6 +1479,8 @@ final class Image extends AbstractImage implements InfoProvider
                 $this->gmagick->setimagecolorspace($colorspaceMapping[$palette->name()]);
             }
             $this->gmagick->setimageindex($index);
+            // The layers are bound to the palette
+            $this->layers = null;
 
             $this->setColorspace($palette);
         } catch (\GmagickException $e) {
@@ -1526,15 +1543,32 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
+     * Apply to the image the changes made to its single layers (which are copies of the frames).
+     * To be called before reading the image.
+     *
+     * @return void
+     */
+    private function mergeLayers()
+    {
+        if ($this->layers !== null) {
+            $index = $this->gmagick->getimageindex();
+            $this->layers->merge();
+            $this->gmagick->setimageindex($index);
+        }
+    }
+
+    /**
      * Apply to the image the changes made to its single layers, which won't be bound to the image anymore (their copies of the frames would otherwise replace the frames we are going to change).
+     * To be called before changing the image.
      *
      * @return void
      */
     private function detachLayers()
     {
         if ($this->layers !== null) {
-            $this->layers->merge();
-            $this->layers = null;
+            $index = $this->gmagick->getimageindex();
+            $this->layers->detach();
+            $this->gmagick->setimageindex($index);
         }
     }
 

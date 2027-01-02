@@ -587,6 +587,147 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         }
     }
 
+    public static function provideChangesToTheImage()
+    {
+        return [
+            ['negative'],
+            ['gamma'],
+            ['draw'],
+            ['fill'],
+            ['paste'],
+            ['applyMask'],
+            ['crop'],
+            ['resize'],
+            ['rotate'],
+            ['flip'],
+        ];
+    }
+
+    /**
+     * The layers may be copies of the frames: the ones that have already been read must not replace what's done to the image later.
+     *
+     * @dataProvider provideChangesToTheImage
+     *
+     * @param string $change
+     */
+    public function testChangesToTheImageAreKeptAfterReadingTheLayers($change)
+    {
+        $imagine = $this->getImagine();
+        $palette = new RGB();
+        $apply = static function (ImageInterface $image) use ($change, $imagine, $palette) {
+            switch ($change) {
+                case 'negative':
+                    $image->effects()->negative();
+                    break;
+                case 'gamma':
+                    $image->effects()->gamma(0.5);
+                    break;
+                case 'draw':
+                    $image->draw()->rectangle(new Point(2, 2), new Point(15, 15), $palette->color('00f'), true);
+                    break;
+                case 'fill':
+                    $image->fill(new Vertical(20, $palette->color('000'), $palette->color('fff')));
+                    break;
+                case 'paste':
+                    $image->paste($imagine->create(new Box(8, 8), $palette->color('ff0')), new Point(6, 6));
+                    break;
+                case 'applyMask':
+                    $image->applyMask($imagine->create(new Box(20, 16), $palette->color('fff')));
+                    break;
+                case 'crop':
+                    $image->crop(new Point(2, 2), new Box(10, 12));
+                    break;
+                case 'resize':
+                    $image->resize(new Box(10, 12));
+                    break;
+                case 'rotate':
+                    $image->rotate(90);
+                    break;
+                default:
+                    $image->flipHorizontally();
+                    break;
+            }
+
+            return $imagine->load($image->get('png'));
+        };
+        $create = static function () use ($imagine, $palette) {
+            return $imagine->create(new Box(20, 16), $palette->color('c81e1e'))->fill(new Horizontal(20, $palette->color('c81e1e'), $palette->color('1ec81e')));
+        };
+        $expected = $apply($create());
+        $image = $create();
+        foreach ($image->layers() as $layer) {
+            $this->assertSame('20x16 px', (string) $layer->getSize());
+        }
+
+        $actual = $apply($image);
+
+        $size = $expected->getSize();
+        $this->assertSame((string) $size, (string) $actual->getSize());
+        foreach ([new Point(1, 1), new Point($size->getWidth() >> 1, $size->getHeight() >> 1), new Point($size->getWidth() - 2, $size->getHeight() - 2)] as $point) {
+            $expectedColor = $expected->getColorAt($point);
+            $actualColor = $actual->getColorAt($point);
+            $this->assertSame($expectedColor->getAlpha(), $actualColor->getAlpha(), "Alpha at {$point}");
+            $this->assertSame((string) $expectedColor, (string) $actualColor, "Color at {$point}");
+        }
+    }
+
+    public function testChangesToTheLayersAreSeenByTheImage()
+    {
+        $palette = new RGB();
+        $point = new Point(5, 5);
+        $image = $this->getImagine()->create(new Box(10, 10), $palette->color('c81e1e'));
+
+        $layer = $image->layers()[0];
+        $layer->effects()->negative();
+
+        $this->assertSame('#37e1e1', (string) $image->getColorAt($point));
+        $this->assertSame('#37e1e1', (string) $image->copy()->getColorAt($point));
+        $histogram = $image->histogram();
+        $this->assertCount(1, $histogram);
+        $this->assertSame('#37e1e1', (string) $histogram[0]);
+    }
+
+    public function testChangesToTheLayersAreKeptWhenTheImageChanges()
+    {
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(20, 16), $palette->color('c81e1e'));
+
+        $layer = $image->layers()[0];
+        $layer->effects()->negative();
+        $image->crop(new Point(0, 0), new Box(10, 12));
+
+        $saved = $this->getImagine()->load($image->get('png'));
+        $this->assertSame('10x12 px', (string) $saved->getSize());
+        $this->assertSame('#37e1e1', (string) $saved->getColorAt(new Point(5, 5)));
+    }
+
+    public function testRemovingLayersAfterReadingThem()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_MULTIPLELAYERS);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new RGB();
+        $size = new Box(10, 10);
+        $image = $this->getImagine()->create($size, $palette->color('f00'));
+        $image->layers()->add($this->getImagine()->create($size, $palette->color('0f0')));
+        $image->layers()->add($this->getImagine()->create($size, $palette->color('00f')));
+        foreach ($image->layers() as $layer) {
+            $this->assertSame('10x10 px', (string) $layer->getSize());
+        }
+
+        $image->layers()->remove(1);
+
+        $this->assertCount(2, $image->layers());
+        $filename = $this->getTemporaryFilename('.tiff');
+        $image->save($filename, ['flatten' => false]);
+        $saved = $this->getImagine()->open($filename);
+        $this->assertCount(2, $saved->layers());
+        $this->assertSame('#ff0000', (string) $saved->layers()[0]->getColorAt(new Point(5, 5)));
+        $this->assertSame('#0000ff', (string) $saved->layers()[1]->getColorAt(new Point(5, 5)));
+    }
+
     public static function provideOperationsOnFrames()
     {
         return [

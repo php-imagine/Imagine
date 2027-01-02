@@ -53,6 +53,12 @@ Layers Iterations
         // ...
     }
 
+With the Imagick and Gmagick drivers, the layers you get are copies of the frames
+of the image. What you do to a layer is applied to the image as soon as the image
+is used (read, changed, copied or saved). When the image itself is changed, the
+layers you already have are not bound to it anymore: call ``layers()`` again to
+get the current ones.
+
 Layers Manipulation
 +++++++++++++++++++
 

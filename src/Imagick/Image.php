@@ -109,13 +109,17 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function __clone()
     {
+        // At this point we still share the Imagick instance and the layers with the original image
+        $this->mergeLayers();
+        $layersKey = $this->layers === null ? null : $this->layers->key();
+        $this->layers = null;
         parent::__clone();
         if ($this->imagick instanceof \Imagick) {
             $this->imagick = $this->cloneImagick();
         }
         $this->palette = clone $this->palette;
-        if ($this->layers !== null) {
-            $this->layers = $this->createLayers($this->layers->key());
+        if ($layersKey !== null) {
+            $this->layers = $this->createLayers($layersKey);
         }
     }
 
@@ -148,6 +152,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function getImagick()
     {
+        $this->detachLayers();
+
         return $this->imagick;
     }
 
@@ -321,13 +327,12 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function applyToEveryFrame(callable $operation)
     {
+        $this->detachLayers();
         if ($this->layers()->count() < 2) {
             $operation($this->imagick);
 
             return;
         }
-        // Let's keep the changes made to the single layers
-        $this->layers()->merge();
         // The frames may be smaller than the image, and placed at an offset
         $this->setImagick($this->imagick->coalesceImages());
         foreach ($this->imagick as $frame) {
@@ -409,6 +414,8 @@ final class Image extends AbstractImage implements InfoProvider
         if (!$image instanceof self) {
             throw new InvalidArgumentException(sprintf('Imagick\Image can only paste() Imagick\Image instances, %s given', get_class($image)));
         }
+        $this->detachLayers();
+        $image->mergeLayers();
 
         $alpha = (int) round($alpha);
         if ($alpha < 0 || $alpha > 100) {
@@ -757,6 +764,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function draw()
     {
+        $this->detachLayers();
+
         return $this->getClassFactory()->createDrawer(ClassFactoryInterface::HANDLE_IMAGICK, $this->imagick);
     }
 
@@ -767,6 +776,8 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function effects()
     {
+        $this->detachLayers();
+
         return $this->getClassFactory()->createEffects(ClassFactoryInterface::HANDLE_IMAGICK, $this->imagick);
     }
 
@@ -777,6 +788,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function getSize()
     {
+        $this->mergeLayers();
         try {
             $i = $this->imagick->getIteratorIndex();
             $this->imagick->rewind();
@@ -807,6 +819,7 @@ final class Image extends AbstractImage implements InfoProvider
         if ($size != $maskSize) {
             throw new InvalidArgumentException(sprintf('The given mask doesn\'t match current image\'s size, Current mask\'s dimensions are %s, while image\'s dimensions are %s', $maskSize, $size));
         }
+        $this->detachLayers();
 
         $mask = $mask->mask();
         $mask->imagick->negateImage(true);
@@ -860,6 +873,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function fill(FillInterface $fill)
     {
+        $this->detachLayers();
         try {
             if ($fill instanceof Linear && $this->canApplyFastLinear($fill)) {
                 $this->applyFastLinear($fill);
@@ -939,6 +953,7 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function histogram()
     {
+        $this->mergeLayers();
         try {
             $pixels = $this->imagick->getImageHistogram();
         } catch (\ImagickException $e) {
@@ -1063,6 +1078,8 @@ final class Image extends AbstractImage implements InfoProvider
                 $this->profileFrame($frame, $palette->profile());
             }
             $this->imagick->setIteratorIndex($originalImageIndex);
+            // The layers are bound to the palette
+            $this->layers = null;
             $this->setColorspace($palette);
         } catch (\ImagickException $e) {
             throw new RuntimeException('Failed to set colorspace', $e->getCode(), $e);
@@ -1117,15 +1134,32 @@ final class Image extends AbstractImage implements InfoProvider
     }
 
     /**
+     * Apply to the image the changes made to its single layers (which are copies of the frames).
+     * To be called before reading the image.
+     *
+     * @return void
+     */
+    private function mergeLayers()
+    {
+        if ($this->layers !== null) {
+            $index = $this->imagick->getIteratorIndex();
+            $this->layers->merge();
+            $this->imagick->setIteratorIndex($index);
+        }
+    }
+
+    /**
      * Apply to the image the changes made to its single layers, which won't be bound to the image anymore (their copies of the frames would otherwise replace the frames we are going to change).
+     * To be called before changing the image.
      *
      * @return void
      */
     private function detachLayers()
     {
         if ($this->layers !== null) {
-            $this->layers->merge();
-            $this->layers = null;
+            $index = $this->imagick->getIteratorIndex();
+            $this->layers->detach();
+            $this->imagick->setIteratorIndex($index);
         }
     }
 

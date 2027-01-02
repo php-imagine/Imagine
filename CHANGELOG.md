@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix losing the changes made to an image after reading its layers with the Imagick and Gmagick drivers: the layers are copies of the frames, and when saving they replaced the frames even if the image had been changed in the meantime (for example, a `resize()` after a `foreach` on `layers()` was not saved). The changes made to the layers are now applied as soon as the image is used, and the layers read before changing the image are no longer bound to it. Removing a layer after reading the layers no longer makes saving fail (#1024, @mlocati)
 - Fix `strip()` and `profile()` on images with more than one frame with the Imagick and Gmagick drivers: they worked only on one frame, so the other ones kept their metadata and their color profile (#1023, @mlocati)
 - Fix `usePalette()` on images with more than one frame with the Imagick and Gmagick drivers: only one frame was converted, and the frames returned by `layers()` could still use the previous palette (#1022, @mlocati)
 - `flipHorizontally()` and `flipVertically()` now flip every frame of the images with more than one frame (for example the animated GIF files) with the Imagick and Gmagick drivers: only one frame was flipped. With the Imagick driver, `crop()` and `resize()` now keep the changes previously made to the single frames (#1021, @mlocati)
