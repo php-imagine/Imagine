@@ -29,6 +29,7 @@ use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\Color\CMYK as CMYKColor;
 use Imagine\Image\Palette\Color\ColorInterface;
 use Imagine\Image\Palette\PaletteInterface;
+use Imagine\Image\Palette\RGB;
 use Imagine\Image\Point;
 use Imagine\Image\PointInterface;
 use Imagine\Image\ProfileInterface;
@@ -65,6 +66,11 @@ final class Image extends AbstractImage implements InfoProvider
         PaletteInterface::PALETTE_RGB => \Imagick::COLORSPACE_RGB,
         PaletteInterface::PALETTE_GRAYSCALE => \Imagick::COLORSPACE_GRAY,
     ];
+
+    /**
+     * @var \Imagine\Image\Palette\RGB|null
+     */
+    private static $rgbPalette = null;
 
     /**
      * Constructs a new Image instance.
@@ -745,12 +751,17 @@ final class Image extends AbstractImage implements InfoProvider
                 $this->applyFastLinear($fill);
             } else {
                 $iterator = $this->imagick->getPixelIterator();
+                $isCMYK = $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK;
 
                 foreach ($iterator as $y => $pixels) {
                     foreach ($pixels as $x => $pixel) {
                         $color = $fill->getColor(new Point($x, $y));
+                        $string = (string) $color;
+                        if (!$isCMYK && $string[0] !== '#') {
+                            $string = self::getRGBString($color);
+                        }
 
-                        $pixel->setColor((string) $color);
+                        $pixel->setColor($string);
                         $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
                     }
 
@@ -1384,10 +1395,40 @@ final class Image extends AbstractImage implements InfoProvider
      */
     private function getColor(ColorInterface $color)
     {
-        $pixel = new \ImagickPixel((string) $color);
+        $pixel = new \ImagickPixel($this->getColorString($color));
         $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
 
         return $pixel;
+    }
+
+    /**
+     * Get the representation of a color to be used on the current frame.
+     *
+     * @return string
+     */
+    private function getColorString(ColorInterface $color)
+    {
+        return $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK ? (string) $color : self::getRGBString($color);
+    }
+
+    /**
+     * Get the #rrggbb representation of a color (some ImageMagick versions turn the CMYK colors used on other images into wrong colors).
+     *
+     * @internal
+     *
+     * @return string
+     */
+    public static function getRGBString(ColorInterface $color)
+    {
+        $string = (string) $color;
+        if ($string[0] !== '#') {
+            if (self::$rgbPalette === null) {
+                self::$rgbPalette = new RGB();
+            }
+            $string = (string) self::$rgbPalette->color($string);
+        }
+
+        return $string;
     }
 
     /**
@@ -1423,9 +1464,9 @@ final class Image extends AbstractImage implements InfoProvider
         $last = $fill->getColor($isHorizontal ? new Point($span - 1, 0) : new Point(0, $span - 1));
         if ($span < $available) {
             // The pixels after the gradient have the end color
-            $this->compositePseudoImage($size->getWidth(), $size->getHeight(), sprintf('xc:%s', (string) $fill->getEnd()));
+            $this->compositePseudoImage($size->getWidth(), $size->getHeight(), sprintf('xc:%s', $this->getColorString($fill->getEnd())));
         }
-        $gradient = sprintf('gradient:%s-%s', (string) $fill->getStart(), (string) $last);
+        $gradient = sprintf('gradient:%s-%s', $this->getColorString($fill->getStart()), $this->getColorString($last));
         if ($isHorizontal) {
             // The gradient goes from top to bottom: rotate it counterclockwise, so that it starts from the left
             $this->compositePseudoImage($size->getHeight(), $span, $gradient, -90);

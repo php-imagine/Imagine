@@ -483,7 +483,7 @@ final class Drawer implements DrawerInterface, InfoProvider
             return;
         }
         // Some ImageMagick versions ignore the alpha of the fill color
-        $draw->setFillColor(new \ImagickPixel((string) $color));
+        $draw->setFillColor(new \ImagickPixel($this->getColorString($color)));
         if (!$color->isOpaque()) {
             $draw->setFillOpacity($color->getAlpha() / 100);
         }
@@ -500,10 +500,18 @@ final class Drawer implements DrawerInterface, InfoProvider
             return;
         }
         // Some ImageMagick versions ignore the alpha of the stroke color
-        $draw->setStrokeColor(new \ImagickPixel((string) $color));
+        $draw->setStrokeColor(new \ImagickPixel($this->getColorString($color)));
         if (!$color->isOpaque()) {
             $draw->setStrokeOpacity($color->getAlpha() / 100);
         }
+    }
+
+    /**
+     * @return string
+     */
+    private function getColorString(ColorInterface $color)
+    {
+        return $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK ? (string) $color : Image::getRGBString($color);
     }
 
     /**
