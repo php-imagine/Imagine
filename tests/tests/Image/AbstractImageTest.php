@@ -1317,6 +1317,33 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertEquals(10, $actualColor->getAlpha());
     }
 
+    public static function provideGrayLevelsOfTransparentPixels()
+    {
+        return [[3], [54], [128], [192], [246]];
+    }
+
+    /**
+     * @dataProvider provideGrayLevelsOfTransparentPixels
+     *
+     * @param int $gray
+     */
+    public function testTransparentGrayPixelsAreSavedInPNG($gray)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature(Info::FEATURE_TRANSPARENCY);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(3, 1), $palette->color([$gray, $gray, $gray], 0));
+        $image->draw()->dot(new Point(0, 0), $palette->color([$gray - 1, $gray - 1, $gray - 1]));
+
+        $reloaded = $this->getImagine()->load($image->get('png'));
+
+        $this->assertSame(100, $reloaded->getColorAt(new Point(0, 0))->getAlpha());
+        $this->assertSame(0, $reloaded->getColorAt(new Point(1, 0))->getAlpha());
+    }
+
     /**
      * @dataProvider imageAlphaLoadedProvider
      *
