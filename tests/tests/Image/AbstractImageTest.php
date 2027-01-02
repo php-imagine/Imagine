@@ -1337,6 +1337,82 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertCount(1, $image->histogram());
     }
 
+    public function testFillGrayscaleImagesWithColors()
+    {
+        $image = $this->createGrayscaleImage(11, 2, '808080');
+        $fill = new class() implements FillInterface {
+            public function getColor(PointInterface $position)
+            {
+                return (new RGB())->color('f00');
+            }
+        };
+
+        $image->fill($fill);
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $this->assertSame('#4c4c4c', (string) $reloaded->getColorAt(new Point(0, 0)));
+        $this->assertSame('#4c4c4c', (string) $reloaded->getColorAt(new Point(10, 1)));
+    }
+
+    public function testFillGrayscaleImagesWithColorGradient()
+    {
+        $palette = new RGB();
+        $image = $this->createGrayscaleImage(11, 2, '808080');
+
+        $image->fill(new Horizontal(10, $palette->color('000'), $palette->color('f00')));
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $this->assertSame('#000000', (string) $reloaded->getColorAt(new Point(0, 0)));
+        $this->assertSame('#4c4c4c', (string) $reloaded->getColorAt(new Point(10, 1)));
+    }
+
+    public function testRotateGrayscaleImagesWithColorBackground()
+    {
+        $image = $this->createGrayscaleImage(20, 20, '808080');
+
+        $image->rotate(45, (new RGB())->color('f00'));
+        $reloaded = $this->reloadGrayscaleImage($image);
+
+        $this->assertSame('#4c4c4c', (string) $reloaded->getColorAt(new Point(0, 0)));
+        $size = $reloaded->getSize();
+        $this->assertSame('#808080', (string) $reloaded->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+    }
+
+    /**
+     * @param int $width
+     * @param int $height
+     * @param string $gray
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function createGrayscaleImage($width, $height, $gray)
+    {
+        $palette = new Grayscale();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($palette);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+
+        return $this->getImagine()->create(new Box($width, $height), $palette->color($gray));
+    }
+
+    /**
+     * Reload an image with a grayscale palette, because getColorAt() reads only one of its channels.
+     *
+     * @return \Imagine\Image\ImageInterface
+     */
+    private function reloadGrayscaleImage(ImageInterface $image)
+    {
+        $reloaded = $this->getImagine()->load($image->get('png'));
+        // The other drivers reload it with an RGB palette, so that every channel is checked
+        if ($this->getDriverInfo()->hasFeature(Info::FEATURE_DETECTGRAYCOLORSPACE)) {
+            $this->assertSame(PaletteInterface::PALETTE_GRAYSCALE, $reloaded->palette()->name());
+        }
+
+        return $reloaded;
+    }
+
     /**
      * @return \Imagine\Image\Palette\CMYK
      */

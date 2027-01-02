@@ -466,7 +466,7 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function getColor(ColorInterface $color)
     {
-        $pixel = new \ImagickPixel((string) $color);
+        $pixel = new \ImagickPixel($this->getColorString($color));
         $pixel->setColorValue(\Imagick::COLOR_ALPHA, ($color->getAlpha() ?? 100) / 100);
 
         return $pixel;
@@ -511,6 +511,11 @@ final class Drawer implements DrawerInterface, InfoProvider
      */
     private function getColorString(ColorInterface $color)
     {
+        // The Image class sets this colorspace from the palette (the one of the frames may still be RGB)
+        if ($this->imagick->getColorspace() === \Imagick::COLORSPACE_GRAY) {
+            return (string) Image::getGrayColor($color);
+        }
+
         return $this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK ? (string) $color : Image::getRGBString($color);
     }
 
