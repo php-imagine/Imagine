@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix the duration of the animations after `crop()`, `resize()` and `rotate()` with the Imagick driver: recent ImageMagick versions drop the frames that are identical to the previous one, and their delay was lost (#1018, @mlocati)
 - `rotate()` now rotates every frame of the images with more than one frame (for example the animated GIF files) with the Imagick and Gmagick drivers: only one frame was rotated. To rotate a single frame, call `rotate()` on it (`$image->layers()[$index]->rotate(...)`) (#1017, @mlocati)
 - Fix `rotate()` of CMYK images with the Imagick driver when the background is not a CMYK color: the new areas had a wrong color (#1016, @mlocati)
 - Fix `fill()` on CMYK images with the Imagick driver: the colors were wrong, except when using horizontal and vertical gradients with ImageMagick 7 (#1015, @mlocati)

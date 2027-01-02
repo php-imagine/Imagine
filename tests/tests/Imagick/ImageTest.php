@@ -299,6 +299,62 @@ class ImageTest extends AbstractImageTest
         $this->assertSame(bin2hex('NETSCAPE2.0' . "\x03\x01\x02\x00\x00"), bin2hex(substr($data, (int) strpos($data, 'NETSCAPE2.0'), 16)));
     }
 
+    public static function provideOperationsOnEveryFrame()
+    {
+        return [
+            ['crop'],
+            ['resize'],
+            ['rotate'],
+        ];
+    }
+
+    /**
+     * ImageMagick may drop the frames that are identical to the previous one.
+     *
+     * @dataProvider provideOperationsOnEveryFrame
+     *
+     * @param string $operation
+     */
+    public function testRepeatedFramesKeepTheirDelay($operation)
+    {
+        // Some frames of this animation are identical to the previous one
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/cat.gif');
+        $this->assertSame(62, $this->getAnimationDuration($image->getImagick()));
+
+        switch ($operation) {
+            case 'crop':
+                $image->crop(new Point(10, 10), new Box(100, 100));
+                break;
+            case 'resize':
+                $image->resize(new Box(104, 95));
+                break;
+            case 'rotate':
+                $image->rotate(90);
+                break;
+        }
+
+        $this->assertSame(62, $this->getAnimationDuration($image->getImagick()));
+        $filename = $this->getTemporaryFilename('.gif');
+        $image->save($filename, ['animated' => true]);
+        $imagick = new \Imagick($filename);
+        $duration = $this->getAnimationDuration($imagick);
+        $imagick->clear();
+        $this->assertSame(62, $duration);
+    }
+
+    /**
+     * @return int
+     */
+    private function getAnimationDuration(\Imagick $imagick)
+    {
+        $result = 0;
+        foreach ($imagick as $frame) {
+            $result += $frame->getImageDelay();
+        }
+
+        return $result;
+    }
+
     public function testOptimize()
     {
         $imagine = $this->getImagine();

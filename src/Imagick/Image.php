@@ -179,7 +179,15 @@ final class Image extends AbstractImage implements InfoProvider
         // deconstructImages() doesn't consider that the canvas may be cleared before the next frame:
         // it would remove from that frame the parts that don't change
         if (!$this->isCanvasCleared($imagick)) {
-            return $imagick->deconstructImages();
+            $deconstructed = $imagick->deconstructImages();
+            if ($deconstructed->getNumberImages() === $imagick->getNumberImages() || $this->restoreDelayOfRepeatedFrames($imagick, $deconstructed)) {
+                return $deconstructed;
+            }
+            $deconstructed->clear();
+            $deconstructed->destroy();
+            $imagick->setIteratorIndex(0);
+
+            return $imagick;
         }
         // Complete frames don't need what the previous ones left on the canvas
         foreach ($imagick as $frame) {
@@ -188,6 +196,56 @@ final class Image extends AbstractImage implements InfoProvider
         $imagick->setIteratorIndex(0);
 
         return $imagick;
+    }
+
+    /**
+     * ImageMagick may drop the frames identical to the previous one when deconstructing, without keeping their delay: add it to the frames that stay on screen.
+     *
+     * @param \Imagick $frames the frames before deconstructing them
+     *
+     * @throws \ImagickException
+     *
+     * @return bool FALSE if we can't tell which frames have been dropped
+     */
+    private function restoreDelayOfRepeatedFrames(\Imagick $frames, \Imagick $deconstructed)
+    {
+        $numFrames = $frames->getNumberImages();
+        $frames->setIteratorIndex(0);
+        $previous = $frames->getImage();
+        // For every frame that's still there: the delay of the dropped frames that followed it
+        $extraDelays = [0];
+        for ($index = 1; $index < $numFrames; $index++) {
+            $frames->setIteratorIndex($index);
+            $pair = $previous;
+            $previous = $frames->getImage();
+            $pair->addImage($previous);
+            // Let's ask ImageMagick itself, so that we are sure to use its same criteria
+            $deconstructedPair = $pair->deconstructImages();
+            if ($deconstructedPair->getNumberImages() === 1) {
+                $extraDelays[count($extraDelays) - 1] += $frames->getImageDelay();
+            } else {
+                $extraDelays[] = 0;
+            }
+            $deconstructedPair->clear();
+            $deconstructedPair->destroy();
+            $pair->clear();
+            $pair->destroy();
+        }
+        $previous->clear();
+        $previous->destroy();
+        if (count($extraDelays) !== $deconstructed->getNumberImages()) {
+            return false;
+        }
+        $originalIndex = $deconstructed->getIteratorIndex();
+        foreach ($extraDelays as $index => $extraDelay) {
+            if ($extraDelay !== 0) {
+                $deconstructed->setIteratorIndex($index);
+                $deconstructed->setImageDelay($deconstructed->getImageDelay() + $extraDelay);
+            }
+        }
+        $deconstructed->setIteratorIndex($originalIndex);
+
+        return true;
     }
 
     /**
