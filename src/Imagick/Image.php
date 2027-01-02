@@ -296,27 +296,44 @@ final class Image extends AbstractImage implements InfoProvider
             throw new OutOfBoundsException('Crop coordinates must start at minimum 0, 0 position from top left corner, crop height and width must be positive integers and must not exceed the current image borders');
         }
         try {
-            if ($this->layers()->count() > 1) {
-                // Crop each layer separately
-                $this->setImagick($this->imagick->coalesceImages());
-                foreach ($this->imagick as $frame) {
-                    $frame->cropImage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
-                    // Reset canvas for gif format
-                    $frame->setImagePage(0, 0, 0, 0);
-                }
-                $this->setImagick($this->deconstructFrames($this->imagick));
-            } else {
+            $this->applyToEveryFrame(static function (\Imagick $frame) use ($start, $size) {
                 // ImageMagick crops relative to the page: an image with a page offset would be cropped at the wrong position
-                $this->imagick->setImagePage(0, 0, 0, 0);
-                $this->imagick->cropImage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
+                $frame->setImagePage(0, 0, 0, 0);
+                $frame->cropImage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
                 // Reset canvas for gif format
-                $this->imagick->setImagePage(0, 0, 0, 0);
-            }
+                $frame->setImagePage(0, 0, 0, 0);
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Crop operation failed', $e->getCode(), $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Apply an operation to the image, or to each one of its frames if it has more than one.
+     *
+     * @param callable(\Imagick): void $operation
+     *
+     * @throws \ImagickException
+     *
+     * @return void
+     */
+    private function applyToEveryFrame(callable $operation)
+    {
+        if ($this->layers()->count() < 2) {
+            $operation($this->imagick);
+
+            return;
+        }
+        // Let's keep the changes made to the single layers
+        $this->layers()->merge();
+        // The frames may be smaller than the image, and placed at an offset
+        $this->setImagick($this->imagick->coalesceImages());
+        foreach ($this->imagick as $frame) {
+            $operation($frame);
+        }
+        $this->setImagick($this->deconstructFrames($this->imagick));
     }
 
     /**
@@ -327,7 +344,9 @@ final class Image extends AbstractImage implements InfoProvider
     public function flipHorizontally()
     {
         try {
-            $this->imagick->flopImage();
+            $this->applyToEveryFrame(static function (\Imagick $frame) {
+                $frame->flopImage();
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Horizontal Flip operation failed', $e->getCode(), $e);
         }
@@ -343,7 +362,9 @@ final class Image extends AbstractImage implements InfoProvider
     public function flipVertically()
     {
         try {
-            $this->imagick->flipImage();
+            $this->applyToEveryFrame(static function (\Imagick $frame) {
+                $frame->flipImage();
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Vertical flip operation failed', $e->getCode(), $e);
         }
@@ -433,16 +454,11 @@ final class Image extends AbstractImage implements InfoProvider
      */
     public function resize(BoxInterface $size, $filter = ImageInterface::FILTER_UNDEFINED)
     {
+        $imagickFilter = $this->getFilter($filter);
         try {
-            if ($this->layers()->count() > 1) {
-                $this->setImagick($this->imagick->coalesceImages());
-                foreach ($this->imagick as $frame) {
-                    $frame->resizeImage($size->getWidth(), $size->getHeight(), $this->getFilter($filter), 1);
-                }
-                $this->setImagick($this->deconstructFrames($this->imagick));
-            } else {
-                $this->imagick->resizeImage($size->getWidth(), $size->getHeight(), $this->getFilter($filter), 1);
-            }
+            $this->applyToEveryFrame(static function (\Imagick $frame) use ($size, $imagickFilter) {
+                $frame->resizeImage($size->getWidth(), $size->getHeight(), $imagickFilter, 1);
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Resize operation failed', $e->getCode(), $e);
         }
@@ -462,17 +478,9 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            if ($this->layers()->count() > 1) {
-                // Let's keep the changes made to the single layers
-                $this->layers()->merge();
-                $this->setImagick($this->imagick->coalesceImages());
-                foreach ($this->imagick as $frame) {
-                    $this->rotateFrame($frame, $angle, $background);
-                }
-                $this->setImagick($this->deconstructFrames($this->imagick));
-            } else {
-                $this->rotateFrame($this->imagick, $angle, $background);
-            }
+            $this->applyToEveryFrame(function (\Imagick $frame) use ($angle, $background) {
+                $this->rotateFrame($frame, $angle, $background);
+            });
         } catch (\ImagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }
