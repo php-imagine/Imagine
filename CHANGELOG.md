@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- The Gmagick driver now reduces the frames of the opaque animations to the area that changes, after `crop()`, `resize()` and `rotate()`: the saved files are smaller. The frames that are identical to the previous one are removed, and the previous one is shown for a longer time (#1020, @mlocati)
 - `crop()` and `resize()` now work on every frame of the images with more than one frame (for example the animated GIF files) with the Gmagick driver too: only one frame was cropped or resized. The Gmagick driver also resets the page offset of the cropped images: files like GIF and PNG stored the position of the cropped area (#1019, @mlocati)
 - Fix the duration of the animations after `crop()`, `resize()` and `rotate()` with the Imagick driver: recent ImageMagick versions drop the frames that are identical to the previous one, and their delay was lost (#1018, @mlocati)
 - `rotate()` now rotates every frame of the images with more than one frame (for example the animated GIF files) with the Imagick and Gmagick drivers: only one frame was rotated. To rotate a single frame, call `rotate()` on it (`$image->layers()[$index]->rotate(...)`) (#1017, @mlocati)

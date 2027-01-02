@@ -260,6 +260,79 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
 
+    public static function provideOperationsOnEveryFrame()
+    {
+        return [
+            ['crop'],
+            ['resize'],
+            ['rotate'],
+        ];
+    }
+
+    /**
+     * GraphicsMagick can't deconstruct the frames that are identical to the previous one: we remove them.
+     *
+     * @dataProvider provideOperationsOnEveryFrame
+     *
+     * @param string $operation
+     */
+    public function testRepeatedFramesKeepTheirDelay($operation)
+    {
+        // Some frames of this animation are identical to the previous one
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/cat.gif');
+        $this->assertCount(31, $image->layers());
+        $this->assertSame(62, $this->getAnimationDuration($image->getGmagick()));
+
+        switch ($operation) {
+            case 'crop':
+                $image->crop(new Point(10, 10), new Box(100, 100));
+                break;
+            case 'resize':
+                $image->resize(new Box(104, 95));
+                break;
+            case 'rotate':
+                $image->rotate(90);
+                break;
+        }
+
+        $this->assertLessThan(31, count($image->layers()));
+        $this->assertSame(62, $this->getAnimationDuration($image->getGmagick()));
+        $filename = $this->getTemporaryFilename('.gif');
+        $image->save($filename, ['animated' => true]);
+        $gmagick = new \Gmagick($filename);
+        $duration = $this->getAnimationDuration($gmagick);
+        $gmagick->destroy();
+        $this->assertSame(62, $duration);
+    }
+
+    /**
+     * @return int
+     */
+    private function getAnimationDuration(\Gmagick $gmagick)
+    {
+        $result = 0;
+        for ($index = 0, $count = $gmagick->getnumberimages(); $index < $count; $index++) {
+            $gmagick->setimageindex($index);
+            $result += $gmagick->getimagedelay();
+        }
+
+        return $result;
+    }
+
+    /**
+     * GraphicsMagick doesn't consider the transparency when it compares the frames.
+     */
+    public function testOnlyOpaqueFramesAreReducedToTheChangedArea()
+    {
+        foreach (['anima2.gif' => true, 'anima3.gif' => false] as $file => $reduced) {
+            $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/' . $file);
+            $image->resize(new Box(150, 100));
+            $gmagick = $image->getGmagick();
+            $gmagick->setimageindex(1);
+            $this->assertSame($reduced, $gmagick->getimagewidth() < 150, $file);
+        }
+    }
+
     public function testCropResetsThePageOffset()
     {
         $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');

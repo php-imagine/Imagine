@@ -395,22 +395,26 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('cmyk(50%, 0%, 0%, 30%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
-    public static function provideOperationsOnEveryFrame()
+    public static function provideOperationsOnAnimations()
     {
-        return [
-            ['crop'],
-            ['resize'],
-            ['rotate 90'],
-            ['rotate 45'],
-        ];
+        $result = [];
+        // The frames of these images are smaller than the image, and they are placed at an offset (anima3.gif has transparent areas, anima2.gif is opaque)
+        foreach (['anima3.gif', 'anima2.gif'] as $file) {
+            foreach (['crop', 'resize', 'rotate 90', 'rotate 45'] as $operation) {
+                $result[] = [$operation, $file];
+            }
+        }
+
+        return $result;
     }
 
     /**
-     * @dataProvider provideOperationsOnEveryFrame
+     * @dataProvider provideOperationsOnAnimations
      *
      * @param string $operation
+     * @param string $file
      */
-    public function testOperationsAreAppliedToEveryFrame($operation)
+    public function testOperationsAreAppliedToEveryFrame($operation, $file)
     {
         try {
             $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
@@ -420,7 +424,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $apply = static function (ImageInterface $image) use ($operation) {
             switch ($operation) {
                 case 'crop':
-                    return $image->crop(new Point(30, 20), new Box(120, 90));
+                    return $image->crop(new Point(150, 100), new Box(140, 95));
                 case 'resize':
                     return $image->resize(new Box(150, 100));
                 case 'rotate 90':
@@ -429,8 +433,7 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
                     return $image->rotate(45, (new RGB())->color('f00'));
             }
         };
-        // The frames of this image are smaller than the image, and they are placed at an offset
-        $file = IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif';
+        $file = IMAGINE_TEST_FIXTURESFOLDER . '/' . $file;
         $expected = [];
         $image = $this->getImagine()->open($file);
         $image->layers()->coalesce();

@@ -359,7 +359,62 @@ final class Image extends AbstractImage implements InfoProvider
             $this->gmagick->setimageindex($offset);
             $operation();
         }
-        $this->gmagick->setimageindex($index);
+        $this->deconstructFrames();
+        $this->gmagick->setimageindex(min($index, $this->gmagick->getnumberimages() - 1));
+    }
+
+    /**
+     * Reduce the frames of a coalesced animation to the area that changes from the previous frame, if it's possible.
+     *
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function deconstructFrames()
+    {
+        // GraphicsMagick compares only the colors of the frames: it would miss the changes of the transparency (and of the black of CMYK images, which it keeps in the same channel)
+        if ($this->palette->name() === PaletteInterface::PALETTE_CMYK || !method_exists($this->gmagick, 'getimagechannelextrema') || !$this->isOpaque($this->gmagick)) {
+            // Complete frames don't need what the previous ones left on the canvas
+            for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count; $offset++) {
+                $this->gmagick->setimageindex($offset);
+                $this->gmagick->setimagedispose(\Gmagick::DISPOSE_BACKGROUND);
+            }
+
+            return;
+        }
+        // GraphicsMagick can't deconstruct a frame identical to the previous one: let's show the previous one for a longer time
+        $previousSignature = null;
+        for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count;) {
+            $this->gmagick->setimageindex($offset);
+            $signature = $this->gmagick->getimagesignature();
+            if ($signature !== $previousSignature) {
+                $previousSignature = $signature;
+                $offset++;
+                continue;
+            }
+            $delay = $this->gmagick->getimagedelay();
+            $this->gmagick->removeimage();
+            $count--;
+            $this->gmagick->setimageindex($offset - 1);
+            $this->gmagick->setimagedelay($this->gmagick->getimagedelay() + $delay);
+        }
+        if ($count < 2) {
+            return;
+        }
+        try {
+            $deconstructed = $this->gmagick->deconstructimages();
+        } catch (\GmagickException $x) {
+            return;
+        }
+        if ($deconstructed->getnumberimages() !== $count) {
+            return;
+        }
+        for ($offset = 0; $offset < $count; $offset++) {
+            $deconstructed->setimageindex($offset);
+            // The opaque frames are drawn over what the previous ones left on the canvas
+            $deconstructed->setimagedispose(\Gmagick::DISPOSE_NONE);
+        }
+        $this->gmagick = $deconstructed;
     }
 
     /**
