@@ -73,6 +73,11 @@ final class Image extends AbstractImage implements InfoProvider
     private static $rgbPalette = null;
 
     /**
+     * @var bool|null
+     */
+    private static $writesWrongPNGTransparency = null;
+
+    /**
      * Constructs a new Image instance.
      */
     public function __construct(\Imagick $imagick, PaletteInterface $palette, MetadataBag $metadata)
@@ -440,7 +445,7 @@ final class Image extends AbstractImage implements InfoProvider
                 $imagick->writeImages($path, true);
             });
             $this->prepareOutput($options, $path);
-            $this->writeApplyingAlphaChannelOption($options, $writer);
+            $this->writeApplyingAlphaChannelOption($options, $path, $writer);
             // A copy of the image has been written: save() without a path must still use the last path
             $this->imagick->setImageFilename($path);
             // The loops stored by the library depend on its version (nothing is done if the output is not a GIF)
@@ -518,7 +523,7 @@ final class Image extends AbstractImage implements InfoProvider
             });
             $this->prepareOutput($options);
 
-            $data = $this->writeApplyingAlphaChannelOption($options, $writer);
+            $data = $this->writeApplyingAlphaChannelOption($options, null, $writer);
             // ImageMagick doesn't report an error when it lacks the encoder of some formats (like HEIC on Windows): it returns NULL
             if (!is_string($data) || $data === '') {
                 throw new RuntimeException(sprintf('Get operation failed: no data has been created for the "%s" format', $format));
@@ -1300,6 +1305,7 @@ final class Image extends AbstractImage implements InfoProvider
      * Writes the image, applying the alpha_channel option.
      *
      * @param SaveOptions $options
+     * @param string|null $path
      * @param callable $writer receives the \Imagick instance to be written; its result is returned
      *
      * @throws \Imagine\Exception\InvalidArgumentException
@@ -1308,7 +1314,7 @@ final class Image extends AbstractImage implements InfoProvider
      *
      * @return mixed
      */
-    private function writeApplyingAlphaChannelOption(array $options, $writer)
+    private function writeApplyingAlphaChannelOption(array $options, $path, $writer)
     {
         /** @var array<string, \Imagick::IMGTYPE_*> $typesWithoutAlpha */
         static $typesWithoutAlpha = [
@@ -1346,12 +1352,40 @@ final class Image extends AbstractImage implements InfoProvider
                 }
                 $imagick->setType($typesWithoutAlpha[$paletteName]);
             }
+            if ($this->isPNGTransparencyWrittenWrong($imagick, $options, $path)) {
+                $imagick->setOption('png:color-type', '4');
+            }
 
             return $writer($imagick);
         } finally {
             $imagick->clear();
             $imagick->destroy();
         }
+    }
+
+    /**
+     * ImageMagick 7 without HDRI may write a wrong transparent color in the PNG files of gray images.
+     *
+     * @see https://github.com/ImageMagick/ImageMagick/issues/9416
+     *
+     * @param SaveOptions $options
+     * @param string|null $path
+     *
+     * @throws \ImagickException
+     *
+     * @return bool
+     */
+    private function isPNGTransparencyWrittenWrong(\Imagick $imagick, array $options, $path)
+    {
+        if (self::$writesWrongPNGTransparency === null) {
+            self::$writesWrongPNGTransparency = version_compare(static::getDriverInfo()->getEngineVersion(), '7') >= 0 && stripos(\Imagick::getVersion()['versionString'], 'HDRI') === false;
+        }
+        if (!self::$writesWrongPNGTransparency) {
+            return false;
+        }
+        $format = $this->getOutputFormat($imagick, $options, $path);
+
+        return $format !== null && $format->getID() === Format::ID_PNG && $imagick->identifyImageType() === \Imagick::IMGTYPE_GRAYSCALEALPHA && !$this->isOpaque($imagick);
     }
 
     /**

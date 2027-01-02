@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix saving PNG files with the Imagick driver when ImageMagick 7 is built without HDRI (for example on Windows): in grayscale images the fully transparent pixels could become opaque (#1012, @mlocati)
 - Fix using CMYK colors on RGB and grayscale images with the Imagick driver (`fill()`, `rotate()`, shapes and texts): depending on the ImageMagick version, the resulting color was wrong (often black). The colors are now converted to RGB (#1010, @mlocati)
 - Fix using CMYK colors on RGB and grayscale images with the Gmagick driver (`fill()`, `rotate()`, shapes and texts): it always failed with a `GmagickPixelException`. The colors are now converted to RGB (#1009, @mlocati)
 - The Gmagick driver now throws a `NotSupportedException` when saving CMYK images as JPEG with GraphicsMagick 1.3.46, which would silently write RGB files (#1007, @mlocati)
