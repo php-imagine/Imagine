@@ -160,6 +160,67 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertInstanceOf($to, $image->palette());
     }
 
+    public static function providePalettesForEveryFrame()
+    {
+        $colors = [
+            PaletteInterface::PALETTE_RGB => ['f00', '0f0', '00f'],
+            PaletteInterface::PALETTE_CMYK => [[0, 100, 100, 0], [100, 0, 100, 0], [100, 100, 0, 0]],
+            PaletteInterface::PALETTE_GRAYSCALE => ['333333', '808080', 'cccccc'],
+        ];
+
+        return [
+            [new RGB(), $colors[PaletteInterface::PALETTE_RGB], new CMYK()],
+            [new RGB(), $colors[PaletteInterface::PALETTE_RGB], new Grayscale()],
+            [new CMYK(), $colors[PaletteInterface::PALETTE_CMYK], new RGB()],
+            [new Grayscale(), $colors[PaletteInterface::PALETTE_GRAYSCALE], new RGB()],
+        ];
+    }
+
+    /**
+     * @dataProvider providePalettesForEveryFrame
+     *
+     * @param array<int, string|int[]> $colors
+     */
+    public function testUsePaletteConvertsEveryFrame(PaletteInterface $from, array $colors, PaletteInterface $to)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COLORSPACECONVERSION]);
+            foreach ([$from, $to] as $palette) {
+                $this->getDriverInfo()->requirePaletteSupport($palette);
+                if ($palette instanceof CMYK) {
+                    $this->getDriverInfo()->requireFeature(Info::FEATURE_GETCMYKCOLORSCORRECTLY);
+                }
+            }
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $size = new Box(10, 10);
+        $point = new Point(5, 5);
+        $expected = [];
+        $image = null;
+        foreach ($colors as $color) {
+            $expected[] = (string) $this->getImagine()->create($size, $from->color($color))->usePalette($to)->getColorAt($point);
+            $frame = $this->getImagine()->create($size, $from->color($color));
+            if ($image === null) {
+                $image = $frame;
+            } else {
+                $image->layers()->add($frame);
+            }
+        }
+        // The changes to the single frames must be kept
+        $image->layers()[1]->paste($this->getImagine()->create($size, $from->color($colors[0])), new Point(0, 0));
+        $expected[1] = $expected[0];
+
+        $image->usePalette($to);
+
+        $this->assertSame($to->name(), $image->palette()->name());
+        $this->assertCount(count($expected), $image->layers());
+        foreach ($image->layers() as $index => $frame) {
+            $this->assertSame($to->name(), $frame->palette()->name(), "Palette of frame {$index}");
+            $this->assertSame($expected[$index], (string) $frame->getColorAt($point), "Color of frame {$index}");
+        }
+    }
+
     public function testUsePaletteKeepsGrays()
     {
         $rgb = new RGB();
