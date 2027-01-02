@@ -395,38 +395,50 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('cmyk(50%, 0%, 0%, 30%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
-    public static function provideRotationAngles()
+    public static function provideOperationsOnEveryFrame()
     {
         return [
-            [90],
-            [45],
+            ['crop'],
+            ['resize'],
+            ['rotate 90'],
+            ['rotate 45'],
         ];
     }
 
     /**
-     * @dataProvider provideRotationAngles
+     * @dataProvider provideOperationsOnEveryFrame
      *
-     * @param int $angle
+     * @param string $operation
      */
-    public function testRotateRotatesEveryFrame($angle)
+    public function testOperationsAreAppliedToEveryFrame($operation)
     {
         try {
             $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
         } catch (NotSupportedException $x) {
             $this->markTestSkipped($x->getMessage());
         }
+        $apply = static function (ImageInterface $image) use ($operation) {
+            switch ($operation) {
+                case 'crop':
+                    return $image->crop(new Point(30, 20), new Box(120, 90));
+                case 'resize':
+                    return $image->resize(new Box(150, 100));
+                case 'rotate 90':
+                    return $image->rotate(90, (new RGB())->color('f00'));
+                default:
+                    return $image->rotate(45, (new RGB())->color('f00'));
+            }
+        };
         // The frames of this image are smaller than the image, and they are placed at an offset
         $file = IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif';
-        $background = (new RGB())->color('f00');
         $expected = [];
         $image = $this->getImagine()->open($file);
         $image->layers()->coalesce();
         foreach ($image->layers() as $frame) {
-            $expected[] = $frame->rotate($angle, $background);
+            $expected[] = $apply($frame);
         }
 
-        $image = $this->getImagine()->open($file);
-        $image->rotate($angle, $background);
+        $image = $apply($this->getImagine()->open($file));
 
         $image->layers()->coalesce();
         $this->assertCount(count($expected), $image->layers());

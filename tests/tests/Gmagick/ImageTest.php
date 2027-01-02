@@ -260,6 +260,19 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
 
+    public function testCropResetsThePageOffset()
+    {
+        $image = $this->getImagine()->open(IMAGINE_TEST_FIXTURESFOLDER . '/google.png');
+        $image->crop(new Point(100, 30), new Box(120, 60));
+        $filename = $this->getTemporaryFilename('.png');
+        $image->save($filename);
+
+        $gmagick = new \Gmagick($filename);
+        $page = $gmagick->getimagepage();
+        $gmagick->destroy();
+        $this->assertSame([0, 0], [$page['x'], $page['y']]);
+    }
+
     public function testRotatedCMYKImagesAreStillCMYK()
     {
         if (!method_exists('Gmagick', 'separateimagechannel')) {
