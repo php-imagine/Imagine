@@ -11,10 +11,6 @@
 
 namespace Imagine\Test\Imagick;
 
-use Imagine\Image\Box;
-use Imagine\Image\Palette\CMYK;
-use Imagine\Image\Palette\RGB;
-use Imagine\Image\Point;
 use Imagine\Imagick\DriverInfo;
 use Imagine\Imagick\Imagine;
 use Imagine\Test\Draw\AbstractDrawerTest;
@@ -42,35 +38,5 @@ class DrawerTest extends AbstractDrawerTest
     protected function getImagine()
     {
         return new Imagine();
-    }
-
-    /**
-     * @dataProvider provideShapesForCMYK
-     *
-     * @param callable $draw
-     * @param \Imagine\Image\Point $drawn
-     * @param \Imagine\Image\Point $notDrawn
-     */
-    public function testDrawWithCMYKColorOnRGBImages($draw, $drawn, $notDrawn)
-    {
-        $image = $this->getImagine()->create(new Box(40, 40), (new RGB())->color('fff'));
-        $draw($image->draw(), (new CMYK())->color([20, 40, 60, 80]));
-
-        $this->assertSame('#291f14', (string) $image->getColorAt($drawn));
-        $this->assertSame('#ffffff', (string) $image->getColorAt($notDrawn));
-    }
-
-    public function testTextWithCMYKColorOnRGBImages()
-    {
-        $image = $this->getImagine()->create(new Box(40, 40), (new RGB())->color('fff'));
-        $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf', 30, (new CMYK())->color([20, 40, 60, 80]));
-        $image->draw()->text('H', $font, new Point(5, 0));
-        $colors = [];
-        foreach ($image->histogram() as $color) {
-            $colors[(string) $color] = true;
-        }
-
-        $this->assertArrayHasKey('#291f14', $colors);
-        $this->assertArrayHasKey('#ffffff', $colors);
     }
 }

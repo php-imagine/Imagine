@@ -325,6 +325,53 @@ abstract class AbstractDrawerTest extends ImagineTestCase implements InfoProvide
     }
 
     /**
+     * @dataProvider provideShapesForCMYK
+     *
+     * @param callable $draw
+     * @param \Imagine\Image\Point $drawn
+     * @param \Imagine\Image\Point $notDrawn
+     */
+    public function testDrawWithCMYKColorOnRGBImages($draw, $drawn, $notDrawn)
+    {
+        $palette = $this->getCMYKPalette();
+        $image = $this->getImagine()->create(new Box(40, 40), (new RGB())->color('fff'));
+        $draw($image->draw(), $palette->color([20, 40, 60, 80]));
+
+        $this->assertSame('#291f14', (string) $image->getColorAt($drawn));
+        $this->assertSame('#ffffff', (string) $image->getColorAt($notDrawn));
+    }
+
+    public function testTextWithCMYKColorOnRGBImages()
+    {
+        $palette = $this->getCMYKPalette();
+        $image = $this->getImagine()->create(new Box(40, 40), (new RGB())->color('fff'));
+        $font = $this->getImagine()->font(IMAGINE_TEST_FIXTURESFOLDER . '/font/Arial.ttf', 30, $palette->color([20, 40, 60, 80]));
+        $image->draw()->text('H', $font, new Point(5, 0));
+        $colors = [];
+        foreach ($image->histogram() as $color) {
+            $colors[(string) $color] = true;
+        }
+
+        $this->assertArrayHasKey('#291f14', $colors);
+        $this->assertArrayHasKey('#ffffff', $colors);
+    }
+
+    /**
+     * @return \Imagine\Image\Palette\CMYK
+     */
+    private function getCMYKPalette()
+    {
+        $palette = new CMYK();
+        try {
+            $this->getDriverInfo()->requirePaletteSupport($palette);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+
+        return $palette;
+    }
+
+    /**
      * @return \Imagine\Image\ImageInterface
      */
     private function createCMYKImage()
