@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- Fix `fill()` on CMYK images with the Imagick driver: the colors were wrong, except when using horizontal and vertical gradients with ImageMagick 7 (#1015, @mlocati)
 - The colors used on images with a grayscale palette are now converted to gray by the Imagick and Gmagick drivers (`fill()`, `rotate()`, shapes and texts): those images ended up containing colors, and `getColorAt()` returned only their red channel. To use other colors, call `usePalette(new RGB())` first (#1013, @mlocati)
 - The default ICC profile of the grayscale palette is now a gray with the tone curve of sRGB instead of a profile for offset printing: `usePalette()` no longer changes the grays of the images (`#808080` became `#5b5b5b`, and the 44 darkest levels became black). To get the previous results, call `useProfile()` with the `src/resources/colormanagement.org/ISOcoated_v2_grey1c_bas.ICC` profile (#1014, @mlocati)
 - Fix saving PNG files with the Imagick driver when ImageMagick 7 is built without HDRI (for example on Windows): in grayscale images the fully transparent pixels could become opaque (#1012, @mlocati)
