@@ -72,6 +72,21 @@ class Layers extends AbstractLayers implements InfoProvider
     }
 
     /**
+     * Merge the layers into the image, and forget them: the image is going to be changed, so they would become outdated copies of its frames.
+     *
+     * @internal
+     *
+     * @throws \Imagine\Exception\RuntimeException
+     *
+     * @return void
+     */
+    public function detach()
+    {
+        $this->merge();
+        $this->layers = [];
+    }
+
+    /**
      * {@inheritdoc}
      *
      * @see \Imagine\Image\LayersInterface::merge()
@@ -306,6 +321,8 @@ class Layers extends AbstractLayers implements InfoProvider
         if (!$image instanceof Image) {
             throw new InvalidArgumentException('Only a Gmagick Image can be used as layer');
         }
+        // The offsets of the layers are going to change
+        $this->detach();
 
         if ($offset === null) {
             $offset = count($this) - 1;
@@ -357,6 +374,8 @@ class Layers extends AbstractLayers implements InfoProvider
     #[\ReturnTypeWillChange]
     public function offsetUnset($offset)
     {
+        // The offsets of the layers are going to change
+        $this->detach();
         try {
             $this->extractAt($offset);
         } catch (RuntimeException $e) {
@@ -369,6 +388,7 @@ class Layers extends AbstractLayers implements InfoProvider
         } catch (\GmagickException $e) {
             throw new RuntimeException('Unable to remove layer', $e->getCode(), $e);
         }
+        $this->layers = [];
     }
 
     /**
