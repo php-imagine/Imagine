@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ### NEXT (YYYY-MM-DD)
+- `rotate()` now rotates every frame of the images with more than one frame (for example the animated GIF files) with the Imagick and Gmagick drivers: only one frame was rotated. To rotate a single frame, call `rotate()` on it (`$image->layers()[$index]->rotate(...)`) (#1017, @mlocati)
 - Fix `rotate()` of CMYK images with the Imagick driver when the background is not a CMYK color: the new areas had a wrong color (#1016, @mlocati)
 - Fix `fill()` on CMYK images with the Imagick driver: the colors were wrong, except when using horizontal and vertical gradients with ImageMagick 7 (#1015, @mlocati)
 - The colors used on images with a grayscale palette are now converted to gray by the Imagick and Gmagick drivers (`fill()`, `rotate()`, shapes and texts): those images ended up containing colors, and `getColorAt()` returned only their red channel. To use other colors, call `usePalette(new RGB())` first (#1013, @mlocati)

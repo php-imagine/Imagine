@@ -404,39 +404,63 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            if ($this->imagick->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
-                if (!$background instanceof CMYKColor) {
-                    if (self::$cmykPalette === null) {
-                        self::$cmykPalette = new CMYK();
-                    }
-                    $background = self::$cmykPalette->color((string) $background);
+            if ($this->layers()->count() > 1) {
+                // Let's keep the changes made to the single layers
+                $this->layers()->merge();
+                $this->setImagick($this->imagick->coalesceImages());
+                foreach ($this->imagick as $frame) {
+                    $this->rotateFrame($frame, $angle, $background);
                 }
-                // ImageMagick doesn't fill the new areas with the right CMYK color: let's keep them transparent, and put the color behind them
-                $this->imagick->setImageMatte(true);
-                $this->imagick->rotateimage(new \ImagickPixel('transparent'), $angle);
-                $this->imagick->setImagePage(0, 0, 0, 0);
-                $layer = new \Imagick();
-                $layer->newImage($this->imagick->getImageWidth(), $this->imagick->getImageHeight(), new \ImagickPixel((string) $background));
-                $layer->compositeImage($this->imagick, \Imagick::COMPOSITE_OVER, 0, 0);
-                // Copying the pixels keeps the color profile, the resolution, and the other properties of the image
-                $this->imagick->setImageMatte(false);
-                $this->imagick->compositeImage($layer, \Imagick::COMPOSITE_COPY, 0, 0);
-                $layer->clear();
-                $layer->destroy();
+                $this->setImagick($this->deconstructFrames($this->imagick));
             } else {
-                $pixel = $this->getColor($background);
-
-                $this->imagick->rotateimage($pixel, $angle);
-                $this->imagick->setImagePage(0, 0, 0, 0);
-
-                $pixel->clear();
-                $pixel->destroy();
+                $this->rotateFrame($this->imagick, $angle, $background);
             }
         } catch (\ImagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Rotate the current frame.
+     *
+     * @param int $angle
+     *
+     * @throws \ImagickException
+     *
+     * @return void
+     */
+    private function rotateFrame(\Imagick $frame, $angle, ColorInterface $background)
+    {
+        if ($frame->getImageColorspace() === \Imagick::COLORSPACE_CMYK) {
+            if (!$background instanceof CMYKColor) {
+                if (self::$cmykPalette === null) {
+                    self::$cmykPalette = new CMYK();
+                }
+                $background = self::$cmykPalette->color((string) $background);
+            }
+            // ImageMagick doesn't fill the new areas with the right CMYK color: let's keep them transparent, and put the color behind them
+            $frame->setImageMatte(true);
+            $frame->rotateimage(new \ImagickPixel('transparent'), $angle);
+            $frame->setImagePage(0, 0, 0, 0);
+            $layer = new \Imagick();
+            $layer->newImage($frame->getImageWidth(), $frame->getImageHeight(), new \ImagickPixel((string) $background));
+            $layer->compositeImage($frame, \Imagick::COMPOSITE_OVER, 0, 0);
+            // Copying the pixels keeps the color profile, the resolution, and the other properties of the image
+            $frame->setImageMatte(false);
+            $frame->compositeImage($layer, \Imagick::COMPOSITE_COPY, 0, 0);
+            $layer->clear();
+            $layer->destroy();
+        } else {
+            $pixel = $this->getColor($background);
+
+            $frame->rotateimage($pixel, $angle);
+            $frame->setImagePage(0, 0, 0, 0);
+
+            $pixel->clear();
+            $pixel->destroy();
+        }
     }
 
     /**

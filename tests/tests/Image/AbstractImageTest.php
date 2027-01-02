@@ -395,6 +395,106 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('cmyk(50%, 0%, 0%, 30%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
+    public static function provideRotationAngles()
+    {
+        return [
+            [90],
+            [45],
+        ];
+    }
+
+    /**
+     * @dataProvider provideRotationAngles
+     *
+     * @param int $angle
+     */
+    public function testRotateRotatesEveryFrame($angle)
+    {
+        try {
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        // The frames of this image are smaller than the image, and they are placed at an offset
+        $file = IMAGINE_TEST_FIXTURESFOLDER . '/anima3.gif';
+        $background = (new RGB())->color('f00');
+        $expected = [];
+        $image = $this->getImagine()->open($file);
+        $image->layers()->coalesce();
+        foreach ($image->layers() as $frame) {
+            $expected[] = $frame->rotate($angle, $background);
+        }
+
+        $image = $this->getImagine()->open($file);
+        $image->rotate($angle, $background);
+
+        $image->layers()->coalesce();
+        $this->assertCount(count($expected), $image->layers());
+        foreach ($image->layers() as $index => $frame) {
+            $size = $frame->getSize();
+            $this->assertEquals($expected[$index]->getSize(), $size, "Size of frame {$index}");
+            for ($y = 0; $y < $size->getHeight(); $y += 20) {
+                for ($x = 0; $x < $size->getWidth(); $x += 20) {
+                    $point = new Point($x, $y);
+                    $expectedColor = $expected[$index]->getColorAt($point);
+                    $color = $frame->getColorAt($point);
+                    $this->assertSame($expectedColor->getAlpha(), $color->getAlpha(), "Alpha of frame {$index} at {$x}, {$y}");
+                    if ($color->getAlpha() !== 0) {
+                        $this->assertSame((string) $expectedColor, (string) $color, "Color of frame {$index} at {$x}, {$y}");
+                    }
+                }
+            }
+        }
+    }
+
+    public function testRotateKeepsTheChangesToTheFrames()
+    {
+        try {
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new RGB();
+        $size = new Box(20, 10);
+        $image = $this->getImagine()->create($size, $palette->color('f00'));
+        $image->layers()->add($this->getImagine()->create($size, $palette->color('0f0')));
+        $image->layers()->add($this->getImagine()->create($size, $palette->color('00f')));
+        $image->layers()[1]->paste($this->getImagine()->create($size, $palette->color('ff0')), new Point(0, 0));
+
+        $image->rotate(90);
+
+        $this->assertCount(3, $image->layers());
+        foreach (['#ff0000', '#ffff00', '#0000ff'] as $index => $expected) {
+            $frame = $image->layers()[$index];
+            $this->assertEquals(new Box(10, 20), $frame->getSize(), "Size of frame {$index}");
+            $this->assertSame($expected, (string) $frame->getColorAt(new Point(5, 10)), "Color of frame {$index}");
+        }
+    }
+
+    public function testRotateEveryFrameOfCMYKImages()
+    {
+        $image = $this->createCMYKImage(20, 20);
+        try {
+            $this->getDriverInfo()->requireFeature([Info::FEATURE_MULTIPLELAYERS, Info::FEATURE_COALESCELAYERS]);
+        } catch (NotSupportedException $x) {
+            $this->markTestSkipped($x->getMessage());
+        }
+        $palette = new CMYK();
+        $image->layers()->add($this->getImagine()->create(new Box(20, 20), $palette->color([0, 100, 0, 0])));
+
+        $image->rotate(45, $palette->color([20, 40, 60, 80]));
+
+        $this->assertCount(2, $image->layers());
+        foreach (['cmyk(50%, 0%, 0%, 30%)', 'cmyk(0%, 100%, 0%, 0%)'] as $index => $expected) {
+            $frame = $image->layers()[$index];
+            $this->assertSame(PaletteInterface::PALETTE_CMYK, $frame->palette()->name(), "Palette of frame {$index}");
+            $size = $frame->getSize();
+            $this->assertGreaterThan(20, $size->getWidth(), "Width of frame {$index}");
+            $this->assertSame('cmyk(20%, 40%, 60%, 80%)', (string) $frame->getColorAt(new Point(0, 0)), "Corner of frame {$index}");
+            $this->assertSame($expected, (string) $frame->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)), "Center of frame {$index}");
+        }
+    }
+
     public function testRotateWithCrop()
     {
         $palette = new RGB();
