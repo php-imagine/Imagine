@@ -260,6 +260,33 @@ class ImageTest extends AbstractImageTest
         $this->assertSame('cmyk(99%, 0%, 31%, 23%)', (string) $histogram[0]);
     }
 
+    public function testStripRemovesTheMetadataOfEveryFrame()
+    {
+        $palette = new RGB();
+        $image = $this->getImagine()->create(new Box(10, 10), $palette->color('f00'));
+        $image->layers()->add($this->getImagine()->create(new Box(10, 10), $palette->color('0f0')));
+        $image->layers()->add($this->getImagine()->create(new Box(10, 10), $palette->color('00f')));
+        $gmagick = $image->getGmagick();
+        for ($index = 0; $index < 3; $index++) {
+            $gmagick->setimageindex($index);
+            $gmagick->setimageattribute('comment', 'Hello');
+        }
+
+        $image->strip();
+
+        $gmagick = $image->getGmagick();
+        $comments = [];
+        for ($index = 0; $index < 3; $index++) {
+            $gmagick->setimageindex($index);
+            try {
+                $comments[] = (string) $gmagick->getimageattribute('comment');
+            } catch (\GmagickException $x) {
+                $comments[] = '';
+            }
+        }
+        $this->assertSame(['', '', ''], $comments);
+    }
+
     public static function provideOperationsOnEveryFrame()
     {
         return [
