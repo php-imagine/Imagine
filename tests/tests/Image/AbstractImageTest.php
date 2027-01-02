@@ -368,6 +368,33 @@ abstract class AbstractImageTest extends ImagineTestCase implements InfoProvider
         $this->assertSame('#ff0000', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
     }
 
+    public static function provideOtherBackgroundsForCMYKImages()
+    {
+        return [
+            [(new RGB())->color('f00'), 'cmyk(0%, 100%, 100%, 0%)'],
+            [(new RGB())->color('fff'), 'cmyk(0%, 0%, 0%, 0%)'],
+            [(new Grayscale())->color('808080'), 'cmyk(0%, 0%, 0%, 50%)'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideOtherBackgroundsForCMYKImages
+     *
+     * @param string $expected
+     */
+    public function testRotateCMYKImagesWithOtherBackgrounds(ColorInterface $background, $expected)
+    {
+        $image = $this->createCMYKImage(20, 20);
+
+        $image->rotate(45, $background);
+
+        $this->assertSame(PaletteInterface::PALETTE_CMYK, $image->palette()->name());
+        $size = $image->getSize();
+        $this->assertSame($expected, (string) $image->getColorAt(new Point(0, 0)));
+        $this->assertSame($expected, (string) $image->getColorAt(new Point($size->getWidth() - 1, $size->getHeight() - 1)));
+        $this->assertSame('cmyk(50%, 0%, 0%, 30%)', (string) $image->getColorAt(new Point($size->getWidth() >> 1, $size->getHeight() >> 1)));
+    }
+
     public function testRotateWithCrop()
     {
         $palette = new RGB();
