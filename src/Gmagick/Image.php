@@ -151,7 +151,11 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            $this->gmagick->cropimage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
+            $this->applyToEveryFrame(function () use ($start, $size) {
+                $this->gmagick->cropimage($size->getWidth(), $size->getHeight(), $start->getX(), $start->getY());
+                // GraphicsMagick keeps the position of the cropped area as the page offset
+                $this->gmagick->setimagepage(0, 0, 0, 0);
+            });
         } catch (\GmagickException $e) {
             throw new RuntimeException('Crop operation failed', $e->getCode(), $e);
         }
@@ -293,8 +297,11 @@ final class Image extends AbstractImage implements InfoProvider
             $filter = ImageInterface::FILTER_UNDEFINED;
         }
 
+        $gmagickFilter = $supportedFilters[$filter];
         try {
-            $this->gmagick->resizeimage($size->getWidth(), $size->getHeight(), $supportedFilters[$filter], 1);
+            $this->applyToEveryFrame(function () use ($size, $gmagickFilter) {
+                $this->gmagick->resizeimage($size->getWidth(), $size->getHeight(), $gmagickFilter, 1);
+            });
         } catch (\GmagickException $e) {
             throw new RuntimeException('Resize operation failed', $e->getCode(), $e);
         }
@@ -313,28 +320,46 @@ final class Image extends AbstractImage implements InfoProvider
             if ($background === null) {
                 $background = $this->palette->color('fff');
             }
-            $count = $this->layers()->count();
-            if ($count > 1) {
-                // The frames may be smaller than the image, and placed at an offset
-                static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COALESCELAYERS);
-                // Let's keep the changes made to the single layers
-                $this->layers()->merge();
-                $index = $this->gmagick->getimageindex();
-                $this->gmagick = $this->gmagick->coalesceimages();
-                $this->layers = null;
-                for ($offset = 0; $offset < $count; $offset++) {
-                    $this->gmagick->setimageindex($offset);
-                    $this->rotateFrame($angle, $background);
-                }
-                $this->gmagick->setimageindex($index);
-            } else {
+            $this->applyToEveryFrame(function () use ($angle, $background) {
                 $this->rotateFrame($angle, $background);
-            }
+            });
         } catch (\GmagickException $e) {
             throw new RuntimeException('Rotate operation failed', $e->getCode(), $e);
         }
 
         return $this;
+    }
+
+    /**
+     * Apply an operation to the current frame, or to every frame if the image has more than one.
+     *
+     * @param callable(): void $operation
+     *
+     * @throws \Imagine\Exception\NotSupportedException
+     * @throws \GmagickException
+     *
+     * @return void
+     */
+    private function applyToEveryFrame(callable $operation)
+    {
+        $count = $this->layers()->count();
+        if ($count < 2) {
+            $operation();
+
+            return;
+        }
+        // The frames may be smaller than the image, and placed at an offset
+        static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COALESCELAYERS);
+        // Let's keep the changes made to the single layers
+        $this->layers()->merge();
+        $index = $this->gmagick->getimageindex();
+        $this->gmagick = $this->gmagick->coalesceimages();
+        $this->layers = null;
+        for ($offset = 0; $offset < $count; $offset++) {
+            $this->gmagick->setimageindex($offset);
+            $operation();
+        }
+        $this->gmagick->setimageindex($index);
     }
 
     /**
