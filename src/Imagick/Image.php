@@ -1040,27 +1040,29 @@ final class Image extends AbstractImage implements InfoProvider
         static::getDriverInfo()->requireFeature(DriverInfo::FEATURE_COLORSPACECONVERSION);
 
         try {
-            if (!$palette->supportsAlpha()) {
-                // Blending the colors after the conversion would give different results
-                $originalImageIndex = $this->imagick->getIteratorIndex();
-                foreach ($this->imagick as $frame) {
-                    if ($frame->getImageAlphaChannel()) {
-                        $this->removeAlphaChannel($frame, $this->palette);
-                    }
+            if ($this->layers !== null) {
+                // Let's keep the changes made to the single layers (which are bound to the current palette)
+                $this->layers->merge();
+                $this->layers = null;
+            }
+            $originalImageIndex = $this->imagick->getIteratorIndex();
+            foreach ($this->imagick as $frame) {
+                if (!$palette->supportsAlpha() && $frame->getImageAlphaChannel()) {
+                    // Blending the colors after the conversion would give different results
+                    $this->removeAlphaChannel($frame, $this->palette);
                 }
-                $this->imagick->setIteratorIndex($originalImageIndex);
+                try {
+                    $hasICCProfile = (bool) $frame->getImageProfile('icc');
+                } catch (\ImagickException $e) {
+                    $hasICCProfile = false;
+                }
+                // The iterator moves the current frame of the image
+                if (!$hasICCProfile) {
+                    $this->profile($this->palette->profile());
+                }
+                $this->profile($palette->profile());
             }
-            try {
-                $hasICCProfile = (bool) $this->imagick->getImageProfile('icc');
-            } catch (\ImagickException $e) {
-                $hasICCProfile = false;
-            }
-
-            if (!$hasICCProfile) {
-                $this->profile($this->palette->profile());
-            }
-
-            $this->profile($palette->profile());
+            $this->imagick->setIteratorIndex($originalImageIndex);
             $this->setColorspace($palette);
         } catch (\ImagickException $e) {
             throw new RuntimeException('Failed to set colorspace', $e->getCode(), $e);

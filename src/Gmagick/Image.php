@@ -1443,21 +1443,25 @@ final class Image extends AbstractImage implements InfoProvider
         }
 
         try {
-            if (!$palette->supportsAlpha()) {
-                // GraphicsMagick would keep the transparency, and it can't blend CMYK colors
-                $this->removeTransparency();
+            if ($this->layers !== null) {
+                // Let's keep the changes made to the single layers (which are bound to the current palette)
+                $this->layers->merge();
+                $this->layers = null;
             }
-            try {
-                $hasICCProfile = (bool) $this->gmagick->getimageprofile('ICM');
-            } catch (\GmagickException $e) {
-                $hasICCProfile = false;
+            $index = $this->gmagick->getimageindex();
+            for ($offset = 0, $count = $this->gmagick->getnumberimages(); $offset < $count; $offset++) {
+                $this->gmagick->setimageindex($offset);
+                if (!$palette->supportsAlpha()) {
+                    // GraphicsMagick would keep the transparency, and it can't blend CMYK colors
+                    $this->removeTransparency();
+                }
+                if (self::getEmbeddedColorProfile($this->gmagick) === '') {
+                    $this->profile($this->palette->profile());
+                }
+                $this->profile($palette->profile());
+                $this->gmagick->setimagecolorspace($colorspaceMapping[$palette->name()]);
             }
-
-            if (!$hasICCProfile) {
-                $this->profile($this->palette->profile());
-            }
-
-            $this->profile($palette->profile());
+            $this->gmagick->setimageindex($index);
 
             $this->setColorspace($palette);
         } catch (\GmagickException $e) {
